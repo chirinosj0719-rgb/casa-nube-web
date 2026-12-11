@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Solicitar propuesta · Casa Nube</title>
-<meta name="description" content="Datos de la fiesta: fecha, edad, invitados, lugar y temática. Casa Nube envía una propuesta a medida con su cotización por WhatsApp.">
+<title>Arma tu fiesta · Casa Nube</title>
+<meta name="description" content="Elige la temática, los invitados, el lugar y todo lo que quiere tu peque: show, disfraces, inflables, decoración, comida y más. Mira la vista previa y envíala por WhatsApp.">
 <link rel="canonical" href="https://chirinosj0719-rgb.github.io/casa-nube-web/cotiza.html">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_PE">
 <meta property="og:site_name" content="Casa Nube">
-<meta property="og:title" content="Solicitar propuesta · Casa Nube">
-<meta property="og:description" content="Datos de la fiesta: fecha, edad, invitados, lugar y temática. Casa Nube envía una propuesta a medida con su cotización por WhatsApp.">
+<meta property="og:title" content="Arma tu fiesta · Casa Nube">
+<meta property="og:description" content="Elige la temática, los invitados, el lugar y todo lo que quiere tu peque: show, disfraces, inflables, decoración, comida y más. Mira la vista previa y envíala por WhatsApp.">
 <meta property="og:url" content="https://chirinosj0719-rgb.github.io/casa-nube-web/cotiza.html">
 <meta property="og:image" content="https://chirinosj0719-rgb.github.io/casa-nube-web/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=024913cd">
 </head>
 <body>
 
@@ -39,83 +39,115 @@
    <a href="fiestas.html" data-k="fiestas">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza" aria-current="page">Solicitar propuesta</a>
+  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza" aria-current="page">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
   <a href="index.html">Inicio</a><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="fiestas.html">Fiestas</a><a href="preguntas.html">Preguntas</a>
-  <a class="btn btn-claro btn-l" href="cotiza.html">Solicitar propuesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  <a class="btn btn-claro btn-l" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
  </div>
 </header>
 
 <main id="contenido">
- <section class="cab-foto cab-corta">
-  <img src="assets/img/fotos/arco-globos.jpg" srcset="assets/img/fotos/arco-globos-c.jpg 1000w, assets/img/fotos/arco-globos.jpg 2000w" width="2000" height="1333" decoding="async" sizes="100vw" fetchpriority="high" alt="Arco de globos con cortina de luces">
+ <section class="cab-plana cab-armar">
   <div class="toldo" data-toldo aria-hidden="true"></div>
   <div class="c">
-   <p class="eti sube">Solicitar propuesta</p>
-   <h1 class="palabras">Datos de la fiesta.</h1>
-   <p class="lead sube" style="--d:2">Con esta información preparamos una propuesta a medida y su cotización. El envío se realiza por WhatsApp.</p>
+   <p class="eti sube">Arma tu fiesta</p>
+   <h1 class="palabras">¿Qué quiere <span class="marca">tu peque?</span></h1>
+   <p class="lead sube" style="--d:2">Elige la temática, los invitados y todo lo que quieras sumar. Mientras eliges, la fiesta se arma en la vista previa. Al final la envías y la conversamos.</p>
   </div>
  </section>
 
- <section class="sec">
+ <section class="sec armar-sec">
   <div class="c">
-   <form class="form" id="cotiza" onsubmit="return false">
-    <div class="form-pasos">
-     <fieldset class="campo"><legend><span>01</span>Fecha y edad</legend>
-      <div class="dos-campos"><label>Fecha<input class="inp" type="date" name="fecha"></label><label>Edad que cumple<select class="inp" name="edad"><option value="">Seleccionar</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
+   <noscript><p class="aviso">Para armar la fiesta en la web hace falta JavaScript. También puedes escribirnos por <a href="https://wa.me/51900000000">WhatsApp</a>.</p></noscript>
+   <form class="armar" id="armarForm" onsubmit="return false" novalidate>
+    <div class="armar-pasos">
+     <fieldset class="campo" id="paso-1"><legend><span>01</span>¿Qué celebramos?</legend>
+      <div class="ops" data-eventos></div>
+      <div data-solo="cumple">
+       <p class="campo-tit">¿Cuántos años cumple?</p>
+       <div class="ops ops-num" data-edades></div>
+      </div>
+      <div class="dos-campos">
+       <label>Nombre del peque<input class="inp" name="peque" maxlength="30" autocomplete="off" placeholder="Opcional"></label>
+       <label>Fecha<input class="inp" type="date" name="fecha"></label>
+      </div>
      </fieldset>
-     <fieldset class="campo"><legend><span>02</span>Invitados</legend>
+
+     <fieldset class="campo campo-tema" id="paso-2"><legend><span>02</span>La temática <em class="insignia">Lo principal</em></legend>
+      <p class="campo-nota">Puede ser cualquier cosa: un animal, un deporte, un color, un mundo inventado. Si aún no la tienen, la proponemos nosotros.</p>
+      <input class="inp inp-tema" name="tema" maxlength="60" placeholder="Escribe la temática que sueña tu peque" aria-label="Temática" autocomplete="off">
+      <p class="campo-tit">Ideas para empezar</p>
+      <div class="ideas" data-ideas-armar></div>
+      <div class="ideas ideas-extra"><button type="button" class="idea idea-nose" data-tema="">Aún no sabemos: propónganla</button></div>
+      <div class="temas-bloque" data-temas-bloque>
+       <p class="campo-tit">O una de nuestras ilustradas</p>
+       <div class="temas-op" data-temas-op></div>
+      </div>
+     </fieldset>
+
+     <fieldset class="campo" id="paso-3"><legend><span>03</span>Invitados y lugar</legend>
       <label for="ninos">Niños</label>
-      <div class="rango"><input type="range" id="ninos" name="ninos" min="20" max="100" step="5" value="40"><output for="ninos">40</output></div>
-      <label for="adultos">Adultos que se quedan</label>
-      <div class="rango"><input type="range" id="adultos" name="adultos" min="0" max="60" step="5" value="0"><output for="adultos">0</output></div>
+      <div class="rango"><input type="range" id="ninos" name="ninos" min="10" max="150" step="5" value="40"><output for="ninos">40</output></div>
+      <label for="adultos">Adultos</label>
+      <div class="rango"><input type="range" id="adultos" name="adultos" min="0" max="120" step="5" value="10"><output for="adultos">10</output></div>
+      <p class="campo-tit">¿Dónde será?</p>
+      <div class="ops" data-lugares></div>
+      <p class="campo-tit">¿De qué tamaño es el espacio?</p>
+      <div class="ops ops-tam" data-tamanos></div>
+      <input class="inp campo-dist" name="distrito" maxlength="40" placeholder="Distrito" autocomplete="address-level2" aria-label="Distrito">
      </fieldset>
-     <fieldset class="campo"><legend><span>03</span>Lugar</legend>
-      <div class="ops" style="margin-bottom:14px">
-       <div class="op"><input type="radio" name="lugar" id="l1" value="En casa"><label for="l1">En casa</label></div>
-       <div class="op"><input type="radio" name="lugar" id="l2" value="Necesita local"><label for="l2">Necesita local</label></div>
-       <div class="op"><input type="radio" name="lugar" id="l3" value="En un parque"><label for="l3">En un parque</label></div>
-       <div class="op"><input type="radio" name="lugar" id="l4" value="Local propio ya reservado"><label for="l4">Local ya reservado</label></div>
+
+     <fieldset class="campo" id="paso-4"><legend><span>04</span>¿Qué quiere tu peque?</legend>
+      <p class="campo-nota">Toca para añadir. Cada cosa aparece en la vista previa y todo se puede cambiar después, al conversar.</p>
+      <nav class="cats-nav" data-cats-nav aria-label="Categorías"></nav>
+      <div data-categorias></div>
+     </fieldset>
+
+     <fieldset class="campo" id="paso-5"><legend><span>05</span>¿Cómo te contactamos?</legend>
+      <div class="dos-campos">
+       <label>Tu nombre<input class="inp" name="nombre" maxlength="40" autocomplete="given-name"></label>
+       <label>Teléfono<input class="inp" type="tel" name="telefono" maxlength="20" autocomplete="tel" placeholder="Opcional"></label>
       </div>
-      <input class="inp" name="distrito" placeholder="Distrito" autocomplete="address-level2" aria-label="Distrito">
-     </fieldset>
-     <fieldset class="campo"><legend><span>04</span>Temática</legend>
-      <div class="temas-op" id="temas-op"></div>
-     </fieldset>
-     <fieldset class="campo"><legend><span>05</span>Servicios</legend>
-      <div class="ops">
-       <div class="op"><input type="checkbox" name="serv" id="s1" value="Show"><label for="s1">Show</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s2" value="Juegos"><label for="s2">Juegos</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s3" value="DJ y luces"><label for="s3">DJ y luces</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s4" value="Decoración"><label for="s4">Decoración</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s5" value="Carritos y dulces"><label for="s5">Carritos y dulces</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s6" value="Catering y bebidas"><label for="s6">Catering y bebidas</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s7" value="Foto o cabina 360"><label for="s7">Foto o cabina 360</label></div>
-       <div class="op"><input type="checkbox" name="serv" id="s8" value="Invitaciones"><label for="s8">Invitaciones</label></div>
-      </div>
-      <textarea class="inp" name="notas" rows="3" placeholder="Información adicional (opcional)" aria-label="Información adicional" style="margin-top:14px"></textarea>
-     </fieldset>
-     <fieldset class="campo"><legend><span>06</span>Contacto</legend>
-      <input class="inp" name="nombre" placeholder="Nombre" autocomplete="given-name" aria-label="Nombre">
+      <p class="campo-tit">¿Cómo prefieres?</p>
+      <div class="ops" data-contacto></div>
+      <p class="campo-tit">¿En qué horario?</p>
+      <div class="ops" data-horario></div>
+      <textarea class="inp campo-notas" name="notas" rows="3" maxlength="400" placeholder="Algo más que debamos saber (opcional)" aria-label="Notas"></textarea>
      </fieldset>
     </div>
-    <aside class="resumen" aria-live="polite">
-     <p class="eti">Resumen</p>
-     <h3>La fiesta</h3>
-     <ul id="res"></ul>
-     <a class="btn btn-l" id="enviar" href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-     <p class="nota">Se abrirá WhatsApp con el mensaje listo. Casa Nube responde con una propuesta y su cotización.</p>
+
+    <aside class="vista" id="vista" aria-label="Vista previa de la fiesta">
+     <div class="vista-cab">
+      <div>
+       <p class="eti">Vista previa</p>
+       <h2 class="vista-tit" id="vistaTit">Tu fiesta</h2>
+       <p class="vista-sub" id="vistaSub">Temática por elegir</p>
+      </div>
+      <button type="button" class="vista-reiniciar" id="reiniciar">Empezar de nuevo</button>
+     </div>
+     <div class="vista3d" id="vista3d" data-estado="carga"><p class="vista-carga">Armando la vista previa…</p></div>
+     <p class="vista-ayuda"><span>Arrastra para girar</span><span>Referencial: el plan final sale de la visita técnica</span></p>
+     <div class="vista-datos" id="vistaDatos" aria-live="polite"></div>
+     <p class="vista-aviso" id="vistaAviso" hidden></p>
+     <div class="vista-lista-cab"><span>Lo elegido</span><b id="vistaN">0</b></div>
+     <ul class="vista-lista" id="vistaLista" aria-live="polite"></ul>
+     <div class="vista-acc">
+      <a class="btn btn-l btn-wa" id="enviar" href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-l btn-llamar" href="tel:+51900000000">Llamar</a>
+     </div>
+     <p class="nota">Se abre WhatsApp con la fiesta escrita. Casa Nube responde con la propuesta y su cotización.</p>
     </aside>
    </form>
   </div>
  </section>
+ <a class="barra-vista" id="barraVista" href="#vista" hidden><span>Ver la vista previa</span><b>0</b></a>
 </main>
 <footer class="pie">
  <div class="c pie-g">
-  <div class="pie-marca"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="142" height="34"><p>Productora de fiestas infantiles en Lima. Nosotros nos encargamos. Tú celebras.</p></div>
-  <div><h4>Casa Nube</h4><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="fiestas.html">Fiestas de ejemplo</a><a href="preguntas.html">Preguntas</a><a href="cotiza.html">Solicitar propuesta</a></div>
+  <div class="pie-marca"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="142" height="34"><p>Productora de fiestas infantiles y baby showers en Lima. Nosotros nos encargamos. Tú celebras.</p></div>
+  <div><h4>Casa Nube</h4><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="fiestas.html">Fiestas de ejemplo</a><a href="preguntas.html">Preguntas</a><a href="cotiza.html">Arma tu fiesta</a></div>
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Distritos</h4><span>Surco · La Molina · San Borja</span><span>Miraflores · San Isidro · Barranco</span><span>Otros distritos de Lima a consultar</span></div>
  </div>
@@ -123,10 +155,14 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir] · Fotos referenciales de Unsplash</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/temas.js"></script>
-<script src="assets/js/planos.js"></script>
-<script src="assets/js/site.js"></script>
+<script type="module" async src="assets/js/vista3d.js?v=024913cd"></script>
+<script src="assets/js/config.js?v=024913cd"></script>
+<script src="assets/js/temas.js?v=024913cd"></script>
+<script src="assets/js/planos.js?v=024913cd"></script>
+<script src="assets/js/catalogo.js?v=024913cd"></script>
+<script src="assets/js/plan-fiesta.js?v=024913cd"></script>
+<script src="assets/js/armar.js?v=024913cd"></script>
+<script src="assets/js/site.js?v=024913cd"></script>
 </body>
 </html>
 

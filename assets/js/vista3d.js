@@ -1,0 +1,630 @@
+/* Casa Nube · Vista previa 3D de la fiesta (Three.js r170, licencia MIT, en assets/js/vendor/).
+   Referencias del dueño: hotlunch.co (objetos redondeados de colores, como juguetes, sobre un piso neutro)
+   y arrova.eu (escena en perspectiva isométrica con líneas finas; cada objeto aparece al elegirlo).
+   Escucha "cn:fiesta" (armar.js) y dibuja el plan de plan-fiesta.js. Arrastrar gira la escena.
+   Sin 3D en el navegador: plano visto desde arriba. ?estatico o prefers-reduced-motion: sin animaciones. */
+import * as THREE from './vendor/three.module.min.js';
+
+const caja = document.getElementById('vista3d');
+if (caja) iniciar(caja);
+
+function iniciar(caja) {
+  const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: false });
+  } catch (e) { return respaldo(caja); }
+  const movil = matchMedia('(max-width: 860px)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  caja.querySelector('.vista-carga')?.remove();
+  caja.prepend(renderer.domElement);
+  caja.dataset.estado = 'listo';
+
+  /* ---------- escena, cámara y luces ---------- */
+  const escena = new THREE.Scene();
+  const mundo = new THREE.Group();
+  escena.add(mundo);
+  const AZ = Math.PI / 4, EL = .6;
+  const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, .1, 500);
+  const DIST = 160;
+  cam.position.set(Math.sin(AZ) * Math.cos(EL) * DIST, Math.sin(EL) * DIST, Math.cos(AZ) * Math.cos(EL) * DIST);
+  cam.lookAt(0, 0, 0);
+  escena.add(new THREE.HemisphereLight(0xffffff, 0xd9cfbf, 2.1));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.3);
+  sol.position.set(-16, 30, 20);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
+  sol.shadow.bias = -.0005; sol.shadow.normalBias = .03;
+  escena.add(sol, sol.target);
+
+  /* ---------- materiales y formas ---------- */
+  const B = '#FFFFFF', T = '#1B2A47', MADERA = '#C99A6E', METAL = '#B9C3D0', OSCURO = '#2A303C', ROJO = '#E5484D', SOLC = '#FFC83D';
+  const PIELES = ['#F1C9A5', '#D9A07A', '#A86F4C', '#E8B48F'];
+  const MATS = new Map(), GEO = new Map();
+  const mat = (c, o) => { const k = c + (o ? JSON.stringify(o) : ''); if (!MATS.has(k)) MATS.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: 0, ...o })); return MATS.get(k); };
+  const brillo = c => mat(c, { emissive: c, emissiveIntensity: .9, roughness: .4 });
+  const cristal = c => mat(c, { transparent: true, opacity: .35, roughness: .1, depthWrite: false });
+  const LINEA = new THREE.LineBasicMaterial({ color: 0x0B1220, transparent: true, opacity: .2 });
+  const geo = (k, f) => { if (!GEO.has(k)) GEO.set(k, f()); return GEO.get(k); };
+  const r2 = n => Math.round(n * 100) / 100;
+
+  function malla(g, ge, m, x = 0, y = 0, z = 0, bordes = false) {
+    const me = new THREE.Mesh(ge, m);
+    me.position.set(x, y, z); me.castShadow = true; me.receiveShadow = true;
+    if (bordes) me.add(new THREE.LineSegments(geo('e' + ge.uuid, () => new THREE.EdgesGeometry(ge, 28)), LINEA));
+    g.add(me); return me;
+  }
+  function geoCaja(w, h, d, r) {
+    w = r2(w); h = r2(h); d = r2(d);
+    const b = r2(Math.min(.06, h * .3, w * .2, d * .2));
+    r = r2(Math.max(0, Math.min(r, w / 2 - b - .01, d / 2 - b - .01)));
+    return geo(`c${w},${h},${d},${r}`, () => {
+      const sw = w - 2 * b, sd = d - 2 * b, x = -sw / 2, y = -sd / 2, s = new THREE.Shape();
+      if (r > .01) {
+        s.moveTo(x + r, y); s.lineTo(x + sw - r, y); s.quadraticCurveTo(x + sw, y, x + sw, y + r); s.lineTo(x + sw, y + sd - r);
+        s.quadraticCurveTo(x + sw, y + sd, x + sw - r, y + sd); s.lineTo(x + r, y + sd); s.quadraticCurveTo(x, y + sd, x, y + sd - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      } else { s.moveTo(x, y); s.lineTo(x + sw, y); s.lineTo(x + sw, y + sd); s.lineTo(x, y + sd); s.lineTo(x, y); }
+      const ge = new THREE.ExtrudeGeometry(s, { depth: Math.max(.005, h - 2 * b), bevelEnabled: b > .004, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 5 });
+      ge.rotateX(-Math.PI / 2); ge.translate(0, b - h / 2, 0); return ge;
+    });
+  }
+  // y = base sobre el piso del objeto
+  const caja3 = (g, w, h, d, c, x = 0, y = 0, z = 0, r = Math.min(w, d) * .2, bordes = true) => malla(g, geoCaja(w, h, d, r), typeof c === 'string' ? mat(c) : c, x, y + h / 2, z, bordes);
+  const cil = (g, rt, rb, h, c, x = 0, y = 0, z = 0, seg = 22, bordes = false) => malla(g, geo(`y${r2(rt)},${r2(rb)},${r2(h)},${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), typeof c === 'string' ? mat(c) : c, x, y + h / 2, z, bordes);
+  const esf = (g, r, c, x = 0, y = 0, z = 0, seg = 16) => malla(g, geo(`s${r2(r)},${seg}`, () => new THREE.SphereGeometry(r, seg, Math.round(seg * .7))), typeof c === 'string' ? mat(c) : c, x, y, z);
+  const cono = (g, r, h, c, x = 0, y = 0, z = 0, seg = 18) => malla(g, geo(`k${r2(r)},${r2(h)},${seg}`, () => new THREE.ConeGeometry(r, h, seg)), typeof c === 'string' ? mat(c) : c, x, y + h / 2, z);
+  const aro = (g, R, r, c, x = 0, y = 0, z = 0, arco = Math.PI * 2) => malla(g, geo(`t${r2(R)},${r2(r)},${r2(arco)}`, () => new THREE.TorusGeometry(R, r, 10, 36, arco)), typeof c === 'string' ? mat(c) : c, x, y, z);
+  const capsula = (g, r, l, c, x = 0, y = 0, z = 0) => malla(g, geo(`p${r2(r)},${r2(l)}`, () => new THREE.CapsuleGeometry(r, l, 5, 12)), typeof c === 'string' ? mat(c) : c, x, y + l / 2 + r, z);
+  const grupo = (padre, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; };
+  const animar = (o, f) => { (o.userData.ticks ||= []).push(f); return o; };
+
+  // persona: cuerpo en cápsula y cabeza redonda (s = escala; los niños son más chicos)
+  let nPiel = 0;
+  function persona(g, x, z, cuerpo, s = 1, y = 0) {
+    const p = grupo(g, x, y, z);
+    capsula(p, .2 * s, .44 * s, cuerpo);
+    esf(p, .19 * s, PIELES[nPiel++ % PIELES.length], 0, 1.02 * s, 0, 14);
+    return p;
+  }
+  // franjas como el toldo de Casa Nube
+  function techoRayado(g, w, d, y, c1, c2 = B, festones = true) {
+    const n = Math.max(3, Math.round(w / .55)), fw = w / n;
+    for (let i = 0; i < n; i++) {
+      caja3(g, fw + .002, .07, d, i % 2 ? c2 : c1, -w / 2 + fw * (i + .5), y, 0, 0, false);
+      if (festones) [-1, 1].forEach(sz => { const m = malla(g, geo(`f${r2(fw)}`, () => new THREE.CylinderGeometry(fw / 2, fw / 2, .07, 14, 1, false, 0, Math.PI)), mat(i % 2 ? c2 : c1), -w / 2 + fw * (i + .5), y + .035, sz * d / 2); m.rotation.y = sz > 0 ? -Math.PI / 2 : Math.PI / 2; m.rotation.z = 0; m.rotation.x = 0; m.rotation.set(Math.PI / 2, 0, sz > 0 ? 0 : Math.PI); m.position.y = y + .035; m.position.z = sz * (d / 2); });
+    }
+  }
+  function globo(g, x, y, z, c, r = .2, hilo = 1.2) {
+    const b = grupo(g, x, y, z);
+    esf(b, r, c, 0, 0, 0, 14);
+    cono(b, r * .18, r * .2, c, 0, -r - r * .12, 0, 8);
+    cil(b, .008, .008, hilo, '#9AA4B2', 0, -r - hilo, 0, 4);
+    if (!quieto) { const f = Math.random() * 6; animar(b, t => { b.position.y = y + Math.sin(t * 1.3 + f) * .06; b.rotation.z = Math.sin(t * .9 + f) * .05; }); }
+    return b;
+  }
+  function arcoGlobos(g, R, pal, y = 0, z = 0, r = .19) {
+    const n = Math.max(12, Math.round(Math.PI * R / (r * 1.25)));
+    for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; esf(g, r * (i % 3 === 1 ? .8 : 1), pal[i % pal.length], Math.cos(a) * R, y + Math.sin(a) * R, z + (i % 2 ? .1 : -.1), 12); }
+  }
+  function estrellaGeo(R, r, h) {
+    return geo(`st${R},${r},${h}`, () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; i ? s.lineTo(Math.cos(a) * q, -Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, -Math.sin(a) * q); } const ge = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); ge.translate(0, 0, -h / 2); return ge; });
+  }
+
+  /* ---------- objetos (origen en el centro de su lugar, sobre el piso) ---------- */
+  const OBJ = {
+    inflable(g, o, p, w, d, tipo) {
+      if (tipo === 'Tobogán') {
+        const tw = w * .34;
+        caja3(g, tw, 2.9, d * .78, p[1], -w / 2 + tw / 2, 0, 0, .45);
+        caja3(g, tw * .7, .5, d * .5, p[2], -w / 2 + tw / 2, 2.9, 0, .2);
+        const L = Math.hypot(w - tw, 2.7), ang = Math.atan2(2.7, w - tw);
+        const rampa = grupo(g, -w / 2 + tw + (w - tw) / 2, 1.55, 0); rampa.rotation.z = -ang;
+        caja3(rampa, L, .28, d * .58, p[0], 0, -.14, 0, .25);
+        [-1, 1].forEach(s => caja3(rampa, L, .55, .26, p[2], 0, -.05, s * d * .3, .12));
+        aro(g, d * .26, .16, p[2], -w / 2 + tw / 2, 3.2, 0, Math.PI).rotation.y = Math.PI / 2;
+        return;
+      }
+      if (tipo === 'Con obstáculos') {
+        caja3(g, w * .96, .5, d * .84, p[1], 0, 0, 0, .5);
+        for (let i = 0; i < 4; i++) { const x = -w * .36 + i * w * .24; aro(g, d * .34, .2, p[i % 2 ? 0 : 2], x, .5, 0, Math.PI).rotation.y = Math.PI / 2; cil(g, .28, .3, 1.5, p[(i + 1) % 3], x + w * .12, .5, (i % 2 ? 1 : -1) * d * .2); }
+        caja3(g, 1.2, 2.2, d * .84, p[0], w / 2 - .7, 0, 0, .4);
+        return;
+      }
+      const s = tipo === 'Gigante' ? 1.25 : tipo === 'Para bebés' ? .62 : 1, bw = w * .84, bd = d * .84;
+      caja3(g, bw, .55 * s, bd, p[0], 0, 0, 0, .55 * s);
+      caja3(g, bw, 1.5 * s, .34, p[1], 0, .55 * s, -bd / 2 + .17, .15);
+      [-1, 1].forEach(sx => caja3(g, .34, 1.5 * s, bd, p[1], sx * (bw / 2 - .17), .55 * s, 0, .15));
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {
+        const tx = sx * (bw / 2 - .1), tz = sz * (bd / 2 - .1);
+        cil(g, .5 * s, .56 * s, 2.5 * s, i % 2 ? p[2] : p[3], tx, 0, tz, 20, true);
+        esf(g, .6 * s, i % 2 ? p[0] : p[2], tx, 2.5 * s + .3 * s, tz);
+        cono(g, .2 * s, .5 * s, p[1], tx, 2.5 * s + .78 * s, tz, 10);
+      });
+      aro(g, bw * .26, .22 * s, p[2], 0, .55 * s, bd / 2 - .05, Math.PI);
+      if (tipo === 'Gigante') { const dm = esf(g, bw * .26, p[3], 0, 2.05 * s, -bd * .15, 20); dm.scale.y = .7; }
+    },
+    cama(g, o, p, w, d) {
+      const R = Math.min(w, d) * .44;
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cil(g, .05, .05, .72, METAL, Math.cos(a) * R, 0, Math.sin(a) * R, 6); cil(g, .035, .035, 1.9, METAL, Math.cos(a) * R, .72, Math.sin(a) * R, 6); esf(g, .09, p[1], Math.cos(a) * R, 2.65, Math.sin(a) * R, 10); }
+      aro(g, R, .1, p[0], 0, .74, 0).rotation.x = Math.PI / 2;
+      cil(g, R * .92, R * .92, .03, OSCURO, 0, .71, 0, 28);
+      malla(g, geo('red' + R, () => new THREE.CylinderGeometry(R, R, 1.9, 18, 4, true)), new THREE.MeshBasicMaterial({ color: '#7A8799', wireframe: true, transparent: true, opacity: .35 }), 0, 1.67, 0);
+      const k = persona(g, 0, 0, p[2], .7, .74);
+      if (!quieto) animar(k, t => { k.position.y = .74 + Math.abs(Math.sin(t * 3.2)) * .7; });
+    },
+    softplay(g, o, p, w, d) {
+      caja3(g, w * .9, .08, d * .9, p[3], 0, 0, 0, .3, false);
+      [[0, -1, w * .9, .3], [0, 1, w * .9, .3], [-1, 0, .3, d * .9], [1, 0, .3, d * .9]].forEach(([sx, sz, ww, dd]) => caja3(g, ww, .55, dd, p[1], sx * (w * .45 - .15), .08, sz * (d * .45 - .15), .12));
+      const n = 80, im = new THREE.InstancedMesh(geo('bola', () => new THREE.SphereGeometry(.13, 10, 8)), mat(B), n), m4 = new THREE.Matrix4(), col = new THREE.Color();
+      for (let i = 0; i < n; i++) { m4.setPosition((Math.random() - .5) * w * .52, .2 + Math.random() * .18, (Math.random() - .5) * d * .52 + d * .12); im.setMatrixAt(i, m4); im.setColorAt(i, col.set([p[0], p[2], ROJO, SOLC, '#4A9BEA'][i % 5])); }
+      im.castShadow = true; g.add(im);
+      [0, 1, 2].forEach(i => caja3(g, .9, .3 + i * .3, .9, p[i % 3], -w * .28 + i * .5, .08, -d * .28, .15));
+    },
+    bebes(g, o, p, w, d) {
+      caja3(g, w * .9, .08, d * .9, p[3], 0, 0, 0, .3, false);
+      caja3(g, .7, .7, .7, p[0], -.8, .08, -.6, .18); caja3(g, .6, .5, .6, p[1], .2, .08, -.8, .15); caja3(g, .6, .35, .6, p[2], .9, .08, .3, .15);
+      const m = cil(g, .45, .45, 1, p[2], -.6, .08, .7, 18); m.rotation.z = Math.PI / 2; m.position.y = .53;
+      aro(g, .5, .12, p[1], .7, .2, -.1).rotation.x = Math.PI / 2;
+    },
+    mecanico(g, o, p, w, d, tipo) {
+      const R = Math.min(w, d) * .44;
+      if (tipo === 'Mini tren') {
+        const v = aro(g, 1, .05, METAL, 0, .05, 0); v.rotation.x = Math.PI / 2; v.scale.set(w * .44, d * .4, 1);
+        const tren = grupo(g);
+        const vag = [p[0], p[1], p[2]].map((c, i) => { const q = grupo(tren); caja3(q, .9, i ? .5 : .75, .62, c, 0, .18, 0, .14); if (!i) { cil(q, .1, .14, .45, OSCURO, .25, .93, 0, 10); caja3(q, .4, .45, .62, p[3], -.2, .93, 0, .08); } [-1, 1].forEach(s => [-.28, .28].forEach(xx => { const r = cil(q, .14, .14, .06, OSCURO, xx, .14, s * .33, 12); r.rotation.x = Math.PI / 2; r.position.y = .14; })); return q; });
+        const pos = a => [Math.cos(a) * w * .44, Math.sin(a) * d * .4];
+        const ubicar = a0 => vag.forEach((q, i) => { const a = a0 - i * .42, [x, z] = pos(a), [x2, z2] = pos(a + .01); q.position.set(x, 0, z); q.rotation.y = -Math.atan2(z2 - z, x2 - x); });
+        ubicar(0);
+        if (!quieto) animar(tren, t => ubicar(t * .45));
+        return;
+      }
+      cil(g, R, R, .28, B, 0, 0, 0, 30, true);
+      cil(g, R * .96, R * .96, .08, p[1], 0, .28, 0, 30);
+      cil(g, .14, .14, 2.7, METAL, 0, .3, 0, 10);
+      const gira = grupo(g);
+      if (tipo === 'Avioncitos') {
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, x = Math.cos(a) * R * .75, z = Math.sin(a) * R * .75; const brazo = cil(gira, .035, .035, R * .75, METAL, x / 2, 2.2, z / 2, 6); brazo.rotation.set(0, -a, Math.PI / 2); brazo.position.y = 2.2; const av = grupo(gira, x, 1.1, z); av.rotation.y = -a; capsula(av, .2, .6, p[i % 3]).rotation.z = Math.PI / 2; caja3(av, .14, .04, 1, p[(i + 1) % 3], 0, .05, 0, .04); }
+        cono(g, .5, .6, p[0], 0, 3, 0);
+      } else {
+        for (let i = 0; i < 8; i++) { const c = malla(g, geo('tc' + i, () => new THREE.ConeGeometry(R * 1.06, 1.1, 18, 1, false, i * Math.PI / 4, Math.PI / 4)), mat(i % 2 ? B : p[0]), 0, 3.25, 0); c.castShadow = true; }
+        for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; esf(g, .13, i % 2 ? p[2] : B, Math.cos(a) * R * 1.05, 2.68, Math.sin(a) * R * 1.05, 8); }
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, x = Math.cos(a) * R * .7, z = Math.sin(a) * R * .7; cil(gira, .025, .025, 2.4, SOLC, x, .36, z, 6); const cab = grupo(gira, x, .95, z); cab.rotation.y = -a; capsula(cab, .17, .45, i % 2 ? B : p[2]).rotation.z = Math.PI / 2; esf(cab, .14, i % 2 ? B : p[2], .38, .32, 0, 10); }
+      }
+      if (!quieto) animar(gira, t => { gira.rotation.y = -t * .5; });
+    },
+    autos(g, o, p, w, d) {
+      caja3(g, w * .94, .05, d * .9, '#3A4252', 0, 0, 0, .2, false);
+      [[0, -1, w * .94, .35], [0, 1, w * .94, .35], [-1, 0, .35, d * .9], [1, 0, .35, d * .9]].forEach(([sx, sz, ww, dd]) => caja3(g, ww, .45, dd, p[3], sx * (w * .47 - .17), 0, sz * (d * .45 - .17), .12));
+      for (let i = 0; i < 4; i++) { const a = grupo(g, (i % 2 ? 1 : -1) * w * .2, 0, (i < 2 ? -1 : 1) * d * .18); a.rotation.y = i * 1.3; caja3(a, 1.1, .4, .78, p[i % 3], 0, .12, 0, .3); aro(a, .5, .1, OSCURO, 0, .2, 0).rotation.x = Math.PI / 2; esf(a, .18, PIELES[i], -.1, .8, 0, 12); cil(a, .02, .02, 1.2, METAL, -.35, .5, 0, 4); if (!quieto) { const f = i * 1.7; animar(a, t => { a.rotation.y = f + Math.sin(t * .6 + f) * .5; }); } }
+    },
+    toro(g, o, p, w, d) {
+      const R = Math.min(w, d) * .4;
+      aro(g, R, .42, p[0], 0, .42, 0).rotation.x = Math.PI / 2;
+      cil(g, R, R, .1, p[3], 0, 0, 0, 30);
+      cil(g, .3, .4, .7, METAL, 0, .1, 0, 12);
+      const toro = grupo(g, 0, .8, 0);
+      capsula(toro, .32, .8, '#7A4A2A').rotation.z = Math.PI / 2;
+      caja3(toro, .45, .45, .4, '#6A3E22', .78, .25, 0, .12);
+      [-1, 1].forEach(s => { const c = cono(toro, .06, .3, B, .9, .62, s * .2, 8); c.rotation.x = s * .9; });
+      if (!quieto) animar(toro, t => { toro.rotation.y = Math.sin(t * 1.4) * .6; toro.rotation.z = Math.sin(t * 2.6) * .12; });
+    },
+    circuito(g, o, p, w, d) {
+      caja3(g, w * .94, .05, d * .9, p[3], 0, 0, 0, .3, false);
+      for (let i = 0; i < 5; i++) cono(g, .18, .45, '#FF8A3D', -w * .38 + i * w * .19, .05, -d * .3, 12);
+      for (let i = 0; i < 3; i++) { const x = -w * .3 + i * w * .3; [-1, 1].forEach(s => cil(g, .04, .04, .7, B, x, .05, s * .5, 6)); caja3(g, .08, .08, 1.1, p[i % 2], x, .7, 0, .02, false); }
+      const tu = cil(g, .55, .55, 1.8, p[0], w * .25, .05, d * .25, 18); tu.rotation.z = Math.PI / 2; tu.position.y = .6;
+      [0, 1, 2].forEach(i => aro(g, .32, .12, OSCURO, -w * .25 + i * .7, .12, d * .28).rotation.x = Math.PI / 2);
+    },
+    futbolburbuja(g, o, p, w, d) {
+      caja3(g, w * .95, .05, d * .92, '#6DBB7A', 0, 0, 0, .3, false);
+      caja3(g, .06, .02, d * .8, B, 0, .05, 0, 0, false);
+      aro(g, 1, .03, B, 0, .07, 0).rotation.x = Math.PI / 2;
+      [-1, 1].forEach(s => { const a = aro(g, .9, .06, B, s * w * .44, 0, 0, Math.PI); a.rotation.y = Math.PI / 2; });
+      for (let i = 0; i < 4; i++) { const b = grupo(g, (i % 2 ? 1 : -1) * w * .18 * (1 + (i > 1)), 0, (i < 2 ? -1 : 1) * d * .16); persona(b, 0, 0, i % 2 ? p[0] : p[1], .7); esf(b, .62, cristal('#DDEFFF'), 0, .62); if (!quieto) { const f = i * 1.3; animar(b, t => { b.position.x += Math.sin(t * .8 + f) * .004; b.rotation.y = Math.sin(t + f) * .3; }); } }
+      esf(g, .18, B, 0, .18, 0, 12);
+    },
+    lasertag(g, o, p, w, d) {
+      caja3(g, w * .95, .05, d * .92, '#232838', 0, 0, 0, .3, false);
+      [[-.3, -.25, 1.2, 1.4, 1], [.1, -.3, .8, 1.8, .8], [.32, .1, 1.4, 1.2, 1], [-.15, .25, 1, 1.6, 1.2], [.05, .02, .7, 1, .7]].forEach(([x, z, ww, h, dd], i) => { caja3(g, ww, h, dd, i % 2 ? '#3D2E6B' : '#1E5C6B', x * w, .05, z * d, .3); caja3(g, ww * .9, .06, .04, brillo(i % 2 ? '#3FE0FF' : '#FF3FA4'), x * w, h * .6, z * d + dd / 2, 0, false); });
+      [0, 1].forEach(i => persona(g, (i ? .2 : -.4) * w, (i ? .3 : -.05) * d, i ? p[0] : p[1], .75));
+    },
+    feria(g, o, p, w, d) {
+      caja3(g, w * .8, .95, .6, B, 0, 0, d * .15, .1);
+      [-1, 1].forEach(s => cil(g, .04, .04, 2.2, METAL, s * w * .38, 0, d * .15 - .2, 6));
+      techoRayado(grupo(g, 0, 0, d * .05), w * .84, .9, 2.15, p[0]);
+      [0, 1, 2].forEach(i => cil(g, .1, .1, .22, [ROJO, SOLC, '#4A9BEA'][i], -.3 + i * .3, .95, d * .15, 10));
+      const sapo = caja3(g, .8, .7, .7, p[1], w * .3, 0, -d * .28, .12); esf(g, .22, '#6DBB7A', w * .3, .9, -d * .28, 12);
+      persona(g, -w * .2, -d * .25, p[2], .7);
+      return sapo;
+    },
+    gamer(g, o, p, w, d) {
+      cil(g, Math.min(w, d) * .48, Math.min(w, d) * .48, .03, '#232838', 0, 0, 0, 30);
+      [-1, 1].forEach(s => { caja3(g, 1.3, .7, .5, OSCURO, s * w * .22, 0, -d * .25, .08); caja3(g, 1.25, .75, .08, OSCURO, s * w * .22, .9, -d * .32, .03); caja3(g, 1.12, .62, .02, mat(s > 0 ? p[0] : p[1], { emissive: s > 0 ? p[0] : p[1], emissiveIntensity: .7 }), s * w * .22, .96, -d * .27, 0, false); });
+      for (let i = 0; i < 3; i++) { const b = esf(g, .42, p[i % 3], -w * .25 + i * w * .25, .25, d * .15, 14); b.scale.y = .55; persona(g, -w * .25 + i * w * .25, d * .18, p[(i + 1) % 3], .6, .3); }
+    },
+    camion(g, o, p, w, d) {
+      caja3(g, w * .74, 2.3, d * .78, '#1B1F2A', -w * .1, .45, 0, .25);
+      caja3(g, w * .18, 1.6, d * .74, p[0], w * .36, .45, 0, .3);
+      caja3(g, w * .7, .35, .04, brillo(p[1]), -w * .1, 1.9, d * .39, 0, false);
+      caja3(g, w * .7, .2, .04, brillo(p[2]), -w * .1, 1.2, d * .39, 0, false);
+      [-.4, -.15, .2, .38].forEach(x => [-1, 1].forEach(s => { const r = cil(g, .42, .42, .3, OSCURO, x * w, .42, s * d * .38, 16); r.rotation.x = Math.PI / 2; r.position.y = .42; }));
+      [0, 1, 2].forEach(i => caja3(g, .5, .15 * (i + 1), .6, METAL, -w * .44 - i * .02, 0, d * .2, .04));
+    },
+    vr(g, o, p, w, d) {
+      cil(g, Math.min(w, d) * .4, Math.min(w, d) * .4, .1, p[3], 0, 0, 0, 28);
+      const k = persona(g, 0, 0, p[0], .85, .1); caja3(k, .3, .14, .2, OSCURO, 0, .88, .12, .05, false);
+      [-1, 1].forEach(s => { cil(g, .04, .04, 1.8, METAL, s * w * .35, 0, -d * .3, 6); esf(g, .1, brillo('#3FE0FF'), s * w * .35, 1.85, -d * .3, 10); });
+      if (!quieto) animar(k, t => { k.rotation.y = Math.sin(t * .7) * 1.2; });
+    },
+    granja(g, o, p, w, d) {
+      caja3(g, w * .92, .04, d * .92, '#CBE5A8', 0, 0, 0, .3, false);
+      const n = 6;
+      for (let i = 0; i <= n; i++) [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([sx, sz]) => { const x = sx ? sx * w * .44 : -w * .44 + i * w * .88 / n, z = sz ? sz * d * .44 : -d * .44 + i * d * .88 / n; cil(g, .05, .05, .7, MADERA, x, 0, z, 6); });
+      [[-1, 0, w * .9, .06], [1, 0, w * .9, .06], [0, -1, .06, d * .9], [0, 1, .06, d * .9]].forEach(([sx, sz, ww, dd]) => [.3, .55].forEach(y => caja3(g, sz ? ww : .06, .06, sz ? .06 : dd, MADERA, sx * w * .44, y, sz * d * .44, 0, false)));
+      caja3(g, .9, .5, .6, '#E8C25A', w * .25, 0, -d * .25, .08);
+      [[-.15, -.1, B], [.12, .12, '#F2F2F2']].forEach(([x, z, c]) => { const ov = grupo(g, x * w, 0, z * d); const cu = esf(ov, .32, c, 0, .45, 0, 14); cu.scale.x = 1.3; esf(ov, .15, OSCURO, .42, .55, 0, 10); [-.18, .18].forEach(xx => [-.12, .12].forEach(zz => cil(ov, .04, .04, .25, OSCURO, xx, 0, zz, 5))); });
+      const ch = grupo(g, w * .1, 0, d * .28); const cu = esf(ch, .3, '#F6A6B8', 0, .35, 0, 14); cu.scale.x = 1.25; cil(ch, .08, .08, .1, '#E98AA0', .38, .32, 0, 8).rotation.z = Math.PI / 2;
+      for (let i = 0; i < 4; i++) esf(g, .1, SOLC, -w * .3 + i * .22, .1, d * .3, 10);
+    },
+    pintacaritas(g, o, p, w, d) {
+      caja3(g, 1, .7, .6, B, 0, 0, -d * .2, .08);
+      const es = aro(g, .32, .05, p[0], 0, 1.25, -d * .32); cil(g, .3, .3, .02, '#DDE6F0', 0, 1.25, -d * .33, 18).rotation.x = Math.PI / 2;
+      es.rotation.y = 0;
+      [0, 1, 2, 3].forEach(i => cil(g, .06, .06, .1, [ROJO, SOLC, '#4A9BEA', p[2]][i], -.3 + i * .2, .7, -d * .12, 8));
+      cil(g, .2, .2, .45, p[1], 0, 0, d * .15, 12);
+      persona(g, 0, d * .15, p[2], .65, .45);
+      persona(g, w * .3, -d * .05, p[0], .95);
+    },
+    escenario(g, o, p, w, d) {
+      caja3(g, w * .95, .42, d * .82, B, 0, 0, 0, .2);
+      caja3(g, w * .96, .3, .04, p[2], 0, .06, d * .41, 0, false);
+      caja3(g, w * .95, 2.6, .18, p[0], 0, .42, -d * .38, .06);
+      aro(g, .8, .08, p[1], 0, 1.9, -d * .28);
+      [-1, 1].forEach(s => { esf(g, .2, p[1], s * w * .36, 2.7, -d * .3, 12); esf(g, .16, p[2], s * w * .4, 2.45, -d * .28, 12); });
+      const figs = (o.figuras || []).slice(0, 4), paso = w * .8 / Math.max(1, figs.length);
+      figs.forEach((k, i) => FIG[k] ? FIG[k](g, -w * .4 + paso * (i + .5), .1, p) : FIG.figura(g, -w * .4 + paso * (i + .5), .1, p));
+    },
+    mesatorta(g, o, p, w, d) {
+      const tw = w * .62;
+      caja3(g, tw, .78, d * .42, B, 0, 0, 0, .06);
+      caja3(g, tw + .04, .72, .04, o.deco ? p[1] : p[3], 0, 0, d * .21, 0, false);
+      const s = o.torta ? 1.25 : 1;
+      cil(g, .34 * s, .34 * s, .26 * s, p[0], 0, .78, 0, 26, true);
+      cil(g, .25 * s, .25 * s, .22 * s, B, 0, .78 + .26 * s, 0, 24, true);
+      cil(g, .16 * s, .16 * s, .2 * s, p[1], 0, .78 + .48 * s, 0, 22, true);
+      cil(g, .015, .015, .16, SOLC, 0, .78 + .68 * s, 0, 6);
+      esf(g, .035, brillo('#FFB13D'), 0, .78 + .68 * s + .2, 0, 8);
+      if (o.torta) malla(g, estrellaGeo(.16, .07, .04), mat(SOLC), 0, .78 + .68 * s + .45, 0);
+      [-1, 1].forEach(sx => [0, 1].forEach(i => esf(g, .09, p[(i + 1) % 4], sx * (tw * .3 + i * .18), .86, .05, 10)));
+      if (o.arco) arcoGlobos(grupo(g, 0, 0, -d * .32), w * .45, [p[0], p[1], p[2], B], 0, 0, .2);
+      if (o.deco) [-1, 1].forEach(sx => { for (let i = 0; i < 6; i++) esf(g, .22, p[i % 3], sx * (w * .46), .22 + i * .34, -d * .1 + (i % 2) * .05, 12); });
+      if (o.trono) { const tr = grupo(g, tw * .62, 0, d * .25); caja3(tr, .6, .45, .55, '#E2C98F', 0, 0, 0, .08); caja3(tr, .6, 1.1, .12, '#E2C98F', 0, .45, -.22, .08); [-1, 1].forEach(sx => esf(tr, .08, SOLC, sx * .26, 1.6, -.22, 8)); caja3(tr, .5, .08, .45, p[2], 0, .45, 0, .06, false); }
+      if (o.regalo) [[.0, .0, p[0]], [.35, .05, p[2]], [.15, .3, B]].forEach(([x, y, c]) => caja3(g, .32, .28, .32, c, -tw * .62 + x, y, d * .22, .04));
+    },
+    photocall(g, o, p, w, d) {
+      caja3(g, w * .92, 2.4, .18, p[1], 0, 0, -d * .2, .08);
+      aro(g, .72, .07, p[0], 0, 1.3, -d * .08);
+      [[-.32, 1.9], [.35, .7], [.28, 2.05], [-.38, .55]].forEach(([x, y], i) => { const e = malla(g, estrellaGeo(.16, .07, .05), mat([SOLC, p[2], B, p[0]][i]), x * w, y, -d * .08); e.rotation.z = i; });
+      cil(g, .5, .5, .02, p[2], 0, 0, d * .25, 24);
+      if (o.neon) { aro(g, .45, .035, brillo('#FF5FA2'), -.35, 2.85, -d * .2, Math.PI); aro(g, .35, .035, brillo('#3FE0FF'), .45, 2.75, -d * .2, Math.PI); }
+    },
+    neon(g, o, p, w, d) {
+      caja3(g, w * .9, 1.5, .12, T, 0, .4, 0, .06);
+      aro(g, .32, .035, brillo('#FF5FA2'), -w * .2, 1.2, .08, Math.PI * 1.6);
+      aro(g, .26, .035, brillo('#3FE0FF'), w * .05, 1.1, .08, Math.PI * 1.3);
+      aro(g, .2, .035, brillo(SOLC), w * .27, 1.25, .08);
+      [-1, 1].forEach(s => cil(g, .03, .03, .4, METAL, s * w * .35, 0, 0, 6));
+    },
+    dj(g, o, p, w, d) {
+      caja3(g, w * .72, 1.05, d * .48, T, 0, 0, d * .08, .06);
+      caja3(g, w * .7, .14, .03, brillo(p[0]), 0, .55, d * .08 + d * .24 + .01, 0, false);
+      [-1, 1].forEach(s => { cil(g, .2, .2, .05, OSCURO, s * .38, 1.05, d * .08, 20); caja3(g, .55, 1.3, .5, OSCURO, s * w * .44, 0, -d * .05, .08); cil(g, .17, .17, .04, '#4A5263', s * w * .44, .8, -d * .05 + .26, 16).rotation.x = Math.PI / 2; });
+      persona(g, 0, -d * .22, p[1], .95);
+      if (o.luces) [-1, 1].forEach(s => { cil(g, .03, .03, 2.3, METAL, s * w * .48, 0, -d * .32, 6); [0, 1, 2].forEach(i => esf(g, .09, brillo([p[0], p[2], '#3FE0FF'][i]), s * w * .48, 2.1 + i * .15, -d * .25, 10)); });
+    },
+    parlantes(g, o, p, w, d) { [-1, 1].forEach(s => { cil(g, .03, .03, 1.2, METAL, s * w * .3, 0, 0, 6); caja3(g, .5, .8, .45, OSCURO, s * w * .3, 1.2, 0, .06); cil(g, .15, .15, .04, '#4A5263', s * w * .3, 1.5, .24, 14).rotation.x = Math.PI / 2; }); persona(g, 0, .2, p[0], .95); },
+    pantalla(g, o, p, w, d) { [-1, 1].forEach(s => cil(g, .04, .04, 2.6, METAL, s * w * .44, 0, 0, 6)); caja3(g, w * .86, 1.6, .06, B, 0, .9, 0, 0); caja3(g, w * .8, 1.45, .02, mat(p[0], { emissive: p[0], emissiveIntensity: .35 }), 0, .97, .04, 0, false); caja3(g, .4, .2, .3, OSCURO, 0, .7, d * .4, .04); cil(g, .05, .05, .7, METAL, 0, 0, d * .4, 6); },
+    karaoke(g, o, p, w, d) { cil(g, .45, .45, .05, p[2], 0, 0, .1, 20); cil(g, .02, .02, 1.3, METAL, 0, 0, .1, 6); esf(g, .06, OSCURO, 0, 1.36, .1, 8); caja3(g, .9, .55, .06, OSCURO, 0, .95, -d * .35, .03); caja3(g, .8, .45, .02, brillo(p[0]), 0, 1, -d * .32, 0, false); cil(g, .03, .03, .95, METAL, 0, 0, -d * .35, 6); persona(g, .3, .25, p[1], .7); },
+    mesaregalos(g, o, p, w, d) { caja3(g, w * .85, .75, d * .55, B, 0, 0, 0, .05); [[-.6, 0, .4, p[0]], [-.15, .1, .32, p[2]], [.3, -.05, .45, p[1]], [.65, .1, .3, B], [-.35, .05, .25, p[3]]].forEach(([x, z, s, c]) => { caja3(g, s, s * .8, s, c, x * w * .5, .75, z, .04); caja3(g, s + .01, s * .82, .05, SOLC, x * w * .5, .75, z, 0, false); }); },
+    globorevelacion(g, o, p, w, d) { cil(g, .3, .35, .25, B, 0, 0, 0, 16); const b = grupo(g); cil(b, .01, .01, 1.4, '#9AA4B2', 0, .25, 0, 4); esf(b, .85, T, 0, 2.5, 0, 24); [0, 1, 2, 3, 4].forEach(i => esf(b, .18, [p[0], p[1], p[2], B, SOLC][i], Math.cos(i * 1.3) * 1, 2.5 + Math.sin(i * 1.9) * .7, Math.sin(i * 1.3) * .6, 12)); if (!quieto) animar(b, t => { b.position.y = Math.sin(t * 1.2) * .08; }); },
+    pista(g, o, p, w, d) {
+      const n = Math.max(3, Math.round(w / 1.05)), c = w / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) caja3(g, c - .03, .05, c - .03, (i + j) % 2 ? mat(p[0], { emissive: p[0], emissiveIntensity: .12 }) : mat(B), -w / 2 + c * (i + .5), 0, -w / 2 + c * (j + .5), .04, false);
+      const kids = Math.min(8, Math.max(3, Math.round(w)));
+      for (let k = 0; k < kids; k++) { const a = k / kids * Math.PI * 2, r = w * .26 * (k % 2 ? 1 : .6); const per = persona(g, Math.cos(a) * r, Math.sin(a) * r, [p[0], p[1], p[2], SOLC][k % 4], .66, .05); if (!quieto) { const f = k * .9; animar(per, t => { per.position.y = .05 + Math.abs(Math.sin(t * 4 + f)) * .16; per.rotation.y = Math.sin(t * 2 + f) * .6; }); } }
+      if (o.disco) {
+        cil(g, .008, .008, 1.2, '#9AA4B2', 0, 3.5, 0, 4);
+        const bola = esf(g, .38, mat('#DCE4EE', { metalness: .85, roughness: .18 }), 0, 3.5, 0, 18);
+        [p[0], p[2], '#3FE0FF', SOLC].forEach((col, i) => { const a = i * Math.PI / 2 + .4; const h = malla(g, geo('haz', () => new THREE.ConeGeometry(.9, 3.2, 16, 1, true)), mat(col, { transparent: true, opacity: .14, emissive: col, emissiveIntensity: .6, depthWrite: false, side: THREE.DoubleSide }), Math.cos(a) * .8, 1.75, Math.sin(a) * .8); h.castShadow = false; h.rotation.z = Math.cos(a) * .35; h.rotation.x = -Math.sin(a) * .35; });
+        if (!quieto) animar(bola, t => { bola.rotation.y = t * .8; });
+      }
+      if (o.robot) { const r = grupo(g, w * .3, .05, -w * .3); caja3(r, .55, .8, .4, mat('#C9D3DF', { metalness: .4, roughness: .3 }), 0, .45, 0, .08); caja3(r, .45, .38, .38, mat('#C9D3DF', { metalness: .4, roughness: .3 }), 0, 1.3, 0, .08); caja3(r, .36, .1, .02, brillo('#3FE0FF'), 0, 1.5, .2, 0, false); [-1, 1].forEach(s => cil(r, .08, .08, .45, '#9AA6B8', s * .16, 0, 0, 8)); if (!quieto) animar(r, t => { r.rotation.y = Math.sin(t * 1.5) * .8; }); }
+    },
+    mesaN(g, o, p) {
+      cil(g, .62, .62, .05, B, 0, .48, 0, 26, true); cil(g, .06, .1, .48, METAL, 0, 0, 0, 8);
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (o.i || 0) * .3, x = Math.cos(a) * .92, z = Math.sin(a) * .92, s = grupo(g, x, 0, z); s.rotation.y = -a - Math.PI / 2; caja3(s, .34, .05, .32, p[i % 3], 0, .26, 0, .06, false); caja3(s, .34, .32, .05, p[i % 3], 0, .3, .15, .04, false); [-1, 1].forEach(sx => cil(s, .02, .02, .26, METAL, sx * .13, 0, 0, 4)); }
+      if (o.centros) { cil(g, .08, .1, .22, p[1], 0, .53, 0, 10); esf(g, .12, p[2], 0, .85, 0, 10); }
+      if (o.helio) [0, 1, 2].forEach(i => globo(g, Math.cos(i * 2.1) * .15, 2.1 + i * .18, Math.sin(i * 2.1) * .15, [p[0], p[1], p[2]][i], .2, 1.3 + i * .18));
+    },
+    mesaA(g, o, p) {
+      cil(g, .78, .78, .05, B, 0, .74, 0, 28, true); cil(g, .07, .12, .74, METAL, 0, 0, 0, 8);
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, s = grupo(g, Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12); s.rotation.y = -a - Math.PI / 2; caja3(s, .42, .06, .42, B, 0, .44, 0, .06, false); caja3(s, .42, .5, .06, B, 0, .48, .19, .04, false); [-1, 1].forEach(sx => cil(s, .025, .025, .44, METAL, sx * .17, 0, 0, 4)); }
+      if (o.centros) { cil(g, .08, .1, .26, p[1], 0, .79, 0, 10); esf(g, .14, p[2], 0, 1.15, 0, 10); }
+    },
+    toldo(g, o, p, w, d) {
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => cil(g, .06, .06, 2.7, METAL, sx * w / 2, 0, sz * d / 2, 8));
+      techoRayado(g, w, d, 2.7, '#4A9BEA');
+    },
+    carrito(g, o, p) {
+      const c = [p[0], p[1], p[2], ROJO, SOLC, '#4A9BEA', '#3FCF9B', '#FF7DB0', '#A98BF0'][(o.i || 0) % 9];
+      caja3(g, 1.3, .85, .78, c, 0, .22, 0, .14);
+      [-1, 1].forEach(s => { const r = cil(g, .22, .22, .06, OSCURO, .35 * s, .22, .4, 14); r.rotation.x = Math.PI / 2; r.position.y = .22; });
+      [-1, 1].forEach(s => cil(g, .025, .025, 1.1, METAL, s * .58, 1.07, -.3, 6));
+      const tech = grupo(g, 0, 0, -.05); techoRayado(tech, 1.45, .95, 2.15, c, B, false);
+      const top = grupo(g, 0, 1.07, 0), sab = o.sabor || '';
+      if (/Canchita/.test(sab)) { cil(top, .22, .16, .3, ROJO, 0, 0, 0, 12); for (let i = 0; i < 9; i++) esf(top, .07, i % 3 ? '#FFF6D8' : SOLC, (Math.random() - .5) * .3, .32 + Math.random() * .1, (Math.random() - .5) * .3, 6); }
+      else if (/Algodón/.test(sab)) { [-.25, .05, .3].forEach((x, i) => { cil(top, .012, .012, .45, B, x, 0, 0, 4); esf(top, .17, ['#FF9CC8', '#9CD6FF', '#FFD0E6'][i], x, .55, 0, 12); }); }
+      else if (/Raspadilla/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { const k = cono(top, .1, .25, B, x, 0, 0, 10); k.rotation.x = Math.PI; k.position.y = .12; esf(top, .1, [ROJO, '#3FCF9B', SOLC][i], x, .28, 0, 10); }); }
+      else if (/Helados/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { const k = cono(top, .08, .24, '#E3B778', x, 0, 0, 10); k.rotation.x = Math.PI; k.position.y = .12; esf(top, .1, ['#FFB3C7', '#FFF1C9', '#8B5A3C'][i], x, .3, 0, 10); }); }
+      else if (/Hot/.test(sab)) { [-.2, .2].forEach(x => { capsula(top, .05, .3, '#B5562E', x, 0, 0).rotation.z = Math.PI / 2; }); }
+      else if (/Churros/.test(sab)) { for (let i = 0; i < 6; i++) { const ch = cil(top, .03, .03, .45, '#C98A4B', -.2 + i * .08, 0, 0, 6); ch.rotation.z = (i - 2.5) * .12; } }
+      else if (/Donuts/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { aro(top, .09, .045, ['#FF9CC8', '#8B5A3C', '#FFD95A'][i], x, .06, 0).rotation.x = Math.PI / 2; }); }
+      else if (/Pizzas/.test(sab)) { cil(top, .3, .3, .04, '#F2C26B', 0, 0, 0, 16); cil(top, .26, .26, .02, ROJO, 0, .04, 0, 16); }
+      else { [-.2, .15].forEach(x => caja3(top, .3, .05, .3, '#E3B778', x, 0, 0, .03, false)); }
+    },
+    mesadulces(g, o, p, w, d) {
+      caja3(g, w * .85, .78, d * .55, B, 0, 0, 0, .05); caja3(g, w * .86, .7, .04, p[1], 0, 0, d * .28, 0, false);
+      for (let i = 0; i < 5; i++) { const x = -w * .32 + i * w * .16; cil(g, .11, .11, .3, cristal('#EAF4FF'), x, .78, 0, 14); for (let j = 0; j < 3; j++) esf(g, .05, [p[0], p[2], SOLC][(i + j) % 3], x + (j - 1) * .04, .84 + j * .06, 0, 6); }
+      [-1, 1].forEach(s => { cil(g, .012, .012, .45, B, s * w * .4, .78, .05, 4); aro(g, .1, .04, s > 0 ? p[2] : p[0], s * w * .4, 1.33, .05); });
+    },
+    fuente(g, o, p, w, d) { cil(g, .6, .6, .75, B, 0, 0, 0, 22); [.36, .26, .16].forEach((r, i) => cil(g, r, r * 1.05, .18, '#6B3E26', 0, .75 + i * .2, 0, 18)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; esf(g, .07, i % 2 ? ROJO : SOLC, Math.cos(a) * .48, .8, Math.sin(a) * .48, 8); } },
+    barra(g, o, p, w, d) {
+      caja3(g, w * .85, 1.05, d * .4, T, 0, 0, d * .1, .06); caja3(g, w * .88, .06, d * .45, B, 0, 1.05, d * .1, .04, false);
+      caja3(g, w * .7, 1.6, .2, mat('#E9EEF5'), 0, 0, -d * .38, .03);
+      for (let i = 0; i < 7; i++) cil(g, .05, .05, .32, [p[0], p[1], p[2], SOLC, '#3FCF9B'][i % 5], -w * .3 + i * w * .1, 1.1, -d * .36, 8);
+      for (let i = 0; i < 3; i++) { cil(g, .2, .2, .06, p[i % 3], -w * .25 + i * w * .25, .75, d * .45, 14); cil(g, .03, .03, .75, METAL, -w * .25 + i * w * .25, 0, d * .45, 5); }
+      persona(g, 0, -d * .15, T, .95);
+    },
+    cabina360(g, o, p, w, d) {
+      cil(g, 1.05, 1.1, .22, B, 0, 0, 0, 30, true); cil(g, .95, .95, .03, p[0], 0, .22, 0, 30);
+      const brazo = grupo(g, 0, .3, 0);
+      caja3(brazo, 1.25, .07, .1, METAL, .62, 0, 0, .02, false);
+      cil(brazo, .03, .03, 1.2, METAL, 1.22, 0, 0, 6); caja3(brazo, .1, .18, .04, OSCURO, 1.22, 1.2, 0, .02, false);
+      aro(brazo, .14, .025, brillo('#FFF6D8'), 1.22, 1.29, 0).rotation.y = Math.PI / 2;
+      persona(g, 0, 0, p[1], .95, .25); persona(g, .3, .1, p[2], .7, .25);
+      if (!quieto) animar(brazo, t => { brazo.rotation.y = t * 1.6; });
+    },
+    fotocabina(g, o, p, w, d) { caja3(g, 1.6, 2.15, 1.4, p[1], 0, 0, -d * .05, .12); caja3(g, 1, 1.7, .04, p[0], 0, .15, -d * .05 + .71, 0, false); caja3(g, 1.4, .3, .04, B, 0, 1.75, -d * .05 + .71, 0, false); persona(g, w * .38, d * .3, p[2], .9); },
+    lounge(g, o, p, w, d) {
+      cil(g, Math.min(w, d) * .48, Math.min(w, d) * .48, .02, p[3], 0, 0, 0, 30);
+      caja3(g, w * .7, .42, .75, B, 0, 0, -d * .3, .12); caja3(g, w * .7, .5, .2, B, 0, .42, -d * .6 + .1, .08);
+      caja3(g, .75, .42, d * .45, B, -w * .32, 0, 0, .12);
+      cil(g, .45, .45, .4, p[0], .3, 0, .2, 20, true);
+      [-1, 1].forEach(s => { const b = esf(g, .3, p[s > 0 ? 1 : 2], s * w * .32, .22, d * .32, 14); b.scale.y = .7; });
+    },
+    banos(g, o, p, w, d) { [-1, 1].forEach(s => { caja3(g, 1, 2.2, 1.05, '#4A9BEA', s * .58, 0, 0, .08); caja3(g, 1.05, .1, 1.1, B, s * .58, 2.2, 0, .04, false); caja3(g, .6, 1.6, .02, '#3A86D4', s * .58, .3, .53, 0, false); }); },
+    generador(g, o, p, w, d) { caja3(g, 1.15, .75, .8, '#E5A93B', 0, .15, 0, .1); caja3(g, .5, .3, .02, OSCURO, -.2, .4, .41, 0, false); [-1, 1].forEach(s => { const r = cil(g, .15, .15, .08, OSCURO, s * .4, .15, .42, 12); r.rotation.x = Math.PI / 2; r.position.y = .15; }); },
+    pinata(g, o, p) {
+      [-1, 1].forEach(s => cil(g, .04, .04, 2.6, MADERA, s * .8, 0, 0, 6)); const bar = cil(g, .035, .035, 1.7, MADERA, 0, 2.55, 0, 6); bar.rotation.z = Math.PI / 2; bar.position.y = 2.58;
+      const pi = grupo(g, 0, 2.55, 0); cil(pi, .008, .008, .5, '#9AA4B2', 0, -.5, 0, 4);
+      const c = grupo(pi, 0, -.85, 0); esf(c, .3, p[0], 0, 0, 0, 14);
+      for (let i = 0; i < 6; i++) { const k = cono(c, .1, .32, [p[1], p[2], SOLC][i % 3], 0, 0, 0, 8); const a = i * Math.PI / 3; k.position.set(Math.cos(a) * .32, Math.sin(a) * .32, 0); k.rotation.z = a - Math.PI / 2; }
+      if (!quieto) animar(pi, t => { pi.rotation.z = Math.sin(t * 1.6) * .18; });
+    },
+    maquinaburbujas(g, o, p) {
+      caja3(g, .45, .35, .35, p[0], 0, 0, 0, .06);
+      const bs = grupo(g);
+      const lista = Array.from({ length: 8 }, (_, i) => { const b = esf(bs, .08 + (i % 3) * .04, cristal('#DDEFFF'), 0, .4, 0, 10); b.userData.f = i / 8; return b; });
+      const ciclo = t => lista.forEach(b => { const u = (t * .25 + b.userData.f) % 1; b.position.set(Math.sin(u * 9 + b.userData.f * 20) * .5 * u, .4 + u * 2.4, Math.cos(u * 7 + b.userData.f * 10) * .4 * u); b.scale.setScalar(u < .1 ? u * 10 : 1); });
+      ciclo(.3); if (!quieto) animar(bs, ciclo);
+    },
+    humo(g, o, p) { const h = grupo(g); [[0, .4, 0, .45], [.25, .8, .1, .38], [-.2, 1.1, -.1, .32], [.05, 1.45, .05, .26]].forEach(([x, y, z, r], i) => esf(h, r, mat(i % 2 ? p[2] : p[0], { transparent: true, opacity: .45, depthWrite: false }), x, y, z, 14)); cil(g, .12, .14, .3, OSCURO, 0, 0, 0, 10); if (!quieto) animar(h, t => { h.scale.setScalar(1 + Math.sin(t * 1.4) * .08); h.rotation.y = t * .3; }); },
+    confeti(g, o, p) {
+      [-1, 1].forEach(s => { const c = cil(g, .1, .12, .6, OSCURO, s * .25, 0, 0, 10); c.rotation.z = -s * .35; });
+      const n = 60, im = new THREE.InstancedMesh(geo('conf', () => new THREE.BoxGeometry(.08, .02, .05)), mat(B), n), col = new THREE.Color(), o3 = new THREE.Object3D(), sem = [];
+      for (let i = 0; i < n; i++) { sem.push([Math.random() * 2.4 - 1.2, Math.random(), Math.random() * 2.4 - 1.2, Math.random() * 6]); im.setColorAt(i, col.set([p[0], p[1], p[2], SOLC, '#FF7DB0', '#3FE0FF'][i % 6])); }
+      const ciclo = t => { for (let i = 0; i < n; i++) { const [x, f, z, r] = sem[i], u = (t * .18 + f) % 1; o3.position.set(x + Math.sin(t + r) * .2, 3.2 - u * 3.1, z); o3.rotation.set(t * 2 + r, t + r, 0); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); } im.instanceMatrix.needsUpdate = true; };
+      ciclo(1.3); g.add(im); if (!quieto) animar(im, ciclo);
+    },
+    munecos(g, o, p) { const m = grupo(g); esf(m, .52, p[0], 0, .72, 0, 18); esf(m, .44, p[0], 0, 1.6, 0, 18); [-1, 1].forEach(s => { esf(m, .17, p[1], s * .32, 1.98, 0, 12); esf(m, .06, OSCURO, s * .14, 1.68, .4, 8); cil(m, .13, .15, .3, p[1], s * .22, 0, .05, 10); }); esf(m, .08, ROJO, 0, 1.55, .44, 8); if (!quieto) animar(m, t => { m.rotation.y = Math.sin(t * .9) * .5; m.position.y = Math.abs(Math.sin(t * 1.8)) * .06; }); },
+    princesas(g, o, p) { cono(g, .42, 1, p[2], 0, 0, 0, 20); capsula(g, .14, .2, p[2], 0, .85, 0); esf(g, .17, PIELES[1], 0, 1.4, 0, 14); aro(g, .1, .03, SOLC, 0, 1.6, 0).rotation.x = Math.PI / 2; esf(g, .16, '#7A4A2A', 0, 1.46, -.06, 12); },
+    heroesvivo(g, o, p) { const h = persona(g, 0, 0, p[0], 1.05); const ca = caja3(h, .5, .85, .04, p[1], 0, .25, -.22, .02, false); ca.rotation.x = .2; caja3(h, .4, .07, .4, OSCURO, 0, 1.06, 0, .03, false); },
+    figuras(g, o, p) { cil(g, .3, .35, .12, B, 0, 0, 0, 14); cil(g, .03, .03, .5, METAL, 0, .12, 0, 6); const e = malla(g, estrellaGeo(.75, .32, .14), mat(p[1]), 0, 1.35, 0, true); if (!quieto) animar(e, t => { e.rotation.y = Math.sin(t * .7) * .5; }); },
+    fotografo(g, o, p) { const f = persona(g, 0, 0, T, 1); caja3(f, .22, .16, .14, OSCURO, 0, .85, .2, .03, false); cil(f, .05, .05, .12, '#4A5263', 0, .93, .32, 10).rotation.x = Math.PI / 2; },
+    drone(g, o, p) { const dr = grupo(g, 0, 3.4, 0); caja3(dr, .3, .1, .3, OSCURO, 0, 0, 0, .05, false); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { cil(dr, .12, .12, .02, '#9AA4B2', sx * .22, .1, sz * .22, 12); }); if (!quieto) animar(dr, t => { dr.position.set(Math.sin(t * .4) * 1.5, 3.4 + Math.sin(t * 2) * .1, Math.cos(t * .4) * 1.5); dr.rotation.y = t * .4; }); },
+  };
+  // quién sube al escenario
+  const FIG = {
+    figura: (g, x, y, p) => persona(g, x, 0, p[1], 1, y + .32),
+    mago: (g, x, y, p) => { const m = persona(g, x, 0, T, 1.05, y + .32); cono(m, .2, .5, T, 0, 1.2, 0, 14); esf(m, .05, SOLC, .08, 1.45, .14, 6); cil(m, .015, .015, .45, OSCURO, .25, .55, .1, 4).rotation.z = -.6; },
+    payaso: (g, x, y, p) => { const m = persona(g, x, 0, p[1], 1, y + .32); esf(m, .05, ROJO, 0, 1.02, .19, 8); [-1, 1].forEach(s => esf(m, .1, p[2], s * .17, 1.1, 0, 10)); aro(m, .2, .06, B, 0, .78, 0).rotation.x = Math.PI / 2; [0, 1, 2].forEach(i => esf(m, .05, [SOLC, '#4A9BEA', ROJO][i], 0, .3 + i * .15, .2, 6)); },
+    animadoras: (g, x, y, p) => { [-.25, .25].forEach((dx, i) => { const m = persona(g, x + dx, 0, i ? p[2] : p[0], .95, y + .32); if (!quieto) animar(m, t => { m.position.y = y + .32 + Math.abs(Math.sin(t * 3 + i)) * .1; }); }); },
+    horaloca: (g, x, y, p) => { const m = persona(g, x, 0, p[0], 1, y + .32); cil(m, .3, .22, .3, p[2], 0, 1.2, 0, 14); [-1, 1].forEach(s => esf(m, .08, s > 0 ? SOLC : p[1], s * .32, .7, .1, 8)); if (!quieto) animar(m, t => { m.rotation.y = Math.sin(t * 3) * .4; }); },
+    robotled: (g, x, y, p) => { const r = grupo(g, x, y + .32, 0); caja3(r, .5, .7, .35, mat('#C9D3DF', { metalness: .4, roughness: .3 }), 0, .4, 0, .06); caja3(r, .4, .34, .32, mat('#C9D3DF', { metalness: .4, roughness: .3 }), 0, 1.15, 0, .06); caja3(r, .32, .08, .02, brillo('#3FE0FF'), 0, 1.32, .17, 0, false); [-1, 1].forEach(s => cil(r, .07, .07, .4, '#9AA6B8', s * .14, 0, 0, 8)); },
+    titeres: (g, x, y, p) => { const t = grupo(g, x, y + .32, 0); caja3(t, 1.3, 1.6, .45, p[2], 0, 0, 0, .06); caja3(t, .9, .5, .02, OSCURO, 0, 1, .23, 0, false); caja3(t, 1.4, .25, .5, ROJO, 0, 1.6, 0, .05, false); esf(t, .12, p[0], -.18, 1.15, .25, 10); esf(t, .12, SOLC, .18, 1.2, .25, 10); },
+    ventrilocuo: (g, x, y, p) => { const m = persona(g, x, 0, p[3] === B ? T : p[3], 1, y + .32); esf(m, .09, PIELES[2], .22, .72, .12, 8); },
+    cuentos: (g, x, y, p) => { const m = persona(g, x, 0, p[1], .95, y + .32); caja3(m, .25, .03, .18, ROJO, 0, .7, .2, .01, false); },
+    burbujas: (g, x, y, p) => { persona(g, x, 0, p[2], 1, y + .32); const bs = grupo(g, x, y + .32, 0); const l = Array.from({ length: 7 }, (_, i) => { const b = esf(bs, .12 + (i % 3) * .08, cristal('#DDEFFF'), 0, 1, 0, 12); b.userData.f = i / 7; return b; }); const c = t => l.forEach(b => { const u = (t * .2 + b.userData.f) % 1; b.position.set(Math.sin(b.userData.f * 30) * .8 * u, 1 + u * 2, Math.cos(b.userData.f * 20) * .5 * u); }); c(.5); if (!quieto) animar(bs, c); },
+    ciencia: (g, x, y, p) => { persona(g, x - .2, 0, B, 1, y + .32); caja3(g, .7, .55, .4, OSCURO, x + .3, y + .32, .1, .04); [0, 1, 2].forEach(i => cil(g, .06, .08, .2, cristal(['#7FD1AE', '#9B7BE0', '#FF7DB0'][i]), x + .12 + i * .17, y + .87, .1, 10)); esf(g, .06, brillo('#7FD1AE'), x + .12, y + 1.15, .1, 8); },
+    globoflexia: (g, x, y, p) => { persona(g, x, 0, p[0], 1, y + .32); [0, 1, 2, 3].forEach(i => esf(g, .08, p[2], x + .3 + i * .1, y + 1.2 + Math.sin(i) * .08, .1, 8)); },
+    mimos: (g, x, y, p) => { const m = persona(g, x, 0, B, 1, y + .32); [0, 1, 2].forEach(i => aro(m, .205, .03, OSCURO, 0, .45 + i * .14, 0).rotation.x = Math.PI / 2); },
+    comediante: (g, x, y, p) => { const m = persona(g, x, 0, T, 1, y + .32); cil(m, .02, .02, .2, OSCURO, .2, .75, .1, 4); },
+  };
+  FIG.cuentos = FIG.cuentos; OBJ.ventrilocuo = null;
+
+  /* ---------- piso, paredes y decoración general ---------- */
+  const PISOS = { pasto: ['#BFE3A5', '#A9D38B'], casa: ['#EBD8BD', '#DCC4A2'], local: ['#E9EDF3', '#D3DAE4'], neutro: ['#EEF1F5', '#DCE1E8'] };
+  let piso = null, decoGlobal = null;
+  function armarPiso(plan, E, pal) {
+    if (piso) { mundo.remove(piso); }
+    piso = grupo(mundo);
+    const lugar = (window.CATALOGO?.lugares || []).find(x => x.id === E.lugar), tipo = lugar ? lugar.piso : 'neutro', [c1, c2] = PISOS[tipo];
+    const ew = plan.espacio ? plan.espacio.w : plan.W + .8, ed = plan.espacio ? plan.espacio.d : plan.H + .8;
+    // el espacio, girado para que entre lo mejor posible
+    const giro = plan.espacio && ((plan.W > ew && plan.W <= ed) || (plan.H > ed && plan.H <= ew));
+    const fw = giro ? ed : ew, fd = giro ? ew : ed;
+    const losa = new THREE.Mesh(geoCaja(fw, .4, fd, .5), mat(c1)); losa.position.y = -.2; losa.receiveShadow = true; piso.add(losa);
+    const pts = [];
+    for (let x = -fw / 2 + 1; x < fw / 2 - .2; x += 1) pts.push(x, .005, -fd / 2 + .15, x, .005, fd / 2 - .15);
+    for (let z = -fd / 2 + 1; z < fd / 2 - .2; z += 1) pts.push(-fw / 2 + .15, .005, z, fw / 2 - .15, .005, z);
+    const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    piso.add(new THREE.LineSegments(gl, new THREE.LineBasicMaterial({ color: c2, transparent: true, opacity: .8 })));
+    // casa y local: dos paredes bajas al fondo, como una maqueta abierta; jardín, club y parque: árboles
+    if (tipo === 'casa' || tipo === 'local') {
+      const pc = tipo === 'casa' ? '#F6F1EA' : '#F1F4F8', h = tipo === 'casa' ? 1.1 : 1.5;
+      caja3(piso, fw, h, .2, pc, 0, 0, -fd / 2 + .1, 0); caja3(piso, .2, h, fd, pc, -fw / 2 + .1, 0, 0, 0);
+    } else if (tipo === 'pasto') {
+      const arbol = (x, z, s) => { const a = grupo(piso, x, 0, z); cil(a, .12 * s, .16 * s, 1 * s, MADERA, 0, 0, 0, 8); esf(a, .75 * s, '#6DBB7A', 0, 1.5 * s, 0, 14); esf(a, .5 * s, '#5AA866', .35 * s, 1.15 * s, .2 * s, 12); };
+      arbol(-fw / 2 - .4, -fd / 2 - .2, 1.3); arbol(fw / 2 + .3, -fd / 2 - .5, 1); arbol(-fw / 2 - .6, fd / 2 * .2, .9);
+      if (E.lugar === 'parque') { arbol(fw / 2 + .6, fd * .1, 1.2); arbol(-fw * .1, -fd / 2 - .9, 1.1); }
+    }
+    // si no entra: contorno de lo que haría falta
+    if (plan.espacio && !plan.entra) {
+      const w = plan.W, d = plan.H, g2 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-w / 2, .03, -d / 2), new THREE.Vector3(w / 2, .03, -d / 2), new THREE.Vector3(w / 2, .03, d / 2), new THREE.Vector3(-w / 2, .03, d / 2), new THREE.Vector3(-w / 2, .03, -d / 2)]);
+      const l = new THREE.Line(g2, new THREE.LineDashedMaterial({ color: ROJO, dashSize: .5, gapSize: .3 })); l.computeLineDistances(); piso.add(l);
+    }
+    // decoración general
+    if (decoGlobal) mundo.remove(decoGlobal);
+    decoGlobal = grupo(mundo);
+    const W = plan.W, D = plan.H, G = plan.globales;
+    if (G.guirnaldas) {
+      const esquinas = [[-W / 2 + .3, -D / 2 + .3], [W / 2 - .3, -D / 2 + .3], [W / 2 - .3, D / 2 - .3], [-W / 2 + .3, D / 2 - .3]];
+      esquinas.forEach(([x, z]) => cil(decoGlobal, .05, .05, 3.6, METAL, x, 0, z, 6));
+      const tramos = [[0, 1], [0, 3], [1, 2]], foco = brillo('#FFE7A3'), fg = geo('foco', () => new THREE.SphereGeometry(.07, 8, 6));
+      tramos.forEach(([a, b]) => {
+        const [x1, z1] = esquinas[a], [x2, z2] = esquinas[b], n = Math.max(8, Math.round(Math.hypot(x2 - x1, z2 - z1) / .6)), pts2 = [];
+        for (let i = 0; i <= n; i++) { const u = i / n, x = x1 + (x2 - x1) * u, z = z1 + (z2 - z1) * u, y = 3.55 - Math.sin(u * Math.PI) * .6; pts2.push(new THREE.Vector3(x, y, z)); if (i && i < n) { const f = new THREE.Mesh(fg, foco); f.position.set(x, y - .1, z); decoGlobal.add(f); } }
+        decoGlobal.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2), new THREE.LineBasicMaterial({ color: '#8A94A6', transparent: true, opacity: .8 })));
+      });
+    }
+    if (G.deco) {
+      // banderines al fondo y columnas de globos en la entrada
+      const n = Math.max(8, Math.round(W / .5)), y0 = 3.1, zf = -D / 2 + .15;
+      [-1, 1].forEach(s => cil(decoGlobal, .05, .05, 3.3, METAL, s * (W / 2 - .2), 0, zf, 6));
+      for (let i = 1; i < n; i++) { const u = i / n, x = -W / 2 + .2 + (W - .4) * u, y = y0 - Math.sin(u * Math.PI) * .7; const b = malla(decoGlobal, geo('band', () => { const s = new THREE.Shape(); s.moveTo(-.16, 0); s.lineTo(.16, 0); s.lineTo(0, -.36); s.lineTo(-.16, 0); return new THREE.ShapeGeometry(s); }), mat([pal[0], pal[1], pal[2], SOLC][i % 4], { side: THREE.DoubleSide }), x, y, zf); b.castShadow = false; if (!quieto) { const f = i * .4; animar(b, t => { b.rotation.x = Math.sin(t * 1.6 + f) * .25; }); } }
+      [-1, 1].forEach(s => { for (let i = 0; i < 7; i++) esf(decoGlobal, .24, [pal[0], pal[1], B, pal[2]][i % 4], s * (W / 2 - .5), .25 + i * .36, D / 2 - .5 + (i % 2) * .06, 12); esf(decoGlobal, .3, SOLC, s * (W / 2 - .5), 2.8, D / 2 - .5, 12); });
+    }
+    if (G.arco) arcoGlobos(grupo(decoGlobal, 0, 0, D / 2 - .35), Math.min(2.4, W * .18), [pal[0], pal[1], pal[2], B], 0, 0, .22);
+    // sombra a la medida
+    const R = Math.max(fw, fd, W, D) * .7;
+    Object.assign(sol.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 120 });
+    sol.shadow.camera.updateProjectionMatrix();
+    return { fw, fd };
+  }
+
+  /* ---------- aplicar el plan: lo nuevo aparece, lo que se quitó se encoge ---------- */
+  const vivos = new Map();
+  let firmaPal = '', medidas = { fw: 10, fd: 8, alto: 3 }, objetivo = 12, zoom = 12, rotar = 0, rotObjetivo = 0, ultimaInteraccion = -10;
+  function crear(o, pal) {
+    const g = new THREE.Group();
+    const [base, tipo] = o.tipo.split(':');
+    const f = OBJ[base];
+    if (f) f(g, o.o || {}, pal, o.w, o.d, tipo);
+    g.position.set(o.x, 0, o.z);
+    g.userData.nombre = o.nombre;
+    g.userData.ticks = []; g.traverse(c => { if (c !== g && c.userData.ticks) g.userData.ticks.push(...c.userData.ticks); });
+    return g;
+  }
+  function aplicar(det) {
+    if (!det || !det.plan) return;
+    const { plan, pal, E } = det, firma = pal.join();
+    const t0 = performance.now() / 1000;
+    if (firma !== firmaPal) { vivos.forEach(g => { g.userData.muere = t0; }); vivos.clear(); firmaPal = firma; }
+    const nuevas = new Set(plan.objetos.map(o => o.key));
+    vivos.forEach((g, k) => { if (!nuevas.has(k)) { g.userData.muere = t0; vivos.delete(k); } });
+    let i = 0;
+    plan.objetos.forEach(o => {
+      const g = vivos.get(o.key);
+      if (g) { g.userData.dest = [o.x, o.z]; return; }
+      const n = crear(o, pal);
+      n.userData.nace = t0 + (quieto ? 0 : Math.min(i++, 14) * .045);
+      n.scale.setScalar(quieto ? 1 : .001);
+      mundo.add(n); vivos.set(o.key, n);
+    });
+    const m = armarPiso(plan, E, pal);
+    medidas = { fw: Math.max(m.fw, plan.W), fd: Math.max(m.fd, plan.H), alto: 3.4 };
+    encuadrar();
+    pedir();
+  }
+
+  /* ---------- cámara: todo el espacio a la vista ---------- */
+  function encuadrar(inmediato) {
+    const r = Math.hypot(medidas.fw, medidas.fd) / 2 + .6;
+    const ancho = caja.clientWidth || 600, alto = caja.clientHeight || 450, asp = ancho / alto;
+    const mitadAlto = r * Math.sin(EL) + medidas.alto * Math.cos(EL) * .6;
+    objetivo = Math.max(mitadAlto, r / asp) * .98;
+    if (inmediato) zoom = objetivo;
+  }
+  function ajustarCamara() {
+    const ancho = caja.clientWidth || 600, alto = caja.clientHeight || 450, asp = ancho / alto;
+    cam.left = -zoom * asp; cam.right = zoom * asp; cam.top = zoom + medidas.alto * .25; cam.bottom = -zoom + medidas.alto * .25;
+    cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(() => { const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); encuadrar(true); pedir(); });
+  ro.observe(caja);
+
+  /* ---------- arrastrar para girar; nombre al pasar el cursor ---------- */
+  const lienzo = renderer.domElement;
+  let arr = null;
+  lienzo.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, r: rotObjetivo, mov: false }; });
+  addEventListener('pointermove', e => {
+    if (arr) { const dx = e.clientX - arr.x; if (Math.abs(dx) > 4) arr.mov = true; if (arr.mov) { rotObjetivo = arr.r + dx * .008; ultimaInteraccion = performance.now() / 1000; pedir(); } }
+  });
+  addEventListener('pointerup', () => { arr = null; });
+  const tip = document.createElement('div'); tip.className = 'vista-tip'; caja.append(tip);
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+  if (matchMedia('(hover: hover)').matches) {
+    lienzo.addEventListener('pointermove', e => {
+      if (arr && arr.mov) { tip.style.opacity = 0; return; }
+      const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(pt, cam);
+      const hit = ray.intersectObjects([...vivos.values()], true).find(h => h.object.isMesh);
+      let o = hit && hit.object; while (o && !o.userData.nombre) o = o.parent;
+      if (o) { tip.textContent = o.userData.nombre; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.opacity = 1; lienzo.style.cursor = 'grab'; }
+      else tip.style.opacity = 0;
+    });
+    lienzo.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
+  }
+
+  /* ---------- bucle ---------- */
+  let visible = true, pendiente = true;
+  const pedir = () => { pendiente = true; };
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(caja);
+  const easeBack = u => { const c = 1.6; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  function cuadro(ms) {
+    requestAnimationFrame(cuadro);
+    if (!visible || document.hidden) return;
+    const t = ms / 1000;
+    let mover = pendiente;
+    // aparecer y encogerse
+    mundo.children.forEach(g => {
+      const u = g.userData;
+      if (u.muere !== undefined) { const k = Math.max(0, 1 - (t - u.muere) / .3); g.scale.setScalar(Math.max(.001, k)); if (k <= 0) { mundo.remove(g); } mover = true; return; }
+      if (u.nace !== undefined) { const k = Math.min(1, Math.max(0, (t - u.nace) / .65)); g.scale.setScalar(Math.max(.001, easeBack(k))); g.position.y = (1 - Math.min(1, k * 1.6)) * 1.2; if (k >= 1) { delete u.nace; g.position.y = 0; } mover = true; }
+      if (u.dest) { g.position.x += (u.dest[0] - g.position.x) * .14; g.position.z += (u.dest[1] - g.position.z) * .14; if (Math.abs(u.dest[0] - g.position.x) + Math.abs(u.dest[1] - g.position.z) < .005) delete u.dest; mover = true; }
+      if (!quieto && u.ticks && u.ticks.length) { u.ticks.forEach(f => f(t)); mover = true; }
+    });
+    if (decoGlobal && !quieto) decoGlobal.traverse(c => { if (c.userData.ticks) { c.userData.ticks.forEach(f => f(t)); mover = true; } });
+    // giro suave cuando nadie toca; zoom hacia el encuadre
+    const balanceo = quieto || t - ultimaInteraccion < 4 ? 0 : Math.sin(t * .22) * .16;
+    rotar += (rotObjetivo + balanceo - rotar) * (quieto ? 1 : .06);
+    mundo.rotation.y = rotar;
+    zoom += (objetivo - zoom) * (quieto ? 1 : .1);
+    if (Math.abs(objetivo - zoom) > .002 || !quieto) mover = true;
+    if (mover) { ajustarCamara(); renderer.render(escena, cam); pendiente = false; }
+  }
+  requestAnimationFrame(cuadro);
+
+  document.addEventListener('cn:fiesta', e => aplicar(e.detail));
+  if (window.CN_FIESTA) aplicar(window.CN_FIESTA);
+}
+
+/* sin 3D: plano desde arriba con los mismos datos */
+function respaldo(caja) {
+  caja.dataset.estado = 'plano';
+  const pintar = d => { if (d && d.plan && window.PLAN_FIESTA) caja.innerHTML = window.PLAN_FIESTA.svg(d.plan, d.pal); };
+  document.addEventListener('cn:fiesta', e => pintar(e.detail));
+  pintar(window.CN_FIESTA);
+}

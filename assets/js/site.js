@@ -1,5 +1,6 @@
 /* Casa Nube · sitio · interacción (sin librerías)
    v4 (08/12/2026): referencias leapcreativestudio.com y livenationentertainment.com.
+   v5 (11/12/2026): banderines, ideas de temáticas y "Arma tu fiesta" (armar.js + vista3d.js).
    Toldo que se recoge en la portada, carrusel de fotos con miniaturas, foto que sigue al cursor en los
    servicios y fotos del evento que entran a distintas velocidades al bajar (sin secuestrar el scroll).
    ?estatico o prefers-reduced-motion apagan el movimiento. */
@@ -152,6 +153,36 @@
     addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir); pintar();
   }
 
+  /* banderines: dos cuerdas que cuelgan de lado a lado, con banderitas de colores que se mecen */
+  const COL_FIESTA = ['#4A9BEA', '#FFC83D', '#FF7DB0', '#3FCF9B', '#FF8A3D', '#A98BF0'];
+  const armarBanderines = el => {
+    const W = Math.max(320, el.clientWidth), H = el.clientHeight || 70, paso = W < 700 ? 44 : 58;
+    const cuerdas = W < 700 ? 1 : 2, tramo = W / cuerdas;
+    let s = '', k = 0;
+    for (let c = 0; c < cuerdas; c++) {
+      const x0 = c * tramo, x1 = x0 + tramo, sag = H * .5;
+      s += `<path d="M${x0} 2Q${x0 + tramo / 2} ${2 + sag * 2} ${x1} 2" fill="none" stroke="#0B1220" stroke-opacity=".28" stroke-width="1.2"/>`;
+      const n = Math.max(4, Math.round(tramo / paso));
+      for (let i = 1; i < n; i++) {
+        const u = i / n, x = x0 + tramo * u, y = 2 + 4 * sag * u * (1 - u), w = Math.min(30, paso * .56);
+        s += `<g class="bd" style="--k:${k}"><path d="M${(x - w / 2).toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}l${(-w / 2).toFixed(1)} ${(w * 1.15).toFixed(1)}z" fill="${COL_FIESTA[k % COL_FIESTA.length]}"/></g>`;
+        k++;
+      }
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+  };
+  const banderines = $$('[data-banderines]');
+  banderines.forEach(armarBanderines);
+  let anchoB = innerWidth;
+  addEventListener('resize', () => { if (Math.abs(innerWidth - anchoB) > 40) { anchoB = innerWidth; banderines.forEach(armarBanderines); } });
+
+  /* ideas de temáticas (catalogo.js): cada una lleva sus colores y abre el armador */
+  $$('[data-ideas]').forEach(el => {
+    if (!window.CATALOGO) return;
+    const ev = el.dataset.evento ? `&evento=${el.dataset.evento}` : '';
+    el.innerHTML = CATALOGO.ideas[el.dataset.ideas].map(([n, c]) => `<a class="idea" href="cotiza.html?tema=${encodeURIComponent(n)}${ev}"><i>${c.slice(0, 2).map(x => `<b style="background:${x}"></b>`).join('')}</i>${n}</a>`).join('');
+  });
+
   /* cinta de temáticas: se duplica para que el giro no tenga corte */
   $$('[data-cinta]').forEach(c => { c.innerHTML += c.innerHTML; });
 
@@ -211,32 +242,5 @@
     $$('.reveal', caja).forEach(el => io.observe(el));
   });
 
-  /* formulario de cotización → WhatsApp (sin precios) */
-  const form = $('#cotiza');
-  if (form) {
-    const v = n => { const el = form.elements[n]; return el ? el.value : ''; };
-    const marcados = n => $$(`[name="${n}"]:checked`, form).map(x => x.value);
-    const fechaTxt = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
-    const resumen = () => {
-      const filas = [
-        ['Fecha', fechaTxt(v('fecha')) || '—'], ['Edad', v('edad') ? `${v('edad')} ${v('edad') === '1' ? 'año' : 'años'}` : '—'], ['Niños', v('ninos')],
-        ['Adultos', v('adultos') === '0' ? 'No se quedan' : v('adultos')], ['Lugar', v('lugar') || '—'], ['Distrito', v('distrito') || '—'],
-        ['Temática', v('tema') || 'Por definir'], ['Servicios', marcados('serv').join(', ') || 'A propuesta de Casa Nube'],
-      ];
-      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      $('#res').innerHTML = filas.map(([a, b]) => `<li><span>${a}</span><span>${esc(b)}</span></li>`).join('');
-      $$('output', form).forEach(o => { o.textContent = form.elements[o.htmlFor].value; });
-      const msg = `${v('nombre') ? `Hola, soy ${v('nombre')}.` : 'Hola.'} Quiero una propuesta de Casa Nube:\n` + filas.map(([a, b]) => `• ${a}: ${b}`).join('\n') + (v('notas') ? `\n• Notas: ${v('notas')}` : '');
-      $('#enviar').href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
-    };
-    form.addEventListener('input', resumen); form.addEventListener('change', resumen); resumen();
-    if (window.TEMAS) {
-      const g = $('#temas-op');
-      g.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<div class="op"><input type="radio" name="tema" id="t-${k}" value="${t.nombre}"><label for="t-${k}">${t.svg({ w: 110 })}${t.nombre}</label></div>`).join('') +
-        `<div class="op"><input type="radio" name="tema" id="t-otra" value="Otra (por definir)"><label for="t-otra">Otra idea</label></div>`;
-      const pre = new URLSearchParams(location.search).get('tema');
-      if (pre && $(`#t-${pre}`)) $(`#t-${pre}`).checked = true;
-      resumen();
-    }
-  }
+  window.CN = { $, $$, io, quieto, flecha, CFG };
 })();
