@@ -12,7 +12,9 @@ addEventListener('DOMContentLoaded', function () {
   const { $, $$, quieto, CFG } = window.CN;
   const K = CATALOGO, GUARDA = 'cn-fiesta-v1';
   const COLORES = ['#FFC83D', '#FF7DB0', '#3FCF9B', '#4A9BEA', '#FF8A3D', '#A98BF0'];
-  const FOTO_CAT = { show: 'payaso-globo', disfraces: 'mariposa', juegos: 'tobogan-nina', deco: 'mesas-jardin', comida: 'hotdogs-parrilla', dulces: 'torta-cupcakes', musica: 'baile-pasto', foto: 'cabina', momentos: 'confeti', recuerdos: 'sorpresas', servicios: 'mesas-bajas' };
+  const FOTO_CAT = { show: 'payaso', disfraces: 'mariposa', juegos: 'tobogan-nina', deco: 'mesas-jardin', comida: 'parrilla', dulces: 'torta-cupcakes', musica: 'baile-pasto', foto: 'accesorios-foto', momentos: 'confeti', recuerdos: 'sorpresas', servicios: 'carpa' };
+  // encuadre de cada foto dentro de la franja de la categoría
+  const POS_CAT = { disfraces: '50% 54%', foto: '50% 20%', servicios: '50% 30%' };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const m2 = a => (a > 300 ? Math.round(a / 50) * 50 : Math.round(a / 10) * 10);
 
@@ -87,7 +89,7 @@ addEventListener('DOMContentLoaded', function () {
     ordenActual = firma;
     cats.innerHTML = lista.map(c => `
     <section class="cat" id="cat-${c.id}" style="--cc:${colorCat(c.id)}">
-      <div class="cat-cab">${FOTO_CAT[c.id] ? `<img src="assets/img/fotos/${FOTO_CAT[c.id]}-c.jpg" alt="" loading="lazy" decoding="async">` : ''}<div><h4>${c.n}</h4><p>${c.frase}</p></div></div>
+      <div class="cat-cab">${FOTO_CAT[c.id] ? `<img src="assets/img/fotos/${FOTO_CAT[c.id]}-c.jpg" alt="" loading="lazy" decoding="async"${POS_CAT[c.id] ? ` style="object-position:${POS_CAT[c.id]}"` : ''}>` : ''}<div><h4>${c.n}</h4><p>${c.frase}</p></div></div>
       ${c.id === 'deco' ? `<div class="estilos"><span>Estilo</span><div class="ops">${K.estilos.map(s => `<div class="op"><input type="radio" name="estilo" id="estilo-${s}" value="${s}"${E.estilo === s ? ' checked' : ''}><label for="estilo-${s}">${s}</label></div>`).join('')}</div></div>` : ''}
       <div class="its">${c.items.map(it => `<button type="button" class="it" data-id="${it.id}" aria-pressed="false"${it.e ? ` data-e="${it.e.join('-')}"` : ''}><i aria-hidden="true"></i><span>${it.n}</span></button>${it.tipos ? `<div class="tipos" data-tipos="${it.id}" hidden>${it.tipos.map(tp => `<button type="button" class="tipo" data-id="${it.id}" data-tipo="${esc(tp)}" aria-pressed="false">${tp}</button>`).join('')}</div>` : ''}`).join('')}</div>
       ${c.libre ? `<input class="inp" name="comidaLibre" placeholder="${c.libre}" maxlength="140" aria-label="${c.libre}">` : ''}
@@ -158,7 +160,20 @@ addEventListener('DOMContentLoaded', function () {
   };
   const fechaTxt = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
 
-  const tit = $('#vistaTit'), sub = $('#vistaSub'), datos = $('#vistaDatos'), aviso = $('#vistaAviso'), lista = $('#vistaLista'), nEl = $('#vistaN'), barra = $('#barraVista');
+  const tit = $('#vistaTit'), sub = $('#vistaSub'), datos = $('#vistaDatos'), lista = $('#vistaLista'), nEl = $('#vistaN'), barra = $('#barraVista');
+  /* v8: medidor de espacio (reemplaza al aviso de colores "¡Te estás pasando!"). Una barra en escala logarítmica de
+     30 a 3.500 m², una marca en el tamaño que eligió la familia, el número que cuenta y una sola línea tranquila. */
+  datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div>';
+  const med = $('.medidor', datos), medNum = $('.medidor-cab b', datos), medMarca = $('.medidor-barra em', datos), medTxt = $('.medidor p', datos), cifras = [...datos.querySelectorAll('.vista-cifras > div')];
+  const posM2 = a => Math.max(.02, Math.min(1, Math.log(Math.max(a, 30) / 30) / Math.log(3500 / 30)));
+  let m2Antes = 0, m2Raf = 0;
+  const contar = (a, b) => {
+    cancelAnimationFrame(m2Raf);
+    if (quieto || !a || a === b) { medNum.textContent = `~${b} m²`; return; }
+    const t0 = performance.now();
+    const f = ahora => { const k = Math.min(1, (ahora - t0) / 750), e = 1 - Math.pow(1 - k, 3); medNum.textContent = `~${Math.round(a + (b - a) * e)} m²`; if (k < 1) m2Raf = requestAnimationFrame(f); };
+    m2Raf = requestAnimationFrame(f);
+  };
   function actualizar(guardar = true) {
     const pal = PLAN_FIESTA.paleta(E), plan = PLAN.armar(E);
     // encabezado de la vista previa
@@ -173,14 +188,24 @@ addEventListener('DOMContentLoaded', function () {
     // avisos: 1.200 y 2.500 m² (aprobados el 11/12/2026 con las medidas nuevas)
     const nivel = plan.area > 2500 ? 3 : plan.area > 1200 ? 2 : plan.espacio && !plan.entra ? 1 : 0;
     const bancas = plan.bancas || 0, mesasTxt = bancas ? (plan.mesasP ? `bancas de picnic y mesas (${plan.mesasP} de adultos)` : 'bancas de picnic') : `mesas${plan.mesasP ? ` (${plan.mesasP} de adultos)` : ''}`;
-    datos.innerHTML = `<div class="dato-m2" data-nivel="${nivel}"><b>~${area} m²</b>necesita la fiesta</div><div><b>${plan.mesasN + plan.mesasP + bancas}</b>${mesasTxt}</div><div><b>${plan.staff}</b>del equipo en la fiesta</div>`;
-    let av = '';
-    if (nivel === 3) av = `<b>Esto ya no entra en una fiesta.</b> Para todo lo elegido harían falta unos ${area} m². Conviene quitar algunos juegos grandes.`;
-    else if (nivel === 2) av = `<b>¡Te estás pasando!</b> Para todo lo elegido hacen falta unos ${area} m²: un club o un local muy grande.`;
-    else if (nivel === 1) av = `<b>El espacio queda chico.</b> Para todo lo elegido hacen falta unos ${area} m² y el espacio indicado es de ${plan.espacio.d}. Lo vemos en la visita técnica o proponemos otro lugar.`;
-    else if (E.lugar === 'parque') av = 'En parques, Casa Nube tramita el permiso municipal.';
-    else if (E.lugar === 'propongan') av = 'Casa Nube propone el local según el número de invitados y lo elegido.';
-    aviso.innerHTML = av; aviso.hidden = !av; aviso.dataset.nivel = nivel;
+    const esp = plan.espacio && plan.espacio.max < 1e8 ? plan.espacio : null;
+    let linea;
+    if (nivel === 3) linea = 'Es más de lo que entra en una fiesta: conviene quitar algún juego grande.';
+    else if (nivel === 2) linea = 'Hace falta un club o un local muy grande.';
+    else if (nivel === 1) linea = `Tu espacio (${plan.espacio.d}) queda chico. Lo vemos en la visita técnica o proponemos otro lugar.`;
+    else if (esp) linea = `Entra en tu espacio (${esp.d}).`;
+    else if (plan.area <= 60) linea = 'Entra en un espacio pequeño, de hasta 60 m².';
+    else if (plan.area <= 150) linea = 'Pide un espacio mediano, de 60 a 150 m².';
+    else if (plan.area <= 300) linea = 'Pide un espacio grande, de 150 a 300 m².';
+    else linea = 'Pide un espacio muy grande, de más de 300 m².';
+    if (nivel < 2 && E.lugar === 'parque') linea += ' En parques, Casa Nube tramita el permiso municipal.';
+    else if (nivel < 2 && E.lugar === 'propongan') linea += ' Casa Nube propone el local según los invitados y lo elegido.';
+    med.dataset.nivel = nivel; med.style.setProperty('--p', posM2(plan.area).toFixed(3));
+    medMarca.hidden = !esp; if (esp) med.style.setProperty('--marca', posM2(esp.max).toFixed(3));
+    contar(m2Antes, area); m2Antes = area;
+    medTxt.innerHTML = `<span class="solo-lector">La fiesta necesita unos ${area} m². </span>${linea}`;
+    cifras[0].querySelector('b').textContent = plan.mesasN + plan.mesasP + bancas; cifras[0].querySelector('span').textContent = mesasTxt;
+    cifras[1].querySelector('b').textContent = plan.staff;
     // lista de lo elegido
     const el = elegidos();
     nEl.textContent = el.length;
@@ -215,6 +240,7 @@ addEventListener('DOMContentLoaded', function () {
   /* ---------- eventos ---------- */
   const chispas = (x, y, color) => {
     if (quieto) return;
+    if (window.CNConfeti) { CNConfeti.lanzar(x, y, { n: 26, fuerza: .55, abre: Math.PI * 1.6 }); return; }
     for (let i = 0; i < 14; i++) {
       const s = document.createElement('i'); s.className = 'chispa';
       s.style.cssText = `left:${x}px;top:${y}px;background:${i % 3 ? COLORES[i % COLORES.length] : color};border-radius:${i % 2 ? '50%' : '2px'}`;

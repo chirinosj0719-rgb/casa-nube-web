@@ -23,23 +23,25 @@
 <link rel="icon" href="assets/img/icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=b74780ec">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="nav" id="nav">
- <div class="nav-in">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="126" height="30"></a>
+<header class="nav" id="nav" data-tono="oscuro">
+ <div class="nav-in vidrio" data-vidrio="44">
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas" aria-current="page">Temáticas</a>
    <a href="fiestas.html" data-k="fiestas">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
+  <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
@@ -49,19 +51,17 @@
 </header>
 
 <main id="contenido">
- <section class="cab-foto">
-  <img src="assets/img/fotos/mesa-postres.jpg" srcset="assets/img/fotos/mesa-postres-c.jpg 1000w, assets/img/fotos/mesa-postres.jpg 1700w" width="1700" height="1134" decoding="async" sizes="100vw" fetchpriority="high" alt="Mesa de postres de temática granja en un jardín">
-  <div class="toldo" data-toldo aria-hidden="true"></div>
+ <section class="cab-foto" data-burbujas>
+  <img class="fondo" src="assets/img/fotos/mesa-postres.jpg" srcset="assets/img/fotos/mesa-postres-c.jpg 1000w, assets/img/fotos/mesa-postres.jpg 1700w" width="1700" height="1134" decoding="async" sizes="100vw" fetchpriority="high" alt="Mesa de postres de temática granja en un jardín">
   <div class="c">
-   <p class="eti sube">Temáticas</p>
-   <h1 class="palabras">La temática la eligen <span class="marca">ustedes.</span></h1>
-   <form class="idea-libre sube" style="--d:2" action="cotiza.html" method="get"><input class="inp" name="tema" placeholder="Escribe la temática que sueña tu peque" aria-label="Temática" autocomplete="off" required><button class="btn btn-claro btn-l" type="submit">Armar la fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+   <h1 class="palabras">La temática la eligen <em>ustedes.</em></h1>
+   <form class="idea-libre vidrio vidrio-oscuro sube" data-vidrio="30" style="--d:2" action="cotiza.html" method="get"><input class="inp" name="tema" placeholder="Escribe la temática que sueña tu peque" aria-label="Temática" autocomplete="off" required><button class="btn btn-claro btn-l" type="submit">Armar la fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
   </div>
  </section>
 
  <section class="sec">
   <div class="c">
-   <div class="sec-cab"><div><p class="eti">Ideas ilustradas</p><h2>Doce para empezar.</h2></div><div class="chips" data-filtro="#grilla-temas" role="group" aria-label="Filtrar por edad" style="justify-self:end">
+   <div class="sec-cab"><h2>Doce para empezar.</h2><div class="chips" data-filtro="#grilla-temas" role="group" aria-label="Filtrar por edad">
     <button class="chip" type="button" aria-pressed="true" data-edad="todas">Todas</button>
     <button class="chip" type="button" aria-pressed="false" data-edad="1-2">1 y 2 años</button>
     <button class="chip" type="button" aria-pressed="false" data-edad="3-5">3 a 5 años</button>
@@ -74,7 +74,7 @@
 
  <section class="sec" style="padding-top:0">
   <div class="c">
-   <div class="sec-cab"><div><p class="eti">Más ideas</p><h2>Y muchas más.</h2></div></div>
+   <div class="sec-cab"><h2>Y muchas <em>más.</em></h2></div>
    <div class="ideas-grupos">
     <div><h3>Primeros años</h3><div class="ideas" data-ideas="bebes"></div></div>
     <div><h3>De 3 a 7 años</h3><div class="ideas" data-ideas="ninos"></div></div>
@@ -86,21 +86,21 @@
 
  <section class="sec" style="padding-top:0">
   <div class="c">
-   <div class="sec-cab"><div><p class="eti">Edades</p><h2>Cada edad juega distinto.</h2></div></div>
+   <div class="sec-cab"><h2>Cada edad juega distinto.</h2></div>
    <div class="cols cols-foto" style="--n:4">
-    <figure class="reveal"><img src="assets/img/fotos/burbujas.jpg" srcset="assets/img/fotos/burbujas-c.jpg 1000w, assets/img/fotos/burbujas.jpg 2000w" width="2000" height="1294" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niños pequeños jugando con burbujas" loading="lazy"><h3>1 y 2 años · Primeros pasos</h3><p>Soft play, piscina de pelotas, títeres y burbujas, con los padres presentes.</p></figure>
-    <figure class="reveal" style="--d:1"><img src="assets/img/fotos/inflable.jpg" srcset="assets/img/fotos/inflable-c.jpg 1000w, assets/img/fotos/inflable.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niño saltando en un inflable" loading="lazy"><h3>3 a 5 años · Pequeños</h3><p>Inflables, mago, hora loca y piñata.</p></figure>
-    <figure class="reveal" style="--d:2"><img src="assets/img/fotos/soga.jpg" srcset="assets/img/fotos/soga-c.jpg 1000w, assets/img/fotos/soga.jpg 1700w" width="1700" height="1275" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niños jugando a tirar de la soga" loading="lazy"><h3>6 a 8 años · Exploradores</h3><p>Circuitos de obstáculos, retos por equipos y shows de ciencia o fútbol.</p></figure>
-    <figure class="reveal" style="--d:3"><img src="assets/img/fotos/dj.jpg" srcset="assets/img/fotos/dj-c.jpg 1000w, assets/img/fotos/dj.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="DJ con un chico en la consola" loading="lazy"><h3>9 y 10 años · Hasta 4.º grado</h3><p>Zona gamer, torneos, karaoke y cabina 360.</p></figure>
+    <figure><img src="assets/img/fotos/burbujas.jpg" srcset="assets/img/fotos/burbujas-c.jpg 1000w, assets/img/fotos/burbujas.jpg 2000w" width="2000" height="1294" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niños pequeños jugando con burbujas" loading="lazy"><h3>1 y 2 años · Primeros pasos</h3><p>Soft play, piscina de pelotas, títeres y burbujas, con los padres presentes.</p></figure>
+    <figure><img src="assets/img/fotos/inflable.jpg" srcset="assets/img/fotos/inflable-c.jpg 1000w, assets/img/fotos/inflable.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niño saltando en un inflable" loading="lazy"><h3>3 a 5 años · Pequeños</h3><p>Inflables, mago, hora loca y piñata.</p></figure>
+    <figure><img src="assets/img/fotos/soga.jpg" srcset="assets/img/fotos/soga-c.jpg 1000w, assets/img/fotos/soga.jpg 1700w" width="1700" height="1275" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="Niños jugando a tirar de la soga" loading="lazy"><h3>6 a 8 años · Exploradores</h3><p>Circuitos de obstáculos, retos por equipos y shows de ciencia o fútbol.</p></figure>
+    <figure><img src="assets/img/fotos/dj.jpg" srcset="assets/img/fotos/dj-c.jpg 1000w, assets/img/fotos/dj.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 25vw" alt="DJ con un chico en la consola" loading="lazy"><h3>9 y 10 años · Hasta 4.º grado</h3><p>Zona gamer, torneos, karaoke y cabina 360.</p></figure>
    </div>
   </div>
  </section>
 
- <section class="cierre oscuro">
-  <div class="toldo" data-toldo data-al-ver aria-hidden="true"></div>
+ <section class="cierre" data-burbujas>
+  <img class="fondo" src="assets/img/cielo-vivo.jpg" width="2400" height="1500" alt="" loading="lazy">
   <div class="c">
-   <h2 class="reveal">Todo empieza por la <span class="marca">temática.</span></h2>
-   <div class="acciones reveal" style="--d:1"><a class="btn btn-claro btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+   <h2 class="reveal">Todo empieza por la <em>temática.</em></h2>
+   <div class="acciones reveal" style="--d:1"><a class="btn btn-tinta btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
   </div>
  </section>
 </main>
@@ -111,14 +111,16 @@
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
- <div class="pie-gigante" aria-hidden="true">Casa Nube</div>
+ <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=b74780ec"></script>
-<script src="assets/js/temas.js?v=b74780ec"></script>
-<script src="assets/js/catalogo.js?v=b74780ec"></script>
-<script src="assets/js/site.js?v=b74780ec"></script>
+<script src="assets/js/config.js?v=4893a6f2"></script>
+<script src="assets/js/temas.js?v=4893a6f2"></script>
+<script src="assets/js/confeti.js?v=4893a6f2"></script>
+<script src="assets/js/catalogo.js?v=4893a6f2"></script>
+<script src="assets/js/site.js?v=4893a6f2"></script>
+<script src="assets/js/burbujas.js?v=4893a6f2"></script>
 </body>
 </html>
 

@@ -23,23 +23,25 @@
 <link rel="icon" href="assets/img/icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=b74780ec">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="nav" id="nav">
- <div class="nav-in">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="126" height="30"></a>
+<header class="nav" id="nav" data-tono="oscuro">
+ <div class="nav-in vidrio" data-vidrio="44">
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como" aria-current="page">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
    <a href="fiestas.html" data-k="fiestas">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
+  <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
@@ -49,55 +51,53 @@
 </header>
 
 <main id="contenido">
- <section class="cab-foto">
-  <img src="assets/img/fotos/arco-jardin.jpg" srcset="assets/img/fotos/arco-jardin-c.jpg 1000w, assets/img/fotos/arco-jardin.jpg 1700w" width="1700" height="1133" decoding="async" sizes="100vw" fetchpriority="high" alt="Montaje de una fiesta en una terraza: arco de globos de colores, mesas bajas y sombrillas">
-  <div class="toldo" data-toldo aria-hidden="true"></div>
+ <section class="cab-foto" data-burbujas>
+  <img class="fondo" src="assets/img/fotos/arco-jardin.jpg" srcset="assets/img/fotos/arco-jardin-c.jpg 1000w, assets/img/fotos/arco-jardin.jpg 1700w" width="1700" height="1133" decoding="async" sizes="100vw" fetchpriority="high" alt="Montaje de una fiesta en una terraza: arco de globos de colores, mesas bajas y sombrillas">
   <div class="c">
-   <p class="eti sube">Cómo trabajamos</p>
-   <h1 class="palabras">Nos encargamos de todo, <span class="marca">al 100%.</span></h1>
+   <h1 class="palabras">Nos encargamos de todo, <em>al 100%.</em></h1>
   </div>
  </section>
 
- <!-- Todo lo que hace la productora (Kalkbrenner: palabras grandes con puntos de colores) -->
+ <!-- Todo lo que hace la productora, en palabras grandes con burbujas entre ellas -->
  <section class="sec todo-sec">
   <div class="c">
    <p class="eti reveal">Del primer contacto al cierre del evento</p>
-   <p class="todo-lista reveal" style="--d:1"><span>Temática</span><i class="punto"></i><span>Decoración</span><i class="punto" style="background:var(--rosa)"></i><span>Show</span><i class="punto" style="background:var(--menta)"></i><span>Juegos e inflables</span><i class="punto" style="background:var(--cielo)"></i><span>Catering</span><i class="punto" style="background:var(--mandarina)"></i><span>Torta y dulces</span><i class="punto" style="background:var(--lila)"></i><span>Música y luces</span><i class="punto"></i><span>Foto y video</span><i class="punto" style="background:var(--rosa)"></i><span>Invitaciones</span><i class="punto" style="background:var(--menta)"></i><span>Mobiliario</span><i class="punto" style="background:var(--cielo)"></i><span>Coordinación</span></p>
-   <div class="tira tira-clara">
-    <figure class="reveal"><img src="assets/img/fotos/hotdogs-c.jpg" width="1000" height="1000" decoding="async" alt="Tres invitados con hot dogs en la mano" loading="lazy"><figcaption><span>01</span>Catering</figcaption></figure>
-    <figure class="reveal" style="--d:1"><img src="assets/img/fotos/inflable-c.jpg" width="1000" height="667" decoding="async" alt="Niño saltando en un castillo inflable" loading="lazy"><figcaption><span>02</span>Juegos</figcaption></figure>
-    <figure class="reveal" style="--d:2"><img src="assets/img/fotos/payaso-globo-c.jpg" width="800" height="1207" decoding="async" alt="Payaso con un globo en forma de corazón junto a una niña" loading="lazy"><figcaption><span>03</span>Show</figcaption></figure>
-    <figure class="reveal" style="--d:3"><img src="assets/img/fotos/mesa-baby-c.jpg" width="1000" height="667" decoding="async" alt="Mesa de postres con torta blanca de dos pisos" loading="lazy"><figcaption><span>04</span>Torta y dulces</figcaption></figure>
+   <p class="todo-lista reveal" style="--d:1"><span>Temática</span><i class="bur punto"></i><span>Decoración</span><i class="bur punto"></i><span>Show</span><i class="bur punto"></i><span>Juegos e inflables</span><i class="bur punto"></i><span>Catering</span><i class="bur punto"></i><span>Torta y dulces</span><i class="bur punto"></i><span>Música y luces</span><i class="bur punto"></i><span>Foto y video</span><i class="bur punto"></i><span>Invitaciones</span><i class="bur punto"></i><span>Mobiliario</span><i class="bur punto"></i><span>Coordinación</span></p>
+   <div class="tira">
+    <figure><img src="assets/img/fotos/hotdogs-c.jpg" width="1000" height="1000" decoding="async" alt="Tres invitados con hot dogs en la mano" loading="lazy"></figure>
+    <figure><img src="assets/img/fotos/inflable-c.jpg" width="1000" height="667" decoding="async" alt="Niño saltando en un castillo inflable" loading="lazy"></figure>
+    <figure><img src="assets/img/fotos/payaso-c.jpg" width="1000" height="667" decoding="async" alt="Payaso con camiseta a rayas haciendo figuras con globos" loading="lazy" style="object-position: 48% 50%"></figure>
+    <figure><img src="assets/img/fotos/mesa-baby-c.jpg" width="1000" height="667" decoding="async" alt="Mesa de postres con torta blanca de dos pisos" loading="lazy"></figure>
    </div>
   </div>
  </section>
 
- <section class="sec" style="padding-top:0">
+ <section class="sec">
   <div class="c">
-   <div class="sec-cab"><div><p class="eti">Proceso</p><h2>Cinco pasos.</h2></div></div>
+   <div class="sec-cab"><h2>Cinco pasos.</h2></div>
    <ol class="filas filas-grandes">
-    <li class="fila" style="--c:var(--sol)"><span class="n">01</span><h3>Elige tu estilo</h3><img src="assets/img/fotos/mesas-jardin-c.jpg" width="800" height="1200" decoding="async" alt="" loading="lazy"></li>
-    <li class="fila" style="--c:var(--rosa)"><span class="n">02</span><h3>Conversa con nosotros</h3><img src="assets/img/fotos/algodon-entrega-c.jpg" width="1000" height="667" decoding="async" alt="" loading="lazy"></li>
-    <li class="fila" style="--c:var(--menta)"><span class="n">03</span><h3>Cotización</h3><img src="assets/img/fotos/fruta-dino-c.jpg" width="800" height="1200" decoding="async" alt="" loading="lazy"></li>
-    <li class="fila" style="--c:var(--cielo)"><span class="n">04</span><h3>Producción</h3><img src="assets/img/fotos/carpa-c.jpg" width="1000" height="667" decoding="async" alt="" loading="lazy"></li>
-    <li class="fila" style="--c:var(--mandarina)"><span class="n">05</span><h3>Celebración</h3><img src="assets/img/fotos/globo-parque-c.jpg" width="1000" height="833" decoding="async" alt="" loading="lazy"></li>
+    <li class="fila"><span class="bur n" aria-hidden="true">1</span><h3><span class="solo-lector">Paso 1: </span>Elige tu estilo</h3><img src="assets/img/fotos/mesas-jardin-c.jpg" width="800" height="1200" decoding="async" alt="" loading="lazy"></li>
+    <li class="fila"><span class="bur n" aria-hidden="true">2</span><h3><span class="solo-lector">Paso 2: </span>Conversa con nosotros</h3><img src="assets/img/fotos/algodon-entrega-c.jpg" width="1000" height="667" decoding="async" alt="" loading="lazy"></li>
+    <li class="fila"><span class="bur n" aria-hidden="true">3</span><h3><span class="solo-lector">Paso 3: </span>Cotización</h3><img src="assets/img/fotos/fruta-dino-c.jpg" width="800" height="1200" decoding="async" alt="" loading="lazy"></li>
+    <li class="fila"><span class="bur n" aria-hidden="true">4</span><h3><span class="solo-lector">Paso 4: </span>Producción</h3><img src="assets/img/fotos/carpa-c.jpg" width="1000" height="667" decoding="async" alt="" loading="lazy"></li>
+    <li class="fila"><span class="bur n" aria-hidden="true">5</span><h3><span class="solo-lector">Paso 5: </span>Celebración</h3><img src="assets/img/fotos/globo-parque-c.jpg" width="1000" height="833" decoding="async" alt="" loading="lazy"></li>
    </ol>
   </div>
  </section>
 
+ <!-- Un solo interlocutor: una foto luminosa (antes era una mesa oscura; el dueño la vio "tétrica") -->
  <section class="banda" data-banda>
-  <img src="assets/img/fotos/mesa-torta.jpg" srcset="assets/img/fotos/mesa-torta-c.jpg 1000w, assets/img/fotos/mesa-torta.jpg 2000w" width="2000" height="1330" decoding="async" sizes="100vw" alt="Niños sentados a la mesa frente a la torta de cumpleaños" loading="lazy">
+  <img src="assets/img/fotos/paracaidas.jpg" srcset="assets/img/fotos/paracaidas-c.jpg 1000w, assets/img/fotos/paracaidas.jpg 1700w" width="1700" height="861" decoding="async" sizes="100vw" alt="Niños y adultos jugando con un paracaídas de colores en un campo, bajo el cielo azul" loading="lazy" style="object-position: 50% 40%">
   <div class="c">
-   <p class="eti" style="color:#fff">Un solo interlocutor</p>
-   <h2 class="reveal">Una persona responde por toda la fiesta.</h2>
+   <h2 class="reveal">Una persona responde por <em>toda la fiesta.</em></h2>
   </div>
  </section>
 
- <section class="cierre oscuro">
-  <div class="toldo" data-toldo data-al-ver aria-hidden="true"></div>
+ <section class="cierre" data-burbujas>
+  <img class="fondo" src="assets/img/cielo-vivo.jpg" width="2400" height="1500" alt="" loading="lazy">
   <div class="c">
-   <h2 class="reveal">Cada fiesta empieza con una <span class="marca">vista previa.</span></h2>
-   <div class="acciones reveal" style="--d:1"><a class="btn btn-claro btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn-borde-claro btn-xl" href="https://wa.me/51900000000" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
+   <h2 class="reveal">Cada fiesta empieza con una <em>vista previa.</em></h2>
+   <div class="acciones reveal" style="--d:1"><a class="btn btn-tinta btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn-vidrio-claro btn-xl" data-vidrio="30" href="https://wa.me/51900000000" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
   </div>
  </section>
 </main>
@@ -108,13 +108,15 @@
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
- <div class="pie-gigante" aria-hidden="true">Casa Nube</div>
+ <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=b74780ec"></script>
-<script src="assets/js/temas.js?v=b74780ec"></script>
-<script src="assets/js/site.js?v=b74780ec"></script>
+<script src="assets/js/config.js?v=4893a6f2"></script>
+<script src="assets/js/temas.js?v=4893a6f2"></script>
+<script src="assets/js/confeti.js?v=4893a6f2"></script>
+<script src="assets/js/site.js?v=4893a6f2"></script>
+<script src="assets/js/burbujas.js?v=4893a6f2"></script>
 </body>
 </html>
 

@@ -23,23 +23,25 @@
 <link rel="icon" href="assets/img/icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=b74780ec">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="nav" id="nav">
- <div class="nav-in">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="126" height="30"></a>
+<header class="nav" id="nav" data-tono="oscuro">
+ <div class="nav-in vidrio" data-vidrio="44">
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
    <a href="fiestas.html" data-k="fiestas">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza" aria-current="page">Arma tu fiesta</a>
+  <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza" aria-current="page">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
@@ -49,12 +51,11 @@
 </header>
 
 <main id="contenido">
- <section class="cab-plana cab-armar">
-  <div class="cab-fondo" aria-hidden="true"><img src="assets/img/fondos/confeti.jpg" alt=""></div>
-  <div class="toldo" data-toldo aria-hidden="true"></div>
+ <section class="cab-cielo" data-burbujas>
+  <img class="fondo" src="assets/img/cielo-vivo.jpg" width="2400" height="1500" alt="" fetchpriority="high">
   <div class="c">
-   <p class="eti sube">Casa Nube</p>
-   <h1 class="palabras">Arma tu <span class="marca">fiesta.</span></h1>
+   <h1 class="palabras">Arma tu <em>fiesta.</em></h1>
+   <p class="lead sube" style="--d:3">Elige lo que quieras y mira cómo queda en la vista previa.</p>
   </div>
  </section>
 
@@ -63,7 +64,7 @@
    <noscript><p class="aviso">Para armar la fiesta en la web hace falta JavaScript. También puedes escribirnos por <a href="https://wa.me/51900000000">WhatsApp</a>.</p></noscript>
    <form class="armar" id="armarForm" onsubmit="return false" novalidate>
     <div class="armar-pasos">
-     <fieldset class="campo" id="paso-1"><legend><span>1</span>¿Qué celebramos?</legend>
+     <fieldset class="campo" id="paso-1"><legend><span class="bur">1</span>¿Qué celebramos?</legend>
       <div class="ops" data-eventos></div>
       <div data-solo="cumple">
        <p class="campo-tit">¿Cuántos años cumple?</p>
@@ -75,7 +76,7 @@
       </div>
      </fieldset>
 
-     <fieldset class="campo campo-tema" id="paso-2"><legend><span>2</span>La temática <em class="insignia">Lo principal</em></legend>
+     <fieldset class="campo campo-tema" id="paso-2"><legend><span class="bur">2</span>La temática <em class="insignia">Lo principal</em></legend>
       <input class="inp inp-tema" name="tema" maxlength="60" placeholder="Escribe la temática que sueña tu peque" aria-label="Temática" autocomplete="off">
       <p class="campo-tit">Ideas para empezar</p>
       <div class="ideas" data-ideas-armar></div>
@@ -86,7 +87,7 @@
       </div>
      </fieldset>
 
-     <fieldset class="campo" id="paso-3"><legend><span>3</span>Invitados y lugar</legend>
+     <fieldset class="campo" id="paso-3"><legend><span class="bur">3</span>Invitados y lugar</legend>
       <label for="ninos">Niños</label>
       <div class="rango"><input type="range" id="ninos" name="ninos" min="10" max="150" step="5" value="40"><output for="ninos">40</output></div>
       <label for="adultos">Adultos</label>
@@ -97,17 +98,17 @@
       <div class="ops ops-tam" data-tamanos></div>
      </fieldset>
 
-     <fieldset class="campo" id="paso-4"><legend><span>4</span><b id="paso4Tit">¿Qué quiere tu peque?</b></legend>
+     <fieldset class="campo" id="paso-4"><legend><span class="bur">4</span><b id="paso4Tit">¿Qué quiere tu peque?</b></legend>
       <p class="filtro-edad" id="filtroEdad" hidden><span></span><button type="button" aria-pressed="false">Ver todo</button></p>
       <div class="sugeridos" data-sugeridos hidden>
        <div class="sugeridos-cab"><p data-sug-tit></p><button type="button" class="sug-todo" data-sug-todo>Agregar todas</button></div>
        <div class="sug-its" data-sug-its></div>
       </div>
-      <nav class="cats-nav" data-cats-nav aria-label="Categorías"></nav>
+      <nav class="cats-nav" data-cats-nav data-vidrio="26" aria-label="Categorías"></nav>
       <div data-categorias></div>
      </fieldset>
 
-     <fieldset class="campo" id="paso-5"><legend><span>5</span>¿Cómo te contactamos?</legend>
+     <fieldset class="campo" id="paso-5"><legend><span class="bur">5</span>¿Cómo te contactamos?</legend>
       <div class="dos-campos">
        <label>Tu nombre<input class="inp" name="nombre" maxlength="40" autocomplete="given-name"></label>
        <label>Teléfono<input class="inp" type="tel" name="telefono" maxlength="20" autocomplete="tel" placeholder="Opcional"></label>
@@ -118,7 +119,7 @@
       <div class="ops" data-horario></div>
       <textarea class="inp campo-notas" name="notas" rows="3" maxlength="400" placeholder="Algo más que debamos saber (opcional)" aria-label="Notas"></textarea>
       <div class="armar-fin">
-       <a class="btn btn-xl btn-wa" data-enviar href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+       <a class="btn btn-xl btn-wa" data-enviar data-confeti href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
        <a class="btn btn-xl btn-llamar" href="tel:+51900000000">Llamar</a>
       </div>
      </fieldset>
@@ -135,15 +136,14 @@
      <div class="vista-escena">
       <div class="vista3d" id="vista3d" data-estado="carga"><p class="vista-carga">Armando la vista previa…</p></div>
       <span class="tag-ejemplo">Plano de ejemplo</span>
-      <p class="vista-aviso" id="vistaAviso" role="status" hidden></p>
      </div>
-     <div class="vista-datos" id="vistaDatos" aria-live="polite"></div>
+     <div class="vista-datos" id="vistaDatos" aria-live="polite" aria-atomic="true"></div>
      <details class="vista-elegido">
       <summary><span>Lo elegido</span><b id="vistaN">0</b></summary>
       <ul class="vista-lista" id="vistaLista" aria-live="polite"></ul>
      </details>
      <div class="vista-acc">
-      <a class="btn btn-l btn-wa" id="enviar" href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-l btn-wa" id="enviar" data-confeti href="https://wa.me/51900000000" target="_blank" rel="noopener">Enviar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       <a class="btn btn-l btn-llamar" href="tel:+51900000000">Llamar</a>
      </div>
     </aside>
@@ -159,19 +159,21 @@
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
- <div class="pie-gigante" aria-hidden="true">Casa Nube</div>
+ <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module" async src="assets/js/vista3d.js?v=b74780ec"></script>
-<script src="assets/js/config.js?v=b74780ec"></script>
-<script src="assets/js/temas.js?v=b74780ec"></script>
-<script src="assets/js/catalogo.js?v=b74780ec"></script>
-<script src="assets/js/plan-fiesta.js?v=b74780ec"></script>
-<script src="assets/js/plan-zonas.js?v=b74780ec"></script>
-<script src="assets/js/ejemplos.js?v=b74780ec"></script>
-<script src="assets/js/armar.js?v=b74780ec"></script>
-<script src="assets/js/site.js?v=b74780ec"></script>
+<script type="module" async src="assets/js/vista3d.js?v=4893a6f2"></script>
+<script src="assets/js/config.js?v=4893a6f2"></script>
+<script src="assets/js/temas.js?v=4893a6f2"></script>
+<script src="assets/js/confeti.js?v=4893a6f2"></script>
+<script src="assets/js/catalogo.js?v=4893a6f2"></script>
+<script src="assets/js/plan-fiesta.js?v=4893a6f2"></script>
+<script src="assets/js/plan-zonas.js?v=4893a6f2"></script>
+<script src="assets/js/ejemplos.js?v=4893a6f2"></script>
+<script src="assets/js/armar.js?v=4893a6f2"></script>
+<script src="assets/js/site.js?v=4893a6f2"></script>
+<script src="assets/js/burbujas.js?v=4893a6f2"></script>
 </body>
 </html>
 

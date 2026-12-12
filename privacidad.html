@@ -23,23 +23,25 @@
 <link rel="icon" href="assets/img/icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=b74780ec">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="nav" id="nav">
- <div class="nav-in">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="126" height="30"></a>
+<header class="nav" id="nav" data-tono="oscuro">
+ <div class="nav-in vidrio" data-vidrio="44">
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
    <a href="fiestas.html" data-k="fiestas">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
+  <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
@@ -49,7 +51,7 @@
 </header>
 
 <main id="contenido">
- <section class="cab-plana"><div class="toldo" data-toldo aria-hidden="true"></div><div class="c"><p class="eti">Legal</p><h1 class="palabras">Política de privacidad</h1></div></section>
+ <section class="cab-plana"><div class="c"><p class="eti">Legal</p><h1 class="palabras">Política de privacidad</h1></div></section>
  <section class="sec"><div class="c"><div class="legal">
   <p class="aviso">Borrador — revisar con abogado antes de publicar.</p>
   <h2>1. Responsable</h2><p>[Razón social] · RUC [por definir] · hola@[dominio-por-definir].</p>
@@ -66,13 +68,15 @@
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
- <div class="pie-gigante" aria-hidden="true">Casa Nube</div>
+ <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=b74780ec"></script>
-<script src="assets/js/temas.js?v=b74780ec"></script>
-<script src="assets/js/site.js?v=b74780ec"></script>
+<script src="assets/js/config.js?v=4893a6f2"></script>
+<script src="assets/js/temas.js?v=4893a6f2"></script>
+<script src="assets/js/confeti.js?v=4893a6f2"></script>
+<script src="assets/js/site.js?v=4893a6f2"></script>
+<script src="assets/js/burbujas.js?v=4893a6f2"></script>
 </body>
 </html>
 

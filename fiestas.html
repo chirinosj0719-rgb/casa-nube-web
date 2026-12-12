@@ -23,23 +23,25 @@
 <link rel="icon" href="assets/img/icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=b74780ec">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="nav" id="nav">
- <div class="nav-in">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="126" height="30"></a>
+<header class="nav" id="nav" data-tono="oscuro">
+ <div class="nav-in vidrio" data-vidrio="44">
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
    <a href="fiestas.html" data-k="fiestas" aria-current="page">Fiestas</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn-claro nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
+  <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
@@ -49,19 +51,17 @@
 </header>
 
 <main id="contenido">
- <section class="cab-foto">
-  <img src="assets/img/fotos/disfraces-jardin.jpg" srcset="assets/img/fotos/disfraces-jardin-c.jpg 1000w, assets/img/fotos/disfraces-jardin.jpg 2000w" width="2000" height="1500" decoding="async" sizes="100vw" fetchpriority="high" alt="Niñas con vestidos de fiesta jugando en el jardín de un cumpleaños">
-  <div class="toldo" data-toldo aria-hidden="true"></div>
+ <section class="cab-foto" data-burbujas>
+  <img class="fondo" src="assets/img/fotos/ronda-cumple.jpg" srcset="assets/img/fotos/ronda-cumple-c.jpg 1000w, assets/img/fotos/ronda-cumple.jpg 2000w" width="2000" height="1333" decoding="async" sizes="100vw" fetchpriority="high" alt="Niños alrededor del cumpleañero en un jardín con banderines">
   <div class="c">
-   <p class="eti sube">Fiestas</p>
-   <h1 class="palabras">Así se produce una fiesta <span class="marca">Casa Nube.</span></h1>
+   <h1 class="palabras">Así se produce una fiesta <em>Casa Nube.</em></h1>
   </div>
  </section>
 
  <!-- Fiestas de ejemplo: una vista previa como la de "Arma tu fiesta", con pestañas -->
  <section class="sec ejemplos-sec">
   <div class="c" data-ejemplos>
-   <div class="sec-cab"><div><p class="eti">Fiestas de ejemplo</p><h2>Elige una y hazla tuya.</h2></div></div>
+   <div class="sec-cab"><h2>Elige una y hazla <em>tuya.</em></h2></div>
    <div class="ej-tabs" data-ej-tabs role="tablist" aria-label="Fiestas de ejemplo"></div>
    <div class="ej-panel" id="ejPanel" role="tabpanel">
     <div class="ej-vista">
@@ -82,27 +82,27 @@
 
  <section class="sec" style="padding-top:0">
   <div class="c">
-   <div class="sec-cab"><div><p class="eti">Galería</p><h2>Momentos de fiesta.</h2></div></div>
+   <div class="sec-cab"><h2>Momentos de fiesta.</h2></div>
    <div class="galeria">
-    <figure class="g7 reveal"><img src="assets/img/fotos/entrenamiento.jpg" srcset="assets/img/fotos/entrenamiento-c.jpg 1000w, assets/img/fotos/entrenamiento.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 58vw" alt="Niños jugando fútbol en una cancha, vistos desde arriba" loading="lazy"><figcaption>Cumpleaños de fútbol</figcaption></figure>
-    <figure class="g5 reveal" style="--d:1"><img src="assets/img/fotos/revelacion.jpg" srcset="assets/img/fotos/revelacion-c.jpg 800w, assets/img/fotos/revelacion.jpg 1600w" width="1600" height="2000" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Pareja frente a un arco de globos rosados y celestes en una revelación de género" loading="lazy"><figcaption>Revelación de género</figcaption></figure>
-    <figure class="g4 reveal"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Bebé probando su torta de primer añito" loading="lazy"><figcaption>Primer añito</figcaption></figure>
-    <figure class="g4 reveal" style="--d:1"><img src="assets/img/fotos/baile-nina.jpg" srcset="assets/img/fotos/baile-nina-c.jpg 800w, assets/img/fotos/baile-nina.jpg 1300w" width="1300" height="1950" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Niña bailando en la pista" loading="lazy"><figcaption>La pista</figcaption></figure>
-    <figure class="g4 reveal" style="--d:2"><img src="assets/img/fotos/tobogan.jpg" srcset="assets/img/fotos/tobogan-c.jpg 1000w, assets/img/fotos/tobogan.jpg 1700w" width="1700" height="1133" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="Tobogán inflable" loading="lazy"><figcaption>Inflables</figcaption></figure>
-    <figure class="g5 reveal"><img src="assets/img/fotos/ninos-comiendo.jpg" srcset="assets/img/fotos/ninos-comiendo-c.jpg 1000w, assets/img/fotos/ninos-comiendo.jpg 2000w" width="2000" height="1379" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Niños comiendo en la mesa de un cumpleaños" loading="lazy"><figcaption>El catering</figcaption></figure>
-    <figure class="g7 reveal" style="--d:1"><img src="assets/img/fotos/espuma.jpg" srcset="assets/img/fotos/espuma-c.jpg 1000w, assets/img/fotos/espuma.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 58vw" alt="Niños jugando en una fiesta de espuma" loading="lazy"><figcaption>Fiesta de espuma</figcaption></figure>
-    <figure class="g4 reveal"><img src="assets/img/fotos/mesa-baby.jpg" srcset="assets/img/fotos/mesa-baby-c.jpg 1000w, assets/img/fotos/mesa-baby.jpg 2000w" width="2000" height="1334" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Mesa de postres con torta blanca de dos pisos" loading="lazy"><figcaption>Baby shower</figcaption></figure>
-    <figure class="g4 reveal" style="--d:1"><img src="assets/img/fotos/hotdogs-parrilla.jpg" srcset="assets/img/fotos/hotdogs-parrilla-c.jpg 800w, assets/img/fotos/hotdogs-parrilla.jpg 1300w" width="1300" height="1950" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Hot dogs en la parrilla" loading="lazy"><figcaption>La parrilla</figcaption></figure>
-    <figure class="g4 reveal" style="--d:2"><img src="assets/img/fotos/globos-parque.jpg" srcset="assets/img/fotos/globos-parque-c.jpg 1000w, assets/img/fotos/globos-parque.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="Niño con globos amarillos en el pasto" loading="lazy"><figcaption>Al aire libre</figcaption></figure>
+    <figure class="g7"><img src="assets/img/fotos/entrenamiento.jpg" srcset="assets/img/fotos/entrenamiento-c.jpg 1000w, assets/img/fotos/entrenamiento.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 58vw" alt="Niños jugando fútbol en una cancha, vistos desde arriba" loading="lazy"></figure>
+    <figure class="g5"><img src="assets/img/fotos/revelacion.jpg" srcset="assets/img/fotos/revelacion-c.jpg 800w, assets/img/fotos/revelacion.jpg 1600w" width="1600" height="2000" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Pareja frente a un arco de globos rosados y celestes en una revelación de género" loading="lazy"></figure>
+    <figure class="g4"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
+    <figure class="g4"><img src="assets/img/fotos/baile-nina.jpg" srcset="assets/img/fotos/baile-nina-c.jpg 800w, assets/img/fotos/baile-nina.jpg 1300w" width="1300" height="1950" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Niña bailando en la pista" loading="lazy"></figure>
+    <figure class="g4"><img src="assets/img/fotos/tobogan.jpg" srcset="assets/img/fotos/tobogan-c.jpg 1000w, assets/img/fotos/tobogan.jpg 1700w" width="1700" height="1133" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="Niños en un tobogán inflable" loading="lazy" style="object-position: 32% 50%"></figure>
+    <figure class="g5"><img src="assets/img/fotos/gorros-fiesta.jpg" srcset="assets/img/fotos/gorros-fiesta-c.jpg 1000w, assets/img/fotos/gorros-fiesta.jpg 2000w" width="2000" height="1315" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Niño con gorro de fiesta junto a las tortas de un cumpleaños" loading="lazy"></figure>
+    <figure class="g7"><img src="assets/img/fotos/espuma.jpg" srcset="assets/img/fotos/espuma-c.jpg 1000w, assets/img/fotos/espuma.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 58vw" alt="Niños jugando en una fiesta de espuma" loading="lazy"></figure>
+    <figure class="g4"><img src="assets/img/fotos/mesa-baby.jpg" srcset="assets/img/fotos/mesa-baby-c.jpg 1000w, assets/img/fotos/mesa-baby.jpg 2000w" width="2000" height="1334" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Mesa de postres con torta blanca de dos pisos" loading="lazy"></figure>
+    <figure class="g4"><img src="assets/img/fotos/parrilla.jpg" srcset="assets/img/fotos/parrilla-c.jpg 1000w, assets/img/fotos/parrilla.jpg 2000w" width="2000" height="1335" decoding="async" sizes="(max-width: 860px) 50vw, 33vw" alt="Parrilla encendida al aire libre" loading="lazy" style="object-position: 28% 90%"></figure>
+    <figure class="g4"><img src="assets/img/fotos/globos-parque.jpg" srcset="assets/img/fotos/globos-parque-c.jpg 1000w, assets/img/fotos/globos-parque.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="Niños jugando con globos en el pasto" loading="lazy"></figure>
    </div>
   </div>
  </section>
 
- <section class="cierre oscuro">
-  <div class="toldo" data-toldo data-al-ver aria-hidden="true"></div>
+ <section class="cierre" data-burbujas>
+  <img class="fondo" src="assets/img/cielo-vivo.jpg" width="2400" height="1500" alt="" loading="lazy">
   <div class="c">
-   <h2 class="reveal">Ahora, arma la <span class="marca">tuya.</span></h2>
-   <div class="acciones reveal" style="--d:1"><a class="btn btn-claro btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+   <h2 class="reveal">Ahora, arma la <em>tuya.</em></h2>
+   <div class="acciones reveal" style="--d:1"><a class="btn btn-tinta btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
   </div>
  </section>
 </main>
@@ -113,18 +113,20 @@
   <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
- <div class="pie-gigante" aria-hidden="true">Casa Nube</div>
+ <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module" async src="assets/js/vista3d.js?v=b74780ec"></script>
-<script src="assets/js/config.js?v=b74780ec"></script>
-<script src="assets/js/temas.js?v=b74780ec"></script>
-<script src="assets/js/catalogo.js?v=b74780ec"></script>
-<script src="assets/js/plan-fiesta.js?v=b74780ec"></script>
-<script src="assets/js/plan-zonas.js?v=b74780ec"></script>
-<script src="assets/js/ejemplos.js?v=b74780ec"></script>
-<script src="assets/js/site.js?v=b74780ec"></script>
+<script type="module" async src="assets/js/vista3d.js?v=4893a6f2"></script>
+<script src="assets/js/config.js?v=4893a6f2"></script>
+<script src="assets/js/temas.js?v=4893a6f2"></script>
+<script src="assets/js/confeti.js?v=4893a6f2"></script>
+<script src="assets/js/catalogo.js?v=4893a6f2"></script>
+<script src="assets/js/plan-fiesta.js?v=4893a6f2"></script>
+<script src="assets/js/plan-zonas.js?v=4893a6f2"></script>
+<script src="assets/js/ejemplos.js?v=4893a6f2"></script>
+<script src="assets/js/site.js?v=4893a6f2"></script>
+<script src="assets/js/burbujas.js?v=4893a6f2"></script>
 </body>
 </html>
 
