@@ -39,6 +39,7 @@
         { id: 'robotled', n: 'Robot LED en la hora loca', o: 'robot', e: [5, 12] },
         { id: 'concursos', n: 'Concursos con premios', o: 'concursos', e: [4, 12] },
         { id: 'freestyle', n: 'Show de fútbol freestyle', o: 'figura', e: [5, 12] },
+        { id: 'showprincesas', n: 'Show de princesas', o: 'princesa', e: [2, 9] },
         { id: 'titeres', n: 'Títeres', o: 'titeres', e: [1, 6] },
         { id: 'ventrilocuo', n: 'Ventrílocuo', o: 'figura', e: [3, 9] },
         { id: 'cuentos', n: 'Cuentacuentos', o: 'figura', e: [2, 7] },
@@ -99,17 +100,29 @@
         { id: 'trono', n: 'Silla trono para el cumpleañero', o: 'trono' },
         { id: 'topper', n: 'Cake topper' },
       ] },
-      { id: 'comida', n: 'Comida y dulces', frase: 'Cuéntanos qué se te antoja; lo armamos contigo.', libre: '¿Algo que no puede faltar?', items: [
-        { id: 'bocaditos', n: 'Bocaditos para los niños' },
-        { id: 'comidaadultos', n: 'Comida para los adultos' },
+      { id: 'comida', n: 'Catering y comida', frase: 'Cuéntanos qué se te antoja; lo armamos contigo.', libre: '¿Algo que no puede faltar?', items: [
+        { id: 'bocaditos', n: 'Bocaditos salados', o: 'bocaditos' },
+        { id: 'menuinfantil', n: 'Menú infantil servido en la mesa', o: 'menuinfantil', e: [2, 12] },
+        { id: 'hotdogs', n: 'Hot dogs', o: 'estacion' },
+        { id: 'hamburguesas', n: 'Hamburguesas', o: 'estacion' },
+        { id: 'pizzas', n: 'Pizzas', o: 'estacion' },
+        { id: 'salchipapas', n: 'Salchipapas', o: 'estacion' },
+        { id: 'pollo', n: 'Pollo a la brasa', o: 'estacion' },
+        { id: 'anticuchos', n: 'Anticuchos', o: 'estacion' },
+        { id: 'sanguches', n: 'Sánguches y triples', o: 'estacion' },
+        { id: 'parrilla', n: 'Parrilla', o: 'parrilla' },
+        { id: 'comidaadultos', n: 'Buffet para los adultos', o: 'buffet' },
+        { id: 'bebidas', n: 'Bebidas: chicha, limonada y refrescos', o: 'bebidas' },
+        { id: 'barra', n: 'Barra de cócteles para adultos', o: 'barra' },
+      ] },
+      { id: 'dulces', n: 'Torta, dulces y antojos', frase: 'El momento más dulce de la fiesta.', items: [
         { id: 'torta', n: 'Torta temática', o: 'torta' },
         { id: 'mesadulces', n: 'Mesa de dulces', o: 'mesadulces' },
-        { id: 'carritos', n: 'Carritos de antojos', o: 'carrito', tipos: ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Hot dogs', 'Churros', 'Waffles o crepes', 'Mini donuts', 'Pizzas'] },
-        { id: 'cupcakes', n: 'Cupcakes y galletas decoradas' },
+        { id: 'cupcakes', n: 'Cupcakes decorados', o: 'mesadulces' },
+        { id: 'galletas', n: 'Galletas decoradas', o: 'mesadulces' },
+        { id: 'carritos', n: 'Carritos de antojos', o: 'carrito', tipos: ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Churros', 'Waffles o crepes', 'Mini donuts'] },
         { id: 'fuente', n: 'Fuente de chocolate', o: 'fuente' },
-        { id: 'parrilla', n: 'Parrilla', o: 'parrilla' },
-        { id: 'bebidas', n: 'Bebidas y refrescos' },
-        { id: 'barra', n: 'Barra de cócteles para adultos', o: 'barra' },
+        { id: 'postres', n: 'Postres en vasitos', o: 'mesadulces' },
       ] },
       { id: 'musica', n: 'Música y luces', frase: 'La pista nunca se queda vacía.', items: [
         { id: 'dj', n: 'DJ', o: 'dj' },
@@ -165,10 +178,47 @@
   };
   // En baby shower, revelación y bautizo, primero lo que más se pide en esas celebraciones
   CATALOGO.orden = ev => {
-    const prim = { baby: ['momentos', 'deco', 'comida', 'foto'], revelacion: ['momentos', 'deco', 'comida', 'foto'], bautizo: ['deco', 'comida', 'foto', 'momentos'] }[ev];
+    const prim = { baby: ['momentos', 'deco', 'comida', 'dulces', 'foto'], revelacion: ['momentos', 'deco', 'comida', 'dulces', 'foto'], bautizo: ['deco', 'comida', 'dulces', 'foto', 'momentos'] }[ev];
     if (!prim) return CATALOGO.categorias.filter(c => c.id !== 'momentos').concat(CATALOGO.categorias.filter(c => c.id === 'momentos'));
     return prim.map(id => CATALOGO.categorias.find(c => c.id === id)).concat(CATALOGO.categorias.filter(c => !prim.includes(c.id)));
   };
   CATALOGO.item = id => { for (const c of CATALOGO.categorias) { const i = c.items.find(x => x.id === id); if (i) return { ...i, cat: c.id }; } return null; };
+
+  // Ideas según la temática y la celebración (pedido del 11/12/2026: "dependiendo de lo que sea el cumpleaños… cuando es de
+  // fútbol es más de hot dogs, hamburguesas, canchita; cuando es de princesas, galletitas decoradas, show de princesas").
+  // Son sugerencias: se muestran arriba de las categorías y la familia agrega las que quiera. "id:tipo" elige un tipo.
+  const SUG = [
+    [/f[uú]tbol|deport|olimpiad|cancha|mundial/, ['futbol:Partido', 'hotdogs', 'hamburguesas', 'carritos:Canchita', 'parrilla', 'bebidas', 'medallas', 'freestyle']],
+    [/princes|reino|hada|unicornio|encantad|castillo/, ['showprincesas', 'princesas', 'galletas', 'cupcakes', 'mesadulces', 'trono', 'carritos:Algodón de azúcar', 'pintacaritas']],
+    [/h[eé]roe|super/, ['heroesvivo', 'concursos', 'circuito', 'hotdogs', 'pizzas', 'carritos:Canchita', 'medallas']],
+    [/dino|jur[aá]sic|selva|safari/, ['tesoro', 'figuras', 'pintacaritas', 'salchipapas', 'hotdogs', 'carritos:Algodón de azúcar', 'pinata']],
+    [/ciencia|laborator|espacio|astronaut|planeta|robot/, ['ciencia', 'talleres:Slime', 'burbujas', 'pizzas', 'carritos:Raspadilla', 'cupcakes']],
+    [/gamer|videojuego|consola|ne[oó]n|retro/, ['gamer', 'camiongamer', 'vr', 'pizzas', 'hamburguesas', 'carritos:Canchita', 'robotled']],
+    [/pirata|fondo del mar|sirena|playa|hawai|oc[eé]ano/, ['tesoro', 'pintacaritas', 'carritos:Raspadilla', 'carritos:Helados', 'salchipapas', 'cupcakes']],
+    [/circo|payas/, ['payaso', 'globoflexia', 'mimos', 'carritos:Canchita', 'carritos:Algodón de azúcar', 'hotdogs']],
+    [/auto|carrera|cami[oó]n|construc|bombero|tren/, ['circuitoautos', 'circuito', 'hotdogs', 'hamburguesas', 'carritos:Canchita', 'medallas']],
+    [/arco[ií]ris|nube|osit|patit|granja|mariposa|globos aerost/, ['titeres', 'burbujas', 'softplay', 'mesadulces', 'cupcakes', 'bocaditos', 'comidaadultos']],
+  ];
+  const SUG_EVENTO = {
+    baby: ['juegosbaby', 'mesadulces', 'galletas', 'bocaditos', 'comidaadultos', 'bebidas', 'mesaregalos', 'photocall'],
+    revelacion: ['globorevelacion', 'humo', 'confeti', 'mesadulces', 'galletas', 'bocaditos', 'comidaadultos', 'bebidas'],
+    bautizo: ['comidaadultos', 'bocaditos', 'mesadulces', 'galletas', 'bebidas', 'centros', 'fotografo'],
+    promo: ['dj', 'minidisco', 'hamburguesas', 'pizzas', 'carritos:Canchita', 'cabina360'],
+  };
+  CATALOGO.sugerencias = e => {
+    const txt = `${e.tema || ''} ${e.temaKey || ''}`.toLowerCase();
+    const porTema = (SUG.find(([re]) => re.test(txt)) || [])[1];
+    const lista = SUG_EVENTO[e.evento] && !(e.evento === 'promo' && porTema) ? SUG_EVENTO[e.evento] : porTema || [];
+    return lista.filter(s => { const [id, tp] = s.split(':'), it = CATALOGO.item(id); return it && (!tp || (it.tipos || []).includes(tp)); });
+  };
+  // fiestas guardadas antes de la v7: los hot dogs y las pizzas eran tipos de carrito y ahora son estaciones del catering
+  CATALOGO.migrar = sel => {
+    const l = Array.isArray(sel.carritos) ? sel.carritos : null;
+    if (!l) return sel;
+    [['Hot dogs', 'hotdogs'], ['Pizzas', 'pizzas']].forEach(([tp, id]) => { if (l.includes(tp)) { sel[id] = true; } });
+    sel.carritos = l.filter(tp => tp !== 'Hot dogs' && tp !== 'Pizzas');
+    if (!sel.carritos.length) delete sel.carritos;
+    return sel;
+  };
   window.CATALOGO = CATALOGO;
 })();

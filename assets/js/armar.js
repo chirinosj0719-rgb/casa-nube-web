@@ -8,10 +8,11 @@
 addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('armarForm');
   if (!form || !window.CATALOGO || !window.PLAN_FIESTA) return;
+  const PLAN = window.PLAN_ZONAS || PLAN_FIESTA; // orden por zonas aprobado el 11/12/2026
   const { $, $$, quieto, CFG } = window.CN;
   const K = CATALOGO, GUARDA = 'cn-fiesta-v1';
   const COLORES = ['#FFC83D', '#FF7DB0', '#3FCF9B', '#4A9BEA', '#FF8A3D', '#A98BF0'];
-  const FOTO_CAT = { show: 'payaso', disfraces: 'pintacaritas', juegos: 'inflable', deco: 'guirnalda-arcoiris', comida: 'canchita', musica: 'dj', foto: 'cabina', momentos: 'confeti', recuerdos: 'mesa-fiesta', servicios: 'mesa-rosa' };
+  const FOTO_CAT = { show: 'payaso-globo', disfraces: 'mariposa', juegos: 'tobogan-nina', deco: 'mesas-jardin', comida: 'hotdogs-parrilla', dulces: 'torta-cupcakes', musica: 'baile-pasto', foto: 'cabina', momentos: 'confeti', recuerdos: 'sorpresas', servicios: 'mesas-bajas' };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const m2 = a => (a > 300 ? Math.round(a / 50) * 50 : Math.round(a / 10) * 10);
 
@@ -19,6 +20,7 @@ addEventListener('DOMContentLoaded', function () {
   const E = JSON.parse(JSON.stringify(BASE));
   try { Object.assign(E, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) { /* sin almacenamiento */ }
   delete E.distrito; // ya no se pregunta: Casa Nube va a donde sea la fiesta
+  if (K.migrar) K.migrar(E.sel);
 
   const q = new URLSearchParams(location.search), añadidos = [];
   let aviso0 = '';
@@ -113,6 +115,34 @@ addEventListener('DOMContentLoaded', function () {
   };
   $('button', filtro).addEventListener('click', () => { verTodo = !verTodo; filtrarEdad(); });
 
+  /* ---------- ideas según la temática (CATALOGO.sugerencias): se agregan con un toque ---------- */
+  const sugBox = $('[data-sugeridos]'), sugIts = $('[data-sug-its]'), sugTit = $('[data-sug-tit]');
+  const sugNombre = s => { const [id, tp] = s.split(':'), it = K.item(id); return tp ? (id === 'carritos' ? `Carrito de ${tp.toLowerCase()}` : `${it.n.replace(/ \(.*\)$/, '')}: ${tp.toLowerCase()}`) : it.n; };
+  const sugElegida = s => { const [id, tp] = s.split(':'), v = E.sel[id]; return tp ? Array.isArray(v) && v.includes(tp) : !!v; };
+  const pintarSugeridas = () => {
+    if (!sugBox || !K.sugerencias) return;
+    const edad = E.evento === 'cumple' && E.edad ? +E.edad : 0;
+    const l = K.sugerencias(E).filter(s => { const it = K.item(s.split(':')[0]); return !edad || !it.e || (edad >= it.e[0] && edad <= it.e[1]); });
+    sugBox.hidden = l.length < 3;
+    if (sugBox.hidden) return;
+    const ART = { baby: 'el <b>baby shower</b>', revelacion: 'la <b>revelación de género</b>', bautizo: 'el <b>bautizo</b>', promo: 'la <b>promoción</b>' };
+    sugTit.innerHTML = `Ideas para ${ART[E.evento] && (E.evento !== 'promo' || !E.tema) ? ART[E.evento] : `una fiesta de <b>${esc(E.tema)}</b>`}`;
+    const firma = l.join();
+    if (sugIts.dataset.firma !== firma) { sugIts.dataset.firma = firma; sugIts.innerHTML = l.map(s => `<button type="button" class="sug" data-sug="${esc(s)}" aria-pressed="false">${esc(sugNombre(s))}</button>`).join(''); }
+    let todas = true;
+    $$('.sug', sugIts).forEach(b => { const on = sugElegida(b.dataset.sug); b.setAttribute('aria-pressed', on); if (!on) todas = false; });
+    $('[data-sug-todo]').hidden = todas;
+  };
+  const ponerSug = (s, on) => {
+    const [id, tp] = s.split(':');
+    if (tp) { const v = Array.isArray(E.sel[id]) ? E.sel[id] : []; E.sel[id] = on ? (v.includes(tp) ? v : [...v, tp]) : v.filter(x => x !== tp); if (!E.sel[id].length) delete E.sel[id]; }
+    else if (on) E.sel[id] = K.item(id).tipos ? [K.item(id).tipos[0]] : true; else delete E.sel[id];
+  };
+  if (sugBox) {
+    sugIts.addEventListener('click', e => { const b = e.target.closest('.sug'); if (!b) return; const on = !sugElegida(b.dataset.sug); ponerSug(b.dataset.sug, on); if (on) { const r = b.getBoundingClientRect(); chispas(r.left + 18, r.top + r.height / 2, '#FFC83D'); } marcarItems(); actualizar(); });
+    $('[data-sug-todo]').addEventListener('click', () => { $$('.sug', sugIts).forEach(b => ponerSug(b.dataset.sug, true)); marcarItems(); actualizar(); });
+  }
+
   /* ---------- estado → pantalla ---------- */
   function marcarItems() {
     $$('.it', cats).forEach(b => b.setAttribute('aria-pressed', !!E.sel[b.dataset.id]));
@@ -130,7 +160,7 @@ addEventListener('DOMContentLoaded', function () {
 
   const tit = $('#vistaTit'), sub = $('#vistaSub'), datos = $('#vistaDatos'), aviso = $('#vistaAviso'), lista = $('#vistaLista'), nEl = $('#vistaN'), barra = $('#barraVista');
   function actualizar(guardar = true) {
-    const pal = PLAN_FIESTA.paleta(E), plan = PLAN_FIESTA.armar(E);
+    const pal = PLAN_FIESTA.paleta(E), plan = PLAN.armar(E);
     // encabezado de la vista previa
     tit.textContent = titulo();
     const partes = [];
@@ -140,8 +170,10 @@ addEventListener('DOMContentLoaded', function () {
     $('#vista3d').style.setProperty('--f1', pal[0] + '1f'); $('#vista3d').style.setProperty('--f2', pal[1] + '2e');
     // el espacio siempre se adapta a lo elegido: aquí se dice cuánto hace falta
     const area = m2(plan.area);
-    const nivel = plan.area > 2000 ? 3 : plan.area > 900 ? 2 : plan.espacio && !plan.entra ? 1 : 0;
-    datos.innerHTML = `<div class="dato-m2" data-nivel="${nivel}"><b>~${area} m²</b>necesita la fiesta</div><div><b>${plan.mesasN + plan.mesasP}</b>mesas${plan.mesasP ? ` (${plan.mesasP} de adultos)` : ''}</div><div><b>${plan.staff}</b>del equipo en la fiesta</div>`;
+    // avisos: 1.200 y 2.500 m² (aprobados el 11/12/2026 con las medidas nuevas)
+    const nivel = plan.area > 2500 ? 3 : plan.area > 1200 ? 2 : plan.espacio && !plan.entra ? 1 : 0;
+    const bancas = plan.bancas || 0, mesasTxt = bancas ? (plan.mesasP ? `bancas de picnic y mesas (${plan.mesasP} de adultos)` : 'bancas de picnic') : `mesas${plan.mesasP ? ` (${plan.mesasP} de adultos)` : ''}`;
+    datos.innerHTML = `<div class="dato-m2" data-nivel="${nivel}"><b>~${area} m²</b>necesita la fiesta</div><div><b>${plan.mesasN + plan.mesasP + bancas}</b>${mesasTxt}</div><div><b>${plan.staff}</b>del equipo en la fiesta</div>`;
     let av = '';
     if (nivel === 3) av = `<b>Esto ya no entra en una fiesta.</b> Para todo lo elegido harían falta unos ${area} m². Conviene quitar algunos juegos grandes.`;
     else if (nivel === 2) av = `<b>¡Te estás pasando!</b> Para todo lo elegido hacen falta unos ${area} m²: un club o un local muy grande.`;
@@ -155,7 +187,7 @@ addEventListener('DOMContentLoaded', function () {
     lista.innerHTML = el.length ? el.map(({ it, cat, txt }) => `<li style="--cc:${colorCat(cat.id)}">${esc(txt)}<button type="button" data-quitar="${it.id}" aria-label="Quitar ${esc(it.n)}">×</button></li>`).join('') : '<li class="vacio">Aún nada elegido.</li>';
     if (barra) $('b', barra).textContent = el.length;
     $$('output', form).forEach(o => { o.textContent = form.elements[o.htmlFor].value; });
-    filtrarEdad();
+    filtrarEdad(); pintarSugeridas();
     // mensaje de WhatsApp
     const porCat = K.categorias.map(c => { const l = el.filter(x => x.cat === c).map(x => x.txt); if (c.id === 'comida' && E.comidaLibre) l.push(`además: ${E.comidaLibre}`); return l.length ? `• ${c.n}${c.id === 'deco' && E.estilo ? ` (estilo ${E.estilo.toLowerCase()})` : ''}: ${l.join(', ')}` : ''; }).filter(Boolean);
     const lugar = K.lugares.find(x => x.id === E.lugar), tam = K.tamanos.find(x => x.id === E.tamano);
@@ -166,7 +198,7 @@ addEventListener('DOMContentLoaded', function () {
       `• Invitados: ${E.ninos} niños${+E.adultos ? ` y ${E.adultos} adultos` : ''}`,
       `• Lugar: ${[lugar && lugar.n, tam && tam.id !== 'nose' && `espacio ${tam.n.toLowerCase()} (${tam.d})`].filter(Boolean).join(' · ') || 'por definir'}`,
       ...porCat,
-      `• Vista previa: la fiesta necesita unos ${area} m² (~${Math.round(plan.W)} × ${Math.round(plan.H)} m), ${plan.mesasN} mesas para niños${plan.mesasP ? ` y ${plan.mesasP} para adultos` : ''}`,
+      `• Vista previa: la fiesta necesita unos ${area} m² (~${Math.round(plan.W)} × ${Math.round(plan.H)} m)${[plan.mesasN && `${plan.mesasN} mesas para niños`, bancas && `${bancas} bancas de picnic`, plan.mesasP && `${plan.mesasP} mesas para adultos`].filter(Boolean).map((x, i, l) => (i ? (i === l.length - 1 ? ' y ' : ', ') : ', ') + x).join('')}`,
       `• Contacto: ${E.contacto === 'Llamada' ? `prefiero que me llamen${E.telefono ? ` al ${E.telefono}` : ''}` : 'por WhatsApp'}${E.horario ? `, en la ${E.horario.toLowerCase()}` : ''}`,
       E.notas && `• Notas: ${E.notas}`,
     ].filter(Boolean);
@@ -237,6 +269,19 @@ addEventListener('DOMContentLoaded', function () {
     document.body.append(t);
     requestAnimationFrame(() => t.classList.add('ver'));
     setTimeout(() => { t.classList.remove('ver'); setTimeout(() => t.remove(), 500); }, 3600);
+  }
+
+  // la categoría que se está viendo se marca en la fila de categorías
+  if (navCats && 'IntersectionObserver' in window) {
+    const vistos = new Map();
+    const marcarNav = () => {
+      const id = [...vistos.entries()].filter(([, v]) => v).map(([k]) => k)[0];
+      $$('a', navCats).forEach(a => { const on = a.getAttribute('href') === '#' + id; a.setAttribute('aria-current', on); if (on && navCats.scrollWidth > navCats.clientWidth) navCats.scrollTo({ left: a.offsetLeft - 24, behavior: quieto ? 'auto' : 'smooth' }); });
+    };
+    const espia = new IntersectionObserver(es => { es.forEach(x => vistos.set(x.target.id, x.isIntersecting)); marcarNav(); }, { rootMargin: '-40% 0px -55% 0px' });
+    const observar = () => { espia.disconnect(); vistos.clear(); $$('.cat', cats).forEach(c => espia.observe(c)); };
+    new MutationObserver(observar).observe(cats, { childList: true });
+    observar();
   }
 
   pintarIdeas(); pintarCategorias(); actualizar(false);

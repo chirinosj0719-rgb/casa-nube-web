@@ -448,6 +448,7 @@ function iniciar(caja) {
       cil(g, .62, .62, .05, B, 0, .48, 0, 26, true); cil(g, .06, .1, .48, METAL, 0, 0, 0, 8);
       for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (o.i || 0) * .3, x = Math.cos(a) * .92, z = Math.sin(a) * .92, s = grupo(g, x, 0, z); s.rotation.y = -a - Math.PI / 2; caja3(s, .34, .05, .32, p[i % 3], 0, .26, 0, .06, false); caja3(s, .34, .32, .05, p[i % 3], 0, .3, .15, .04, false); [-1, 1].forEach(sx => cil(s, .02, .02, .26, METAL, sx * .13, 0, 0, 4)); }
       if (o.centros) { cil(g, .08, .1, .22, p[1], 0, .53, 0, 10); esf(g, .12, p[2], 0, .85, 0, 10); }
+      if (o.platos) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (o.i || 0) * .3; cil(g, .1, .1, .015, B, Math.cos(a) * .45, .505, Math.sin(a) * .45, 14); esf(g, .04, [SOLC, '#C77A3A', '#6DBB7A'][i % 3], Math.cos(a) * .45, .54, Math.sin(a) * .45, 8); }
       if (o.helio) [0, 1, 2].forEach(i => globo(g, Math.cos(i * 2.1) * .15, 2.1 + i * .18, Math.sin(i * 2.1) * .15, [p[0], p[1], p[2]][i], .2, 1.3 + i * .18));
     },
     mesaA(g, o, p) {
@@ -480,6 +481,9 @@ function iniciar(caja) {
       caja3(g, w * .85, .78, d * .55, B, 0, 0, 0, .05); caja3(g, w * .86, .7, .04, p[1], 0, 0, d * .28, 0, false);
       for (let i = 0; i < 5; i++) { const x = -w * .32 + i * w * .16; cil(g, .11, .11, .3, cristal('#EAF4FF'), x, .78, 0, 14); for (let j = 0; j < 3; j++) esf(g, .05, [p[0], p[2], SOLC][(i + j) % 3], x + (j - 1) * .04, .84 + j * .06, 0, 6); }
       [-1, 1].forEach(s => { cil(g, .012, .012, .45, B, s * w * .4, .78, .05, 4); aro(g, .1, .04, s > 0 ? p[2] : p[0], s * w * .4, 1.33, .05); });
+      // cupcakes en torre y galletas decoradas, delante de los frascos
+      if (o.cupcakes) { const x = -w * .2; [.26, .18].forEach((r, i) => { cil(g, r, r, .02, B, x, .78 + i * .2, d * .14, 18); for (let j = 0; j < 5 - i * 2; j++) { const a = j * Math.PI * 2 / (5 - i * 2); cil(g, .04, .03, .05, '#E3B778', x + Math.cos(a) * r * .65, .8 + i * .2, d * .14 + Math.sin(a) * r * .65, 8); esf(g, .04, [p[0], p[2], '#FFB3C7'][j % 3], x + Math.cos(a) * r * .65, .87 + i * .2, d * .14 + Math.sin(a) * r * .65, 8); } }); cil(g, .015, .015, .2, METAL, x, .78, d * .14, 5); }
+      if (o.galletas) { const x = w * .2; cil(g, .25, .25, .02, B, x, .78, d * .14, 18); for (let j = 0; j < 7; j++) { const a = j * .9; cil(g, .06, .06, .015, [p[0], p[1], p[2], '#FFB3C7'][j % 4], x + Math.cos(a) * (j ? .14 : 0), .8, d * .14 + Math.sin(a) * (j ? .14 : 0), 12); } }
     },
     fuente(g, o, p, w, d) { cil(g, .6, .6, .75, B, 0, 0, 0, 22); [.36, .26, .16].forEach((r, i) => cil(g, r, r * 1.05, .18, '#6B3E26', 0, .75 + i * .2, 0, 18)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; esf(g, .07, i % 2 ? ROJO : SOLC, Math.cos(a) * .48, .8, Math.sin(a) * .48, 8); } },
     barra(g, o, p, w, d) {
@@ -488,6 +492,49 @@ function iniciar(caja) {
       for (let i = 0; i < 7; i++) cil(g, .05, .05, .32, [p[0], p[1], p[2], SOLC, '#3FCF9B'][i % 5], -w * .3 + i * w * .1, 1.1, -d * .36, 8);
       for (let i = 0; i < 3; i++) { cil(g, .2, .2, .06, p[i % 3], -w * .25 + i * w * .25, .75, d * .45, 14); cil(g, .03, .03, .75, METAL, -w * .25 + i * w * .25, 0, d * .45, 5); }
       persona(g, 0, -d * .15, T, .95);
+    },
+    // catering (v7): una estación por plato, con su letrero, la comida encima y quien atiende detrás
+    estacion(g, o, p, w, d) {
+      const c = [p[0], p[1], p[2], ROJO, SOLC, '#4A9BEA', '#3FCF9B', '#FF8A3D'][(o.i || 0) % 8], zm = d * .1;
+      caja3(g, w * .82, .8, d * .42, B, 0, 0, zm, .05); caja3(g, w * .83, .6, .03, c, 0, .1, zm + d * .21, 0, false);
+      [-1, 1].forEach(s => cil(g, .03, .03, 1.95, METAL, s * w * .38, 0, zm - d * .16, 6));
+      caja3(g, w * .8, .34, .06, c, 0, 1.95, zm - d * .16, .04);
+      const top = grupo(g, 0, .8, zm), k = o.comida || '';
+      const echado = (gg, r, l, col, x, y, z) => { const m = capsula(gg, r, l, col, x, 0, z); m.rotation.z = Math.PI / 2; m.position.y = y + r; return m; };
+      if (k === 'hotdogs') [-.45, -.15, .15, .45].forEach(x => { echado(top, .055, .26, '#E3B778', x, 0, 0); echado(top, .035, .3, '#B5562E', x, .07, 0); });
+      else if (k === 'hamburguesas') [-.4, 0, .4].forEach(x => { cil(top, .15, .15, .05, '#E3B778', x, 0, 0, 16); cil(top, .155, .155, .04, '#6B3E26', x, .05, 0, 16); caja3(top, .26, .015, .26, SOLC, x, .09, 0, .02, false); const tp = esf(top, .15, '#E3B778', x, .11, 0, 14); tp.scale.y = .55; });
+      else if (k === 'pizzas') [-.35, .35].forEach(x => { cil(top, .32, .32, .04, '#F2C26B', x, 0, 0, 20); cil(top, .27, .27, .02, ROJO, x, .04, 0, 20); for (let i = 0; i < 5; i++) { const a = i * 1.26; cil(top, .045, .045, .015, '#FFF1C9', x + Math.cos(a) * .15, .06, Math.sin(a) * .15, 8); } });
+      else if (k === 'salchipapas') [-.4, 0, .4].forEach(x => { caja3(top, .3, .06, .22, B, x, 0, 0, .03, false); for (let i = 0; i < 6; i++) caja3(top, .03, .03, .16, '#F5C542', x - .1 + i * .04, .06 + (i % 2) * .02, (i % 3 - 1) * .03, 0, false); esf(top, .035, '#B5562E', x + .06, .1, .04, 8); });
+      else if (k === 'pollo') { caja3(top, 1, .55, .5, OSCURO, 0, 0, -.05, .05); caja3(top, .9, .42, .02, cristal('#FFE7A3'), 0, .06, .21, 0, false); [-.28, 0, .28].forEach(x => { const po = esf(top, .11, '#C77A3A', x, .3, -.02, 12); po.scale.set(1.2, .9, .9); }); caja3(top, .9, .03, .02, brillo('#FFB347'), 0, .5, .21, 0, false); }
+      else if (k === 'anticuchos') { caja3(top, 1.1, .1, .45, OSCURO, 0, 0, 0, .03, false); for (let i = 0; i < 6; i++) { const z = -.16 + i * .065; const pa = cil(top, .008, .008, .7, MADERA, 0, .12, z, 4); pa.rotation.z = Math.PI / 2; pa.position.y = .14; [-.2, -.05, .1, .25].forEach(x => caja3(top, .06, .05, .05, '#8A3B1E', x, .12, z, .01, false)); } }
+      else if (k === 'sanguches') for (let i = 0; i < 7; i++) { const s = caja3(top, .16, .1, .16, i % 2 ? '#F3DDB0' : '#EBD3A0', -.5 + i * .16, 0, (i % 2) * .08, .02, false); s.rotation.y = Math.PI / 4; caja3(top, .17, .02, .17, '#6DBB7A', -.5 + i * .16, .045, (i % 2) * .08, .02, false).rotation.y = Math.PI / 4; }
+      else [-.3, .3].forEach(x => caja3(top, .5, .05, .3, '#E3B778', x, 0, 0, .03, false));
+      const cocina = persona(g, w * .12, zm - d * .32, B, 1); cil(cocina, .17, .19, .2, B, 0, 1.2, 0, 12);
+    },
+    buffet(g, o, p, w, d) {
+      caja3(g, w * .9, .78, d * .45, B, 0, 0, 0, .05); caja3(g, w * .91, .66, .03, '#E9EEF5', 0, .08, d * .225, 0, false);
+      const plata = mat(METAL, { metalness: .6, roughness: .3 }), n = Math.max(3, Math.floor(w * .9 / .75));
+      for (let i = 0; i < n; i++) { const x = -w * .45 + (i + .5) * (w * .9 / n); caja3(g, .55, .12, .38, plata, x, .78, 0, .05, false); const tapa = esf(g, .26, plata, x, .92, 0, 16); tapa.scale.set(1.05, .42, .72); }
+      [-1, 1].forEach(s => { for (let j = 0; j < 4; j++) cil(g, .13, .13, .015, B, s * (w * .45 + .15), .78 + j * .02, d * .1, 16); });
+      cil(g, .07, .09, .2, p[1], 0, .78, -d * .14, 10); esf(g, .12, p[2], 0, 1.08, -d * .14, 10);
+      persona(g, -w * .25, -d * .32, OSCURO, 1); persona(g, w * .25, -d * .32, OSCURO, 1);
+    },
+    bebidas(g, o, p, w, d) {
+      caja3(g, w * .85, .8, d * .5, B, 0, 0, 0, .05); caja3(g, w * .86, .65, .03, p[2], 0, .1, d * .25, 0, false);
+      [['#5B2A6E', -.55], ['#F2E27A', 0], ['#FF9F43', .55]].forEach(([col, x]) => { cil(g, .19, .19, .55, cristal('#EAF4FF'), x * w * .55, .8, -.05, 18); cil(g, .17, .17, .4, col, x * w * .55, .82, -.05, 18); caja3(g, .07, .06, .08, METAL, x * w * .55, .86, .17, .01, false); });
+      for (let i = 0; i < 6; i++) cil(g, .045, .04, .12, cristal('#FFFFFF'), -w * .3 + i * w * .12, .8, d * .17, 10);
+    },
+    bocaditos(g, o, p, w, d) {
+      caja3(g, w * .85, .8, d * .5, B, 0, 0, 0, .05); caja3(g, w * .86, .65, .03, p[0], 0, .1, d * .25, 0, false);
+      [-1, 1].forEach(s => { const x = s * w * .22; cil(g, .02, .02, .55, METAL, x, .8, 0, 6); [.3, .22, .14].forEach((r, i) => { cil(g, r, r, .02, B, x, .82 + i * .2, 0, 18); for (let j = 0; j < 6 - i * 2; j++) { const a = j * Math.PI * 2 / (6 - i * 2); esf(g, .04, ['#E3B778', '#F5C542', '#C77A3A', '#6DBB7A'][(j + i) % 4], x + Math.cos(a) * r * .7, .87 + i * .2, Math.sin(a) * r * .7, 8); } }); });
+    },
+    // banca de picnic: mesa de madera con sus dos bancas (fiestas de fútbol, para comer la parrilla o el catering)
+    picnic(g, o, p) {
+      const ma = '#B98557';
+      caja3(g, 1.9, .06, .78, ma, 0, .7, 0, .03); caja3(g, 1.7, .012, .26, ROJO, 0, .76, 0, 0, false);
+      [-1, 1].forEach(s => { caja3(g, 1.9, .05, .28, ma, 0, .4, s * .62, .02); [-1, 1].forEach(sx => { const pa = caja3(g, .06, .82, .06, '#9A6B42', sx * .75, 0, s * .22, 0, false); pa.rotation.x = s * .5; pa.position.z = s * .3; }); });
+      [-1, 1].forEach(sx => caja3(g, .06, .05, 1.4, '#9A6B42', sx * .75, .36, 0, 0, false));
+      if (o.platos) [-.6, 0, .6].forEach(x => [-1, 1].forEach(s => { cil(g, .1, .1, .015, B, x, .73, s * .25, 14); esf(g, .04, [SOLC, '#C77A3A', '#6DBB7A'][Math.abs(Math.round(x * 2)) % 3], x, .76, s * .25, 8); }));
     },
     cabina360(g, o, p, w, d) {
       cil(g, 1.05, 1.1, .22, B, 0, 0, 0, 30, true); cil(g, .95, .95, .03, p[0], 0, .22, 0, 30);
@@ -555,6 +602,7 @@ function iniciar(caja) {
     concursos: (g, x, y, p) => { const m = persona(g, x, 0, p[0], 1, y + .32); cil(m, .015, .015, .3, OSCURO, .22, .8, .1, 4); const tr = grupo(g, x + .45, y + .32, .1); cil(tr, .08, .12, .1, SOLC, 0, 0, 0, 10); cil(tr, .03, .03, .15, SOLC, 0, .1, 0, 6); cil(tr, .14, .08, .2, SOLC, 0, .25, 0, 12); },
     freestyle: (g, x, y, p) => { persona(g, x, 0, p[1], 1, y + .32); const b = esf(g, .14, B, x + .2, y + 1.6, .1, 12); if (!quieto) animar(b, t => { b.position.y = y + 1.45 + Math.abs(Math.sin(t * 3)) * .5; }); },
     comediante: (g, x, y, p) => { const m = persona(g, x, 0, T, 1, y + .32); cil(m, .02, .02, .2, OSCURO, .2, .75, .1, 4); },
+    showprincesas: (g, x, y, p) => { [-.28, .28].forEach((dx, i) => { const pr = grupo(g, x + dx, y + .32, 0), c = i ? p[2] : p[1]; cono(pr, .32, .78, c, 0, 0, 0, 18); capsula(pr, .11, .14, c, 0, .62, 0); esf(pr, .14, PIELES[i], 0, 1.12, 0, 12); esf(pr, .13, i ? '#7A4A2A' : '#E8C26A', 0, 1.16, -.05, 12); aro(pr, .07, .022, SOLC, 0, 1.28, 0).rotation.x = Math.PI / 2; if (!quieto) animar(pr, t => { pr.rotation.y = Math.sin(t * 1.2 + i * 2) * .5; }); }); },
   };
   FIG.cuentos = FIG.cuentos; OBJ.ventrilocuo = null;
 
@@ -648,10 +696,11 @@ function iniciar(caja) {
 
   /* ---------- cámara: todo el espacio a la vista ---------- */
   function encuadrar(inmediato) {
-    const r = Math.hypot(medidas.fw, medidas.fd) / 2 + .6;
+    // radio del piso girando, más los árboles de jardín y parque (quedan fuera del piso): nada se corta por los costados
+    const r = Math.hypot(medidas.fw, medidas.fd) / 2 + 1.4;
     const ancho = caja.clientWidth || 600, alto = caja.clientHeight || 450, asp = ancho / alto;
     const mitadAlto = r * Math.sin(EL) + medidas.alto * Math.cos(EL) * .6;
-    objetivo = Math.max(mitadAlto, r / asp) * .98;
+    objetivo = Math.max(mitadAlto, r / asp) * 1.02;
     if (inmediato) zoom = objetivo;
   }
   function ajustarCamara() {

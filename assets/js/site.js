@@ -211,15 +211,15 @@
   $$('[data-ejemplos]').forEach(caja => {
     if (!window.EJEMPLOS || !window.PLAN_FIESTA || !window.CATALOGO) return;
     const tabs = $('[data-ej-tabs]', caja), tit = $('[data-ej-tit]', caja), dat = $('[data-ej-datos]', caja), num = $('[data-ej-num]', caja), inc = $('[data-ej-incluye]', caja), btn = $('[data-ej-boton]', caja), info = $('.ej-info', caja);
-    const COL = { show: '#FFC83D', disfraces: '#FF7DB0', juegos: '#3FCF9B', deco: '#4A9BEA', comida: '#FF8A3D', musica: '#A98BF0', foto: '#FFC83D', momentos: '#FF7DB0', recuerdos: '#3FCF9B', servicios: '#4A9BEA' };
+    const COL = { show: '#FFC83D', disfraces: '#FF7DB0', juegos: '#3FCF9B', deco: '#4A9BEA', comida: '#FF8A3D', dulces: '#FF7DB0', musica: '#A98BF0', foto: '#FFC83D', momentos: '#FF7DB0', recuerdos: '#3FCF9B', servicios: '#4A9BEA' };
     tabs.innerHTML = EJEMPLOS.map((e, i) => `<button class="chip" type="button" role="tab" aria-selected="${i === 0}" aria-controls="ejPanel" data-id="${e.id}">${e.titulo}</button>`).join('');
     const m2 = a => (a > 300 ? Math.round(a / 50) * 50 : Math.round(a / 10) * 10);
     const pinta = (id, primera) => {
       const ej = EJEMPLOS.find(x => x.id === id); if (!ej) return;
-      const E = JSON.parse(JSON.stringify(ej.E)), plan = PLAN_FIESTA.armar(E), pal = PLAN_FIESTA.paleta(E);
+      const E = JSON.parse(JSON.stringify(ej.E)), plan = (window.PLAN_ZONAS || PLAN_FIESTA).armar(E), pal = PLAN_FIESTA.paleta(E);
       const cambiar = () => {
         tit.textContent = ej.titulo; dat.textContent = ej.datos;
-        num.innerHTML = `<div><b>~${m2(plan.area)} m²</b>de espacio</div><div><b>${plan.mesasN + plan.mesasP}</b>mesas</div><div><b>${plan.staff}</b>del equipo</div>`;
+        num.innerHTML = `<div><b>~${m2(plan.area)} m²</b>de espacio</div><div><b>${plan.mesasN + plan.mesasP + (plan.bancas || 0)}</b>${plan.bancas ? (plan.mesasP ? 'bancas y mesas' : 'bancas de picnic') : 'mesas'}</div><div><b>${plan.staff}</b>del equipo</div>`;
         inc.innerHTML = Object.keys(E.sel).map(k => { const it = CATALOGO.item(k); if (!it) return ''; const v = E.sel[k]; return `<li style="--cc:${COL[it.cat] || '#FFC83D'}">${Array.isArray(v) && it.tipos ? `${it.n}: ${v.join(', ').toLowerCase()}` : it.n}</li>`; }).join('');
         btn.href = `cotiza.html?ej=${ej.id}`; $('span', btn).textContent = ej.boton;
         info.classList.remove('cambia');
