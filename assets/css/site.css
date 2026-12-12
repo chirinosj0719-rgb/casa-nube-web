@@ -410,7 +410,7 @@ html:not(.js) .cinta-in { animation: none; }
 .campo legend { float: left; width: 100%; display: flex; align-items: center; gap: 18px; margin-bottom: 26px; padding: 0; font: 700 clamp(30px, 2.6vw, 44px)/1.04 var(--tit); letter-spacing: -.025em; color: var(--noche); }
 .campo legend span { --s: 58px; flex: none; font: 700 24px/1 var(--tit); letter-spacing: 0; color: var(--noche); }
 .campo legend b { font-weight: inherit; }
-.campo legend + * { clear: both; }
+.campo legend ~ * { clear: both; }
 .campo label { font-size: 14.5px; font-weight: 500; color: var(--tinta); }
 .campo-tit { margin: 30px 0 12px; font: 600 14.5px/1.3 var(--txt); color: var(--tinta); }
 .campo-nota { margin: 0 0 20px; max-width: 54ch; }
@@ -446,7 +446,7 @@ textarea.inp { border-radius: 26px; padding-top: 16px; min-height: 110px; resize
 .armar .idea:hover { background: #fff; }
 .armar .idea[aria-pressed="true"] { background: var(--noche); color: #fff; box-shadow: none; }
 .temas-bloque { margin-top: 8px; }
-.temas-op { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.temas-op { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tema-b { position: relative; display: grid; gap: 6px; align-content: start; padding: 8px 8px 12px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .62); color: var(--noche); font: 600 13px/1.2 var(--txt); text-align: center; cursor: pointer; box-shadow: var(--luz); transition: background .25s, color .25s, transform .5s var(--resorte); }
 .tema-b svg { width: 100%; height: auto; border-radius: 16px; }
 .tema-b:hover { background: #fff; transform: translateY(-2px); }
@@ -918,3 +918,57 @@ html.estudio-abierto { overflow: hidden; }
 .fondo-vivo::after { content: ""; position: absolute; inset: 0; opacity: .2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .075 0 0 0 0 .157 0 0 0 0 .29 0 0 0 1.25 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px; }
 @media (prefers-reduced-transparency: reduce) { .fondo-vivo i, .fondo-vivo b { opacity: .5; } }
 @media print { .fondo-vivo { display: none; } }
+
+/* ---------- Orden parejo (v9) ----------
+   Pedido del dueño (12/12): "que quede ordenado, que no quede uno con 5 líneas, el otro con 17 y el otro con 2: que sea parejo,
+   que se vea ordenado" y "centra bien los signos de más". Las listas de opciones dejan de ser filas sueltas de largo distinto:
+   son grillas de celdas iguales. Las ideas son 12 por grupo (24 de 3 a 7 años): se reparten exactas en 2, 3 y 4 columnas.
+   Los "+" y la flecha se dibujan (no son una letra), así quedan justo en el centro de su círculo. */
+.ideas-grupos { grid-template-columns: 1fr; gap: clamp(40px, 4.4vw, 64px); }
+.ideas-grupos > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 18px clamp(24px, 3vw, 48px); align-items: start; }
+.ideas-grupos h3 { margin: 12px 0 0; }
+.ideas-grupos .ideas, .armar [data-ideas-armar] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.armar [data-ideas-armar] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ideas-grupos .idea, .armar [data-ideas-armar] .idea { width: 100%; min-height: 48px; padding: 6px 14px 6px 12px; border-radius: 24px; line-height: 1.15; text-align: left; }
+.ideas-extra .idea { min-height: 48px; padding: 0 20px; }
+.armar [data-ideas-armar] .idea { gap: 8px; padding: 6px 10px; font-size: 14px; letter-spacing: -.005em; }
+.armar [data-ideas-armar] .idea i { width: 18px; height: 18px; }
+
+.srv-ops { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 6px; }
+.srv-ops { left: clamp(12px, 1.2vw, 18px); right: clamp(12px, 1.2vw, 18px); padding: 10px; }
+.srv-ops a { min-height: 46px; padding: 6px 10px 6px 8px; border-radius: 23px; font-size: 14.5px; line-height: 1.15; }
+.srv-ops .srv-todo { grid-column-end: -1; }
+.srv-ops[data-cols="3"] { grid-template-columns: repeat(3, auto); }
+.srv-ops[data-cols="2"] { grid-template-columns: repeat(2, auto); }
+.srv-ops[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+.srv-ops a::before { content: ""; flex: none; background: var(--noche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.6v8.8M1.6 6h8.8' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E") center / 10px no-repeat; }
+.srv-ops .srv-todo::before { content: ""; background: var(--cielo-p) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.8 6h8M7 3.2 9.8 6 7 8.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+
+.armar :is([data-eventos], [data-lugares], [data-contacto], [data-horario]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+.armar :is([data-eventos], [data-lugares], [data-contacto], [data-horario]) .op label { width: 100%; justify-content: center; padding: 6px 14px; text-align: center; line-height: 1.15; }
+.armar [data-edades] { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.armar [data-edades] .op label { width: 100%; min-width: 0; padding: 0; }
+.armar [data-tamanos] { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+.armar [data-tamanos] .op label { width: 100%; height: 100%; }
+
+.its, .sug-its { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 6px; }
+.it, .sug { width: 100%; padding-block: 6px; }
+.tipos { grid-column: 1 / -1; }
+.it i { background: rgba(74, 155, 234, .16); }
+.sug::before { content: ""; flex: none; background: rgba(74, 155, 234, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.6v8.8M1.6 6h8.8' fill='none' stroke='%230B1220' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+
+@media (max-width: 1100px) {
+  .ideas-grupos > div { grid-template-columns: 1fr; }
+  .ideas-grupos h3 { margin: 0; }
+}
+@media (max-width: 860px) {
+  .ideas-grupos .ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .srv-ops { left: auto; right: auto; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+  .srv-ops a { padding: 6px 10px 6px 0; }
+}
+@media (max-width: 600px) {
+  .ideas-grupos .ideas, .armar [data-ideas-armar] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .armar [data-edades] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .armar :is([data-eventos], [data-lugares], [data-contacto], [data-horario], [data-tamanos]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ideas-grupos .idea, .armar [data-ideas-armar] .idea { font-size: 14px; }
+}

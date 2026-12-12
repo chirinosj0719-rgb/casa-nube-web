@@ -188,9 +188,19 @@
       const on = x === li ? (alternar ? !x.classList.contains('on') : true) : false;
       x.classList.toggle('on', on); $('.srv-tit', x).setAttribute('aria-expanded', on);
     });
+    // opciones parejas (pedido del dueño, 12/12): 3 columnas si cada opción entra en una línea; si no, 2; en celular, 2 o 1
+    const parte = a => { const r = document.createRange(); r.selectNodeContents(a); return new Set([...r.getClientRects()].filter(x => x.width > 2).map(x => Math.round(x.top))).size > 1; };
+    const ordenar = ops => {
+      if (!ops || !ops.getClientRects().length) return;
+      for (const n of escritorio.matches ? [3, 2] : [2, 1]) { ops.dataset.cols = n; if (![...ops.children].some(parte)) return; }
+    };
+    const ordenarTodo = () => $$('.srv-ops', caja).forEach(ordenar);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(ordenarTodo);
+    let espera = 0;
+    addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(ordenarTodo, 150); }, { passive: true });
     items.forEach(li => {
       const b = $('.srv-tit', li);
-      b.addEventListener('click', () => activar(li, !escritorio.matches));
+      b.addEventListener('click', () => { activar(li, !escritorio.matches); requestAnimationFrame(() => ordenar($('.srv-ops', li))); });
       b.addEventListener('pointerenter', () => { if (escritorio.matches) activar(li); });
     });
   });
