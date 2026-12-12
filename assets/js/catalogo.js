@@ -100,29 +100,36 @@
         { id: 'trono', n: 'Silla trono para el cumpleañero', o: 'trono' },
         { id: 'topper', n: 'Cake topper' },
       ] },
-      { id: 'comida', n: 'Catering y comida', frase: 'Cuéntanos qué se te antoja; lo armamos contigo.', libre: '¿Algo que no puede faltar?', items: [
+      { id: 'comida', n: 'Catering salado', frase: 'Lo que se te antoje, nosotros lo conseguimos.', libre: '¿Algo que no puede faltar?', items: [
         { id: 'bocaditos', n: 'Bocaditos salados', o: 'bocaditos' },
+        { id: 'sanguches', n: 'Sanguchitos y triples', o: 'estacion' },
+        { id: 'tequenos', n: 'Tequeños y empanaditas', o: 'bocaditos' },
         { id: 'menuinfantil', n: 'Menú infantil servido en la mesa', o: 'menuinfantil', e: [2, 12] },
         { id: 'hotdogs', n: 'Hot dogs', o: 'estacion' },
         { id: 'hamburguesas', n: 'Hamburguesas', o: 'estacion' },
         { id: 'pizzas', n: 'Pizzas', o: 'estacion' },
         { id: 'salchipapas', n: 'Salchipapas', o: 'estacion' },
+        { id: 'nuggets', n: 'Nuggets con papitas', o: 'estacion' },
         { id: 'pollo', n: 'Pollo a la brasa', o: 'estacion' },
         { id: 'anticuchos', n: 'Anticuchos', o: 'estacion' },
-        { id: 'sanguches', n: 'Sánguches y triples', o: 'estacion' },
         { id: 'parrilla', n: 'Parrilla', o: 'parrilla' },
         { id: 'comidaadultos', n: 'Buffet para los adultos', o: 'buffet' },
         { id: 'bebidas', n: 'Bebidas: chicha, limonada y refrescos', o: 'bebidas' },
         { id: 'barra', n: 'Barra de cócteles para adultos', o: 'barra' },
       ] },
-      { id: 'dulces', n: 'Torta, dulces y antojos', frase: 'El momento más dulce de la fiesta.', items: [
+      { id: 'dulces', n: 'Catering dulce y carritos', frase: 'Torta, dulces y antojos: si se puede conseguir, lo conseguimos.', items: [
         { id: 'torta', n: 'Torta temática', o: 'torta' },
         { id: 'mesadulces', n: 'Mesa de dulces', o: 'mesadulces' },
+        { id: 'carritos', n: 'Carritos de antojos', o: 'carrito', tipos: ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Churros', 'Waffles o crepes', 'Mini donuts'] },
         { id: 'cupcakes', n: 'Cupcakes decorados', o: 'mesadulces' },
         { id: 'galletas', n: 'Galletas decoradas', o: 'mesadulces' },
-        { id: 'carritos', n: 'Carritos de antojos', o: 'carrito', tipos: ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Churros', 'Waffles o crepes', 'Mini donuts'] },
+        { id: 'galletasrellenas', n: 'Galletas rellenas', o: 'mesadulces' },
+        { id: 'alfajores', n: 'Alfajores', o: 'mesadulces' },
+        { id: 'chocolates', n: 'Chocolates y wafers', o: 'mesadulces' },
+        { id: 'gomitas', n: 'Gomitas, masmelos y caramelos', o: 'mesadulces' },
+        { id: 'fruta', n: 'Brochetas de fruta', o: 'mesadulces' },
+        { id: 'postres', n: 'Gelatinas y postres en vasitos', o: 'mesadulces' },
         { id: 'fuente', n: 'Fuente de chocolate', o: 'fuente' },
-        { id: 'postres', n: 'Postres en vasitos', o: 'mesadulces' },
       ] },
       { id: 'musica', n: 'Música y luces', frase: 'La pista nunca se queda vacía.', items: [
         { id: 'dj', n: 'DJ', o: 'dj' },
@@ -168,13 +175,20 @@
     // Ideas de temática (propuestas: la familia puede pedir cualquier otra).
     // Las doce ilustradas están en temas.js; estas llevan su paleta para la vista previa.
     ideas: {
-      bebes: [['Ositos', ['#C99A6E', '#F3E1C7', '#9CC7E8', '#FFFFFF']], ['Patitos', ['#FFD95A', '#7EC8E3', '#FFFFFF', '#F59E42']], ['Nubes y estrellas', ['#BFDDF5', '#FFE38A', '#FFFFFF', '#9DB8F0']], ['Granja', ['#E5484D', '#F6E3A3', '#6DBB7A', '#FFFFFF']], ['Jardín de mariposas', ['#F7B6D2', '#B7A9E8', '#A8DB98', '#FFF2B3']], ['Globos aerostáticos', ['#FF8A65', '#4FC3F7', '#FFD54F', '#FFFFFF']]],
-      ninos: [['Unicornios', ['#F7B6D2', '#B7A9E8', '#9EE6D9', '#FFFFFF']], ['Sirenas', ['#5EC4C8', '#B7A9E8', '#F7B6D2', '#F3DDB0']], ['Construcción', ['#FFC93C', '#3A3A3A', '#FF8A3D', '#FFFFFF']], ['Bomberos', ['#E5484D', '#FFC93C', '#3A3A3A', '#FFFFFF']], ['Autos y carreras', ['#E5484D', '#1B1B1B', '#FFFFFF', '#FFC93C']], ['Trenes', ['#2E6BA8', '#E5484D', '#FFC93C', '#6DBB7A']], ['Robots', ['#9AA6B8', '#4A9BEA', '#FF8A3D', '#E9EEF5']], ['Arte y pintura', ['#FF6B6B', '#FFD93D', '#4D96FF', '#6BCB77']], ['Chef y pastelería', ['#F7B6D2', '#FFFFFF', '#F3DDB0', '#E5484D']], ['Hadas', ['#C9B6F2', '#A8DB98', '#FFF2B3', '#F7B6D2']], ['Vaqueros', ['#C1773F', '#F3DDB0', '#E5484D', '#2E6BA8']], ['Hawaiana', ['#FF7DB0', '#3FCF9B', '#FFC93C', '#4FC3F7']], ['Pijamada', ['#B7A9E8', '#BFDDF5', '#FFE38A', '#FFFFFF']], ['Olimpiadas', ['#2E6BA8', '#FFC93C', '#1B1B1B', '#3FCF9B']]],
-      grandes: [['Fiesta neón', ['#FF3FA4', '#3FE0FF', '#B4FF3F', '#1B1037']], ['Rock y música', ['#1B1B1B', '#E5484D', '#FFC93C', '#FFFFFF']], ['Detectives', ['#3A3A3A', '#C1773F', '#F3DDB0', '#FFC93C']], ['Aventura en la selva', ['#4E9C5D', '#E59A3C', '#F6E3A3', '#2E6BA8']], ['Videojuegos retro', ['#6C5CE7', '#00C2A8', '#FF5E7E', '#1B1037']], ['Cine', ['#E5484D', '#1B1B1B', '#FFC93C', '#FFFFFF']]],
-      baby: [['Oh, baby', ['#BFDDF5', '#F7D9E3', '#FFFFFF', '#E7D3B0']], ['Osito y globos', ['#C99A6E', '#BFDDF5', '#FFFFFF', '#F3E1C7']], ['Pequeña estrella', ['#FFE38A', '#1B2A47', '#FFFFFF', '#BFDDF5']], ['Safari bebé', ['#E7D3B0', '#A8DB98', '#F6E3A3', '#FFFFFF']], ['¿Niña o niño?', ['#F7B6D2', '#9CC7E8', '#FFFFFF', '#FFE38A']], ['Nubes', ['#BFDDF5', '#FFFFFF', '#E9EEF5', '#9DB8F0']]],
+      bebes: [['Ositos', ['#C99A6E', '#F3E1C7', '#9CC7E8', '#FFFFFF']], ['Patitos', ['#FFD95A', '#7EC8E3', '#FFFFFF', '#F59E42']], ['Nubes y estrellas', ['#BFDDF5', '#FFE38A', '#FFFFFF', '#9DB8F0']], ['Granja', ['#E5484D', '#F6E3A3', '#6DBB7A', '#FFFFFF']], ['Jardín de mariposas', ['#F7B6D2', '#B7A9E8', '#A8DB98', '#FFF2B3']], ['Globos aerostáticos', ['#FF8A65', '#4FC3F7', '#FFD54F', '#FFFFFF']], ['Abejitas', ['#FFD24A', '#3A3A3A', '#FFFFFF', '#A8DB98']], ['Animalitos del bosque', ['#C1773F', '#A8DB98', '#F3E1C7', '#FFFFFF']], ['Luna y estrellas', ['#1B2A47', '#FFE38A', '#BFDDF5', '#FFFFFF']], ['Peces de colores', ['#4FC3F7', '#FF8A65', '#FFD54F', '#FFFFFF']]],
+      ninos: [['Unicornios', ['#F7B6D2', '#B7A9E8', '#9EE6D9', '#FFFFFF']], ['Sirenas', ['#5EC4C8', '#B7A9E8', '#F7B6D2', '#F3DDB0']], ['Construcción', ['#FFC93C', '#3A3A3A', '#FF8A3D', '#FFFFFF']], ['Bomberos', ['#E5484D', '#FFC93C', '#3A3A3A', '#FFFFFF']], ['Autos y carreras', ['#E5484D', '#1B1B1B', '#FFFFFF', '#FFC93C']], ['Trenes', ['#2E6BA8', '#E5484D', '#FFC93C', '#6DBB7A']], ['Robots', ['#9AA6B8', '#4A9BEA', '#FF8A3D', '#E9EEF5']], ['Arte y pintura', ['#FF6B6B', '#FFD93D', '#4D96FF', '#6BCB77']], ['Chef y pastelería', ['#F7B6D2', '#FFFFFF', '#F3DDB0', '#E5484D']], ['Hadas', ['#C9B6F2', '#A8DB98', '#FFF2B3', '#F7B6D2']], ['Vaqueros', ['#C1773F', '#F3DDB0', '#E5484D', '#2E6BA8']], ['Hawaiana', ['#FF7DB0', '#3FCF9B', '#FFC93C', '#4FC3F7']], ['Pijamada', ['#B7A9E8', '#BFDDF5', '#FFE38A', '#FFFFFF']], ['Olimpiadas', ['#2E6BA8', '#FFC93C', '#1B1B1B', '#3FCF9B']], ['Ninjas', ['#1B1B1B', '#E5484D', '#FFC93C', '#FFFFFF']], ['Magos y hechiceros', ['#2E3A7A', '#FFC93C', '#9DB8F0', '#FFFFFF']], ['Caballeros y dragones', ['#3E7B4F', '#C9A227', '#9AA6B8', '#E5484D']], ['Exploradores', ['#C1773F', '#6DBB7A', '#F3DDB0', '#2E6BA8']], ['Mundo de dulces', ['#FF7DB0', '#9EE6D9', '#FFE38A', '#FFFFFF']], ['Bailarinas', ['#F7B6D2', '#FFFFFF', '#F3DDB0', '#C9B6F2']], ['Mariquitas', ['#E5484D', '#1B1B1B', '#A8DB98', '#FFFFFF']], ['Surf y playa', ['#3FC1D9', '#FFD24A', '#FF8A65', '#FFFFFF']], ['Camping', ['#3E7B4F', '#C1773F', '#FFC93C', '#2E3A7A']], ['Granjero y tractores', ['#E5484D', '#6DBB7A', '#FFC93C', '#C1773F']]],
+      grandes: [['Fiesta neón', ['#FF3FA4', '#3FE0FF', '#B4FF3F', '#1B1037']], ['Rock y música', ['#1B1B1B', '#E5484D', '#FFC93C', '#FFFFFF']], ['Detectives', ['#3A3A3A', '#C1773F', '#F3DDB0', '#FFC93C']], ['Aventura en la selva', ['#4E9C5D', '#E59A3C', '#F6E3A3', '#2E6BA8']], ['Videojuegos retro', ['#6C5CE7', '#00C2A8', '#FF5E7E', '#1B1037']], ['Cine', ['#E5484D', '#1B1B1B', '#FFC93C', '#FFFFFF']], ['Karaoke', ['#FF3FA4', '#1B1B1B', '#FFC93C', '#3FE0FF']], ['Spa y pijamas', ['#F7D9E3', '#FFFFFF', '#C9B6F2', '#9EE6D9']], ['Tie-dye', ['#FF6B6B', '#FFD93D', '#4D96FF', '#B4FF3F']], ['Graffiti y hip hop', ['#1B1B1B', '#FFC93C', '#3FE0FF', '#FF3FA4']], ['Escape room', ['#3A3A3A', '#C9A227', '#E5484D', '#F3DDB0']], ['Picnic boho', ['#E7D3B0', '#C1773F', '#A8DB98', '#FFFFFF']]],
+      baby: [['Oh, baby', ['#BFDDF5', '#F7D9E3', '#FFFFFF', '#E7D3B0']], ['Osito y globos', ['#C99A6E', '#BFDDF5', '#FFFFFF', '#F3E1C7']], ['Pequeña estrella', ['#FFE38A', '#1B2A47', '#FFFFFF', '#BFDDF5']], ['Safari bebé', ['#E7D3B0', '#A8DB98', '#F6E3A3', '#FFFFFF']], ['¿Niña o niño?', ['#F7B6D2', '#9CC7E8', '#FFFFFF', '#FFE38A']], ['Nubes', ['#BFDDF5', '#FFFFFF', '#E9EEF5', '#9DB8F0']], ['Abejita', ['#FFD24A', '#FFFFFF', '#3A3A3A', '#F3E1C7']], ['Bosque encantado', ['#A8DB98', '#E7D3B0', '#FFFFFF', '#C1773F']], ['Luna y estrellas', ['#1B2A47', '#FFE38A', '#FFFFFF', '#BFDDF5']], ['Globos aerostáticos', ['#FF8A65', '#4FC3F7', '#FFD54F', '#FFFFFF']]],
     },
     // Paletas para temáticas escritas a mano (se elige una según el texto).
     paletas: [['#4A9BEA', '#FFC93C', '#FF7DB0', '#3FCF9B'], ['#E5484D', '#FFC93C', '#2E6BA8', '#FFFFFF'], ['#B7A9E8', '#F7B6D2', '#9EE6D9', '#FFF2B3'], ['#6DBB7A', '#F2B35E', '#F6E3A3', '#2E6BA8'], ['#FF8A3D', '#4FC3F7', '#FFD54F', '#FFFFFF'], ['#6C5CE7', '#00C2A8', '#FF5E7E', '#FFE38A']],
+  };
+  // Adultos según la edad (lo dijo el dueño): hasta los 9 años los chicos van con sus papás, así que hay
+  // tantos adultos como niños o más (bebés: más); desde los 10, más niños que adultos.
+  CATALOGO.adultosPara = (edad, ninos) => {
+    const e = +edad, n = +ninos || 0;
+    if (!e) return null;
+    return Math.max(5, Math.round(n * (e <= 3 ? 1.3 : e <= 9 ? 1 : .4) / 5) * 5);
   };
   // En baby shower, revelación y bautizo, primero lo que más se pide en esas celebraciones
   CATALOGO.orden = ev => {

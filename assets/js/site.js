@@ -41,7 +41,7 @@
   const tono = () => {
     if (!nav) return;
     let t = 'claro';
-    for (const s of secciones) { const r = s.getBoundingClientRect(); if (r.top <= 45 && r.bottom > 45) { t = s.matches(OSCURO) ? 'oscuro' : 'claro'; break; } }
+    for (const s of secciones) { const r = s.getBoundingClientRect(); if (r.top <= 45 && r.bottom > 45) { const td = s.querySelector('.toldo'); t = td && td.getBoundingClientRect().top + td.offsetHeight * .7 > 45 ? 'claro' : s.matches(OSCURO) ? 'oscuro' : 'claro'; break; } }
     if (nav.dataset.tono !== t) nav.dataset.tono = t;
   };
   let pendTono = false;
@@ -60,6 +60,44 @@
   /* aparecer al bajar */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
+
+  /* fondo vivo (v9): manchas de los colores de la página que derivan despacio detrás de todo, se corren un poco con el
+     cursor y con el scroll, y una luz suave sigue al cursor. Quieto con ?estatico o movimiento reducido. */
+  const fondo = document.createElement('div');
+  fondo.className = 'fondo-vivo'; fondo.setAttribute('aria-hidden', 'true');
+  fondo.innerHTML = '<i></i><i></i><i></i><i></i><i></i><b></b>';
+  document.body.prepend(fondo);
+  {
+    const manchas = [...fondo.children].slice(0, 5), luz = fondo.lastChild;
+    // centro (fracción de ancho y alto), recorrido (fracción), velocidad (vueltas por minuto), cuánto lo mueve el cursor (px)
+    const RUTA = [[.14, .16, .1, .08, .9, 70], [.88, .34, .08, .12, .7, -90], [.2, .82, .12, .07, .55, 50], [.62, .64, .1, .1, .8, -60], [.9, .9, .07, .09, .65, 80]];
+    let cx = 0, cy = 0, ox = .5, oy = .5, lx = .5, ly = .5, ult = 0;
+    const pinta = t => {
+      const w = innerWidth, h = innerHeight, s = t / 60000;
+      const sc = scrollY / Math.max(1, document.documentElement.scrollHeight - h);
+      manchas.forEach((m, i) => {
+        const [x, y, ax, ay, v, k] = RUTA[i], a = s * v * 6.283 + i * 1.7;
+        const X = (x + ax * Math.sin(a)) * w + cx * k, Y = (y + ay * Math.cos(a * 1.3)) * h + cy * k - (sc - .5) * h * (.12 + i * .05);
+        m.style.transform = `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, 0)`;
+      });
+      luz.style.transform = `translate3d(${(lx * w).toFixed(1)}px, ${(ly * h).toFixed(1)}px, 0)`;
+    };
+    if (quieto) pinta(0);
+    else {
+      if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => {
+        ox = e.clientX / innerWidth; oy = e.clientY / innerHeight; fondo.classList.add('cursor');
+      }, { passive: true });
+      const paso = t => {
+        requestAnimationFrame(paso);
+        if (t - ult < 40) return;
+        ult = t;
+        cx += (ox - .5 - cx) * .05; cy += (oy - .5 - cy) * .05;
+        lx += (ox - lx) * .06; ly += (oy - ly) * .06;
+        pinta(t);
+      };
+      requestAnimationFrame(paso);
+    }
+  }
 
   /* vidrio: el brillo sigue al cursor */
   document.addEventListener('pointermove', e => {
@@ -195,6 +233,17 @@
   /* cinta de temáticas: se duplica para que el giro no tenga corte */
   $$('[data-cinta]').forEach(c => { c.innerHTML += c.innerHTML; });
 
+  /* química con la página (pedido v9): detrás de cada foto, su propia luz difuminada, para que no parezca pegada sobre blanco */
+  $$('[data-aura]').forEach(caja => {
+    $$('figure > img:not(.aura)', caja).forEach(img => {
+      const a = img.cloneNode(false);
+      a.alt = ''; a.setAttribute('aria-hidden', 'true'); a.removeAttribute('fetchpriority');
+      const fig = img.parentElement;
+      // en una grilla (mosaico) la luz ocupa la misma celda que la foto, fuera del marco que recorta el zoom
+      if (caja.classList.contains('mosaico')) { a.className = 'aura ' + fig.className; fig.before(a); } else { a.className = 'aura'; img.before(a); }
+    });
+  });
+
   /* temáticas en grilla con filtro de edad */
   const tarjTema = (k, t) => `<a class="tarj-tema" href="cotiza.html?tema=${k}" id="${k}"><span class="tt-arte">${t.svg({ w: 300 })}</span><b>${t.nombre}</b><span class="tt-ed">${t.edades}</span></a>`;
   $$('[data-temas]').forEach(el => {
@@ -212,6 +261,8 @@
         const [elo, ehi] = e === 'todas' ? [0, 99] : e.split('-').map(Number);
         a.hidden = hi < elo || lo > ehi;
       });
+      // los grupos (niños, niñas, para todos) sin ninguna temática para esa edad se ocultan
+      $$('.tem-grupo', grilla).forEach(g => { g.hidden = !$$('.tarj-tema', g).some(a => !a.hidden); });
     }));
   });
 

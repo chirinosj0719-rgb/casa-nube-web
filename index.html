@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=4893a6f2">
+<link rel="stylesheet" href="assets/css/site.css?v=0949860d">
 </head>
 <body>
 
@@ -38,31 +38,30 @@
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
-   <a href="fiestas.html" data-k="fiestas">Fiestas</a>
+   <a href="paquetes.html" data-k="paquetes">Paquetes</a>
    <a href="preguntas.html" data-k="preguntas">Preguntas</a>
   </nav>
   <a class="btn btn-tinta nav-cta" href="cotiza.html" data-k="cotiza">Arma tu fiesta</a>
   <button class="nav-menu" id="navMenu" aria-expanded="false" aria-controls="navHoja" aria-label="Abrir menú"><span></span><span></span></button>
  </div>
  <div class="nav-hoja" id="navHoja" hidden>
-  <a href="index.html">Inicio</a><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="fiestas.html">Fiestas</a><a href="preguntas.html">Preguntas</a>
+  <a href="index.html">Inicio</a><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="paquetes.html">Paquetes</a><a href="preguntas.html">Preguntas</a>
   <a class="btn btn-claro btn-l" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
  </div>
 </header>
 
 <main id="contenido">
 
- <!-- Portada: la foto de la fiesta y burbujas de vidrio que la refractan (burbujas.js); al tocarlas revientan en confeti -->
+ <!-- Portada: la foto de la fiesta y burbujas de vidrio que la refractan (burbujas.js); al tocarlas revientan en confeti. Sin indicaciones: se descubre solo. -->
  <section class="portada" data-burbujas>
   <img class="fondo" src="assets/img/fotos/fiesta-montaje.jpg" srcset="assets/img/fotos/fiesta-montaje-c.jpg 1000w, assets/img/fotos/fiesta-montaje.jpg 1700w" width="1700" height="1133" decoding="async" sizes="100vw" fetchpriority="high" alt="Fiesta al aire libre: mesas bajas con cojines, sombrillas y un arco de globos de colores">
   <div class="portada-txt c">
    <h1 class="palabras">Nosotros nos encargamos. <em>Tú celebras.</em></h1>
    <div class="portada-pie">
     <div class="sube" style="--d:3">
-     <p class="lead">Del primer globo a la última piñata, nos ocupamos de toda la fiesta: la temática, el show, los juegos, la decoración y la comida.</p>
-     <div class="acciones" style="margin-top:26px"><a class="btn btn-claro btn-l" data-vidrio="30" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="enlace-flecha" style="color:#fff" href="fiestas.html">Ver fiestas de ejemplo</a></div>
+     <p class="portada-frase">Del primer globo a la última <em>piñata.</em></p>
+     <div class="acciones"><a class="btn btn-claro btn-l" data-vidrio="30" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="enlace-flecha" style="color:#fff" href="paquetes.html">Ver paquetes</a></div>
     </div>
-    <p class="pista-burbuja sube" style="--d:5" aria-hidden="true"><span class="bur"></span>Toca una burbuja</p>
    </div>
   </div>
  </section>
@@ -84,7 +83,7 @@
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-2">Disfraces y personajes</button><div class="srv-cuerpo" id="srv-2"><img src="assets/img/fotos/mariposa.jpg" srcset="assets/img/fotos/mariposa-c.jpg 800w, assets/img/fotos/mariposa.jpg 1300w" width="1300" height="1950" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Niña con una mariposa pintada en la cara" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=munecos">Muñecos de la temática</a><a href="cotiza.html?add=princesas">Princesas y príncipes</a><a href="cotiza.html?add=heroesvivo">Superhéroes en vivo</a><a href="cotiza.html?add=pintacaritas">Pintacaritas</a><a href="cotiza.html?add=disfrazcumple">Disfraz para el cumpleañero</a><a href="cotiza.html?add=disfracesinv">Disfraces para invitados</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-3">Inflables y juegos</button><div class="srv-cuerpo" id="srv-3"><img src="assets/img/fotos/inflable-agua.jpg" srcset="assets/img/fotos/inflable-agua-c.jpg 1000w, assets/img/fotos/inflable-agua.jpg 2000w" width="2000" height="2000" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Tobogán inflable en un jardín" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=inflable:Castillo">Castillo inflable</a><a href="cotiza.html?add=inflable:Tobogán">Tobogán inflable</a><a href="cotiza.html?add=futbol">Fútbol con árbitro</a><a href="cotiza.html?add=circuitoautos">Circuito de carritos eléctricos</a><a href="cotiza.html?add=cama">Cama elástica</a><a href="cotiza.html?add=mecanicos:Carrusel">Carrusel</a><a href="cotiza.html?add=gamer">Zona gamer</a><a href="cotiza.html?add=paintball">Paintball infantil</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-4">Decoración</button><div class="srv-cuerpo" id="srv-4"><img src="assets/img/fotos/mesa-postres.jpg" srcset="assets/img/fotos/mesa-postres-c.jpg 1000w, assets/img/fotos/mesa-postres.jpg 1700w" width="1700" height="1134" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Mesa de postres decorada en un jardín" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=decotematica">Decoración temática</a><a href="cotiza.html?add=arco">Arco de globos</a><a href="cotiza.html?add=helio">Globos con helio</a><a href="cotiza.html?add=photocall">Photocall</a><a href="cotiza.html?add=neon">Letrero de neón</a><a href="cotiza.html?add=pinata">Piñata</a><a href="cotiza.html?add=toldo">Toldo</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
-    <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-5">Catering y comida</button><div class="srv-cuerpo" id="srv-5"><img src="assets/img/fotos/parrilla.jpg" srcset="assets/img/fotos/parrilla-c.jpg 1000w, assets/img/fotos/parrilla.jpg 2000w" width="2000" height="1335" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Parrilla encendida al aire libre" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=bocaditos">Bocaditos salados</a><a href="cotiza.html?add=hotdogs">Hot dogs</a><a href="cotiza.html?add=hamburguesas">Hamburguesas</a><a href="cotiza.html?add=pizzas">Pizzas</a><a href="cotiza.html?add=pollo">Pollo a la brasa</a><a href="cotiza.html?add=parrilla">Parrilla</a><a href="cotiza.html?add=comidaadultos">Buffet para adultos</a><a href="cotiza.html?add=barra">Barra para adultos</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
+    <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-5">Catering y comida</button><div class="srv-cuerpo" id="srv-5"><img src="assets/img/fotos/comiendo-jardin.jpg" srcset="assets/img/fotos/comiendo-jardin-c.jpg 1000w, assets/img/fotos/comiendo-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Niñas comiendo en el picnic de la fiesta" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=bocaditos">Bocaditos salados</a><a href="cotiza.html?add=hotdogs">Hot dogs</a><a href="cotiza.html?add=hamburguesas">Hamburguesas</a><a href="cotiza.html?add=pizzas">Pizzas</a><a href="cotiza.html?add=pollo">Pollo a la brasa</a><a href="cotiza.html?add=parrilla">Parrilla</a><a href="cotiza.html?add=comidaadultos">Buffet para adultos</a><a href="cotiza.html?add=barra">Barra para adultos</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-6">Torta, dulces y antojos</button><div class="srv-cuerpo" id="srv-6"><img src="assets/img/fotos/torta-nina.jpg" srcset="assets/img/fotos/torta-nina-c.jpg 800w, assets/img/fotos/torta-nina.jpg 1300w" width="1300" height="1949" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Niña llevando una torta de cumpleaños" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=torta">Torta temática</a><a href="cotiza.html?add=mesadulces">Mesa de dulces</a><a href="cotiza.html?add=cupcakes">Cupcakes</a><a href="cotiza.html?add=galletas">Galletas decoradas</a><a href="cotiza.html?add=carritos:Canchita">Carrito de canchita</a><a href="cotiza.html?add=carritos:Algodón de azúcar">Algodón de azúcar</a><a href="cotiza.html?add=fuente">Fuente de chocolate</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-7">Música y luces</button><div class="srv-cuerpo" id="srv-7"><img src="assets/img/fotos/baile-pasto.jpg" srcset="assets/img/fotos/baile-pasto-c.jpg 800w, assets/img/fotos/baile-pasto.jpg 1300w" width="1300" height="1950" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Niños bailando en el pasto durante una fiesta" loading="lazy"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=dj">DJ</a><a href="cotiza.html?add=sonido">Sonido y micrófono</a><a href="cotiza.html?add=minidisco">Luces de fiesta</a><a href="cotiza.html?add=karaoke">Karaoke</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
     <li class="srv"><button class="srv-tit" type="button" aria-expanded="false" aria-controls="srv-8">Foto y video</button><div class="srv-cuerpo" id="srv-8"><img src="assets/img/fotos/accesorios-foto.jpg" srcset="assets/img/fotos/accesorios-foto-c.jpg 667w, assets/img/fotos/accesorios-foto.jpg 1335w" width="1335" height="2000" decoding="async" sizes="(max-width: 860px) 100vw, 46vw" alt="Niña con accesorios para fotos" loading="lazy" style="object-position: 50% 22%"><div class="srv-ops vidrio" data-vidrio="30"><a href="cotiza.html?add=fotografo">Fotógrafo</a><a href="cotiza.html?add=video">Video</a><a href="cotiza.html?add=drone">Drone</a><a href="cotiza.html?add=cabina360">Cabina 360</a><a href="cotiza.html?add=fotocabina">Fotocabina</a><a class="srv-todo" href="cotiza.html#paso-4">Ver todo</a></div></div></li>
@@ -98,17 +97,18 @@
  <!-- Momentos: fotos de fiestas de verdad -->
  <section class="sec momentos-sec">
   <div class="c">
-   <div class="sec-cab"><h2>Cada detalle, coordinado.</h2><a class="enlace-flecha" href="fiestas.html">Ver fiestas de ejemplo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
-   <div class="mosaico">
-    <figure class="mo-a"><img src="assets/img/fotos/mesas-bajas.jpg" srcset="assets/img/fotos/mesas-bajas-c.jpg 1000w, assets/img/fotos/mesas-bajas.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 50vw" alt="Mesas bajas con manteles fucsia, cojines y flores en una fiesta en el jardín" loading="lazy"></figure>
-    <figure class="mo-b"><img src="assets/img/fotos/torta-velas-c.jpg" width="1000" height="701" decoding="async" alt="Torta de cumpleaños con velas de colores" loading="lazy"></figure>
-    <figure class="mo-c"><img src="assets/img/fotos/cumple-jardin-c.jpg" width="1000" height="667" decoding="async" alt="Niño con una escarapela de cumpleaños jugando en el jardín" loading="lazy"></figure>
-    <figure class="mo-d"><img src="assets/img/fotos/lentes-cumple-c.jpg" width="1000" height="777" decoding="async" alt="Niño con lentes dorados de cumpleaños" loading="lazy"></figure>
-    <figure class="mo-e"><img src="assets/img/fotos/juego-jardin-c.jpg" width="800" height="1200" decoding="async" alt="Niños jugando en el pasto con una canasta rosada" loading="lazy"></figure>
-    <figure class="mo-f"><img src="assets/img/fotos/espuma.jpg" srcset="assets/img/fotos/espuma-c.jpg 1000w, assets/img/fotos/espuma.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Niños jugando en una fiesta de espuma en el jardín" loading="lazy"></figure>
-    <figure class="mo-g"><img src="assets/img/fotos/mesa-familia-c.jpg" width="1000" height="833" decoding="async" alt="Familia alrededor de la mesa en un cumpleaños" loading="lazy"></figure>
-    <figure class="mo-h"><img src="assets/img/fotos/primer-anito-c.jpg" width="1000" height="667" decoding="async" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
-    <figure class="mo-i"><img src="assets/img/fotos/burbujas.jpg" srcset="assets/img/fotos/burbujas-c.jpg 1000w, assets/img/fotos/burbujas.jpg 2000w" width="2000" height="1294" decoding="async" sizes="(max-width: 860px) 100vw, 42vw" alt="Niños persiguiendo burbujas en un jardín" loading="lazy"></figure>
+   <div class="sec-cab"><h2>Cada detalle, coordinado.</h2><a class="enlace-flecha" href="paquetes.html">Ver paquetes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+   <!-- Mosaico (v9): fotos estiradas a propósito (panorámica, franjas altas y una hebra delgada), cada una con su luz detrás -->
+   <div class="mosaico" data-aura>
+    <figure class="mo-pano"><img src="assets/img/fotos/mesas-bajas.jpg" srcset="assets/img/fotos/mesas-bajas-c.jpg 1000w, assets/img/fotos/mesas-bajas.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 62vw" alt="Mesas bajas con manteles fucsia, cojines y flores en una fiesta en el jardín" loading="lazy" style="object-position: 50% 60%"></figure>
+    <figure class="mo-cuad"><img src="assets/img/fotos/gorritos.jpg" srcset="assets/img/fotos/gorritos-c.jpg 1000w, assets/img/fotos/gorritos.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 32vw" alt="Dos niñas con gorros de cumpleaños inflando un globo" loading="lazy" style="object-position: 50% 40%"></figure>
+    <figure class="mo-tira"><img src="assets/img/fotos/burbujas-jardin.jpg" srcset="assets/img/fotos/burbujas-jardin-c.jpg 800w, assets/img/fotos/burbujas-jardin.jpg 1300w" width="1300" height="2009" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niños persiguiendo burbujas en el jardín" loading="lazy" style="object-position: 42% 50%"></figure>
+    <figure class="mo-ancha"><img src="assets/img/fotos/baile-mama.jpg" srcset="assets/img/fotos/baile-mama-c.jpg 1000w, assets/img/fotos/baile-mama.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 100vw, 48vw" alt="Una niña bailando con su mamá en la pista de la fiesta" loading="lazy" style="object-position: 50% 26%"></figure>
+    <figure class="mo-alta1"><img src="assets/img/fotos/cartel-arbol.jpg" srcset="assets/img/fotos/cartel-arbol-c.jpg 800w, assets/img/fotos/cartel-arbol.jpg 1300w" width="1300" height="1733" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Una bebé junto al cartel de feliz cumpleaños colgado entre los árboles" loading="lazy" style="object-position: 40% 50%"></figure>
+    <figure class="mo-alta2"><img src="assets/img/fotos/lentes-cumple.jpg" srcset="assets/img/fotos/lentes-cumple-c.jpg 1000w, assets/img/fotos/lentes-cumple.jpg 2000w" width="2000" height="1554" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con lentes dorados de cumpleaños" loading="lazy" style="object-position: 68% 50%"></figure>
+    <figure class="mo-hilo"><img src="assets/img/fotos/torta-velas.jpg" srcset="assets/img/fotos/torta-velas-c.jpg 1000w, assets/img/fotos/torta-velas.jpg 2000w" width="2000" height="1401" decoding="async" sizes="(max-width: 860px) 50vw, 8vw" alt="Torta de cumpleaños con velas de colores" loading="lazy"></figure>
+    <figure class="mo-media"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 24vw" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
+    <figure class="mo-alta3"><img src="assets/img/fotos/cumple-jardin.jpg" srcset="assets/img/fotos/cumple-jardin-c.jpg 1000w, assets/img/fotos/cumple-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con una escarapela de cumpleaños jugando en el jardín" loading="lazy" style="object-position: 72% 50%"></figure>
    </div>
   </div>
  </section>
@@ -132,8 +132,8 @@
   <div class="c"><h2 class="reveal">En cada fiesta, tu tranquilidad es <span class="tenue">lo esencial.</span></h2></div>
   <ul class="promesas-fotos">
    <li><img src="assets/img/fotos/animadoras.jpg" srcset="assets/img/fotos/animadoras-c.jpg 1000w, assets/img/fotos/animadoras.jpg 1700w" width="1700" height="1133" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy" style="object-position: 46% 50%"><p>Un coordinador en el evento</p></li>
-   <li><img src="assets/img/fotos/gorros-fiesta.jpg" srcset="assets/img/fotos/gorros-fiesta-c.jpg 1000w, assets/img/fotos/gorros-fiesta.jpg 2000w" width="2000" height="1315" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy"><p>Respaldo en cada servicio</p></li>
-   <li><img src="assets/img/fotos/baile-pequena.jpg" srcset="assets/img/fotos/baile-pequena-c.jpg 1000w, assets/img/fotos/baile-pequena.jpg 2000w" width="2000" height="1334" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy"><p>Cronograma compartido</p></li>
+   <li><img src="assets/img/fotos/carita-corona.jpg" srcset="assets/img/fotos/carita-corona-c.jpg 1000w, assets/img/fotos/carita-corona.jpg 2000w" width="2000" height="1560" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy" style="object-position: 74% 50%"><p>Respaldo en cada servicio</p></li>
+   <li><img src="assets/img/fotos/baile-papa.jpg" srcset="assets/img/fotos/baile-papa-c.jpg 800w, assets/img/fotos/baile-papa.jpg 1300w" width="1300" height="1949" decoding="async" sizes="(max-width: 860px) 100vw, 33vw" alt="" loading="lazy"><p>Cronograma compartido</p></li>
   </ul>
  </section>
 
@@ -156,31 +156,32 @@
   </div>
  </section>
  
- <!-- Cierre: el cielo de la marca, con burbujas -->
+ <!-- Cierre: el cielo de la marca, con burbujas que revientan en confeti -->
  <section class="cierre" data-burbujas>
   <img class="fondo" src="assets/img/cielo-vivo.jpg" width="2400" height="1500" alt="" loading="lazy">
   <div class="c">
    <h2 class="reveal">La próxima celebración empieza <em>aquí.</em></h2>
-   <div class="acciones reveal" style="--d:1"><a class="btn btn-tinta btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn-vidrio-claro btn-xl" data-vidrio="30" href="https://wa.me/51900000000" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
+   <div class="acciones reveal" style="--d:1"><a class="btn btn-tinta btn-xl" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn-vidrio-claro btn-xl" data-vidrio="30" href="https://wa.me/51966980388" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
   </div>
  </section>
 </main>
 <footer class="pie">
  <div class="c pie-g">
   <div class="pie-marca"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="142" height="34"><p>Productora de fiestas infantiles y baby showers en Lima. Nosotros nos encargamos. Tú celebras.</p></div>
-  <div><h4>Casa Nube</h4><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="fiestas.html">Fiestas</a><a href="preguntas.html">Preguntas</a><a href="cotiza.html">Arma tu fiesta</a></div>
-  <div><h4>Contacto</h4><a href="https://wa.me/51900000000" target="_blank" rel="noopener">WhatsApp +51 9XX XXX XXX</a><span>Instagram · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
+  <div><h4>Casa Nube</h4><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="paquetes.html">Paquetes</a><a href="preguntas.html">Preguntas</a><a href="cotiza.html">Arma tu fiesta</a></div>
+  <div><h4>Contacto</h4><a href="https://wa.me/51966980388" target="_blank" rel="noopener">WhatsApp +51 966 980 388</a><span>Instagram, TikTok y Facebook · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
   <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
  </div>
  <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=4893a6f2"></script>
-<script src="assets/js/temas.js?v=4893a6f2"></script>
-<script src="assets/js/confeti.js?v=4893a6f2"></script>
-<script src="assets/js/site.js?v=4893a6f2"></script>
-<script src="assets/js/burbujas.js?v=4893a6f2"></script>
+<script src="assets/js/config.js?v=0949860d"></script>
+<script src="assets/js/temas.js?v=0949860d"></script>
+<script src="assets/js/confeti.js?v=0949860d"></script>
+<script src="assets/js/site.js?v=0949860d"></script>
+<script src="assets/js/burbujas.js?v=0949860d"></script>
+<script src="assets/js/toldo.js?v=0949860d"></script>
 </body>
 </html>
 

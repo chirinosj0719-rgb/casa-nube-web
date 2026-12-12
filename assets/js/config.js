@@ -1,1 +1,1 @@
-window.CN_CONFIG = {"whatsapp": "51900000000", "telefono_visible": "+51 9XX XXX XXX", "instagram": "casanube.pe", "correo": "hola@[dominio-por-definir]", "sitio": "https://chirinosj0719-rgb.github.io/casa-nube-web"};
+window.CN_CONFIG = {"whatsapp": "51966980388", "telefono_visible": "+51 966 980 388", "instagram": "casanube.pe", "correo": "hola@[dominio-por-definir]", "sitio": "https://chirinosj0719-rgb.github.io/casa-nube-web"};

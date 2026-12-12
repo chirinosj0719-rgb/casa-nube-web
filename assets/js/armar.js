@@ -12,13 +12,13 @@ addEventListener('DOMContentLoaded', function () {
   const { $, $$, quieto, CFG } = window.CN;
   const K = CATALOGO, GUARDA = 'cn-fiesta-v1';
   const COLORES = ['#FFC83D', '#FF7DB0', '#3FCF9B', '#4A9BEA', '#FF8A3D', '#A98BF0'];
-  const FOTO_CAT = { show: 'payaso', disfraces: 'mariposa', juegos: 'tobogan-nina', deco: 'mesas-jardin', comida: 'parrilla', dulces: 'torta-cupcakes', musica: 'baile-pasto', foto: 'accesorios-foto', momentos: 'confeti', recuerdos: 'sorpresas', servicios: 'carpa' };
+  const FOTO_CAT = { show: 'payaso', disfraces: 'mariposa', juegos: 'tobogan-nina', deco: 'mesas-jardin', comida: 'comiendo-jardin', dulces: 'torta-cupcakes', musica: 'baile-pasto', foto: 'accesorios-foto', momentos: 'confeti', recuerdos: 'sorpresas', servicios: 'carpa' };
   // encuadre de cada foto dentro de la franja de la categoría
   const POS_CAT = { disfraces: '50% 54%', foto: '50% 20%', servicios: '50% 30%' };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const m2 = a => (a > 300 ? Math.round(a / 50) * 50 : Math.round(a / 10) * 10);
 
-  const BASE = { evento: 'cumple', edad: '', peque: '', fecha: '', tema: '', temaKey: '', ninos: 40, adultos: 10, lugar: '', tamano: '', sel: {}, estilo: '', comidaLibre: '', nombre: '', telefono: '', contacto: 'WhatsApp', horario: '', notas: '' };
+  const BASE = { evento: 'cumple', edad: '', peque: '', fecha: '', tema: '', temaKey: '', ninos: 40, adultos: 40, adultosMano: false, lugar: '', tamano: '', sel: {}, estilo: '', comidaLibre: '', nombre: '', telefono: '', contacto: 'WhatsApp', horario: '', notas: '' };
   const E = JSON.parse(JSON.stringify(BASE));
   try { Object.assign(E, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) { /* sin almacenamiento */ }
   delete E.distrito; // ya no se pregunta: Casa Nube va a donde sea la fiesta
@@ -265,16 +265,24 @@ addEventListener('DOMContentLoaded', function () {
   lista.addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (!b) return; delete E.sel[b.dataset.quitar]; marcarItems(); actualizar(); });
   temasOp.addEventListener('click', e => { const b = e.target.closest('.tema-b'); if (!b) return; E.temaKey = b.dataset.key; E.tema = TEMAS[b.dataset.key].nombre; form.elements.tema.value = E.tema; marcarTema(); actualizar(); });
   form.addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; E.temaKey = ''; E.tema = b.dataset.tema; form.elements.tema.value = E.tema; marcarTema(); actualizar(); });
+  // hasta los 9 años van con sus papás: los adultos siguen a los niños y a la edad, salvo que la familia los cambie
+  const adultosAuto = () => {
+    if (E.adultosMano || E.evento !== 'cumple') return;
+    const a = K.adultosPara(E.edad, E.ninos); if (a == null) return;
+    E.adultos = a; if (form.elements.adultos) form.elements.adultos.value = a;
+  };
   form.addEventListener('input', e => {
     const n = e.target.name; if (!n || !(n in E) || e.target.type === 'radio') return;
     E[n] = e.target.value;
     if (n === 'tema') { E.temaKey = ''; marcarTema(); }
+    if (n === 'adultos') E.adultosMano = true;
+    if (n === 'ninos') adultosAuto();
     clearTimeout(form._t); form._t = setTimeout(actualizar, n === 'tema' ? 350 : 0);
   });
   form.addEventListener('change', e => {
     if (e.target.type !== 'radio') return;
     E[e.target.name] = e.target.value;
-    if (e.target.name === 'evento' || e.target.name === 'edad') { pintarIdeas(); pintarCategorias(); }
+    if (e.target.name === 'evento' || e.target.name === 'edad') { pintarIdeas(); pintarCategorias(); adultosAuto(); }
     actualizar();
   });
   $('#reiniciar').addEventListener('click', () => { try { localStorage.removeItem(GUARDA); } catch (e) { /* nada */ } location.href = location.pathname; });

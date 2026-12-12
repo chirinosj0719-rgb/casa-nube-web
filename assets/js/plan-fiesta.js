@@ -176,7 +176,9 @@
   function paleta(e) {
     let base = null;
     const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-    if (e.temaKey && window.TEMAS && TEMAS[e.temaKey]) base = TEMAS[e.temaKey].colores.slice();
+    // un paquete (paquetes.js) trae sus propios colores
+    if (Array.isArray(e.colores) && e.colores.length >= 4) base = e.colores.slice();
+    if (!base && e.temaKey && window.TEMAS && TEMAS[e.temaKey]) base = TEMAS[e.temaKey].colores.slice();
     if (!base && window.CATALOGO && e.tema) {
       const q = norm(e.tema);
       for (const g of Object.values(CATALOGO.ideas)) { const f = g.find(([nm]) => norm(nm) === q); if (f) { base = f[1].slice(); break; } }
