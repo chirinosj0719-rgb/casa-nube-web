@@ -3,10 +3,10 @@
    PLAN_FIESTA.paleta(estado) → 4 colores según la temática y el estilo de decoración.
    PLAN_FIESTA.svg(plan, paleta) → plano visto desde arriba (respaldo si el navegador no tiene 3D).
    Medidas en metros, referenciales: cada lugar se mide en la visita técnica.
-   Reglas de mesas y equipo: las mismas de planos.js (1 mesa cada 10 niños, 1 cada 8 adultos, 1 asistente cada 15 niños). */
+   Reglas de mesas y equipo: 1 mesa cada 10 niños, 1 cada 8 adultos, 1 asistente cada 15 niños). */
 (function () {
   // Lo que va sobre el escenario o la pista
-  const SHOW = ['mago', 'payaso', 'animadoras', 'horaloca', 'robotled', 'titeres', 'ventrilocuo', 'cuentos', 'burbujas', 'ciencia', 'globoflexia', 'mimos', 'comediante'];
+  const SHOW = ['mago', 'payaso', 'animadoras', 'horaloca', 'robotled', 'concursos', 'freestyle', 'titeres', 'ventrilocuo', 'cuentos', 'burbujas', 'ciencia', 'globoflexia', 'mimos', 'comediante'];
   const PISTA = ['horaloca', 'robotled', 'dj', 'minidisco', 'animadoras'];
   const MED = {
     escenario: [4.8, 3], photocall: [3.2, 1.3], neon: [2.6, .8], mesatorta: [3.6, 2], dj: [2.6, 1.6], parlantes: [2.4, 1], pantalla: [3.4, 1], karaoke: [1.8, 1.4], mesaregalos: [2.2, 1.3], globorevelacion: [1.8, 1.8],
@@ -15,11 +15,13 @@
     autos: [6.4, 5.2], toro: [5, 5], circuito: [6.4, 4.2], futbolburbuja: [10, 6.4], lasertag: [8.4, 6.4], feria: [3.4, 2.4], gamer: [4.2, 3.2], camion: [9.4, 3.2], vr: [3.2, 3.2], granja: [4.4, 4.4], pintacaritas: [2.6, 2.2],
     carrito: [1.9, 1.6], mesadulces: [3.2, 1.6], fuente: [1.7, 1.7], barra: [3.6, 1.7], cabina360: [3, 3], fotocabina: [2.4, 2.4], lounge: [3.8, 3.2],
     mesaN: [2.5, 2.5], mesaA: [2.9, 2.9], banos: [2.6, 1.6], generador: [1.5, 1.3],
+    cancha: [15, 10], circuitoautos: [8, 5], tesoro: [2.6, 1.6], tradicionales: [8, 4], talleres: [3.6, 2.6], paintball: [20, 15], arqueria: [12, 6], parrilla: [3, 2.4],
   };
   const NOMBRE = {
     escenario: 'Escenario del show', photocall: 'Photocall', neon: 'Letrero de neón', mesatorta: 'Mesa de torta', dj: 'Cabina del DJ', parlantes: 'Equipo de sonido', pantalla: 'Proyector y pantalla', karaoke: 'Karaoke', mesaregalos: 'Mesa de regalos', globorevelacion: 'Globo de revelación',
     cama: 'Cama elástica', softplay: 'Soft play y piscina de pelotas', bebes: 'Juegos para bebés', autos: 'Carritos chocones', toro: 'Toro mecánico', circuito: 'Circuito y gymkana', futbolburbuja: 'Fútbol burbuja', lasertag: 'Laser tag', feria: 'Juegos de feria', gamer: 'Zona gamer', camion: 'Camión gamer', vr: 'Realidad virtual', granja: 'Mini granja', pintacaritas: 'Pintacaritas y glitter',
     mesadulces: 'Mesa de dulces', fuente: 'Fuente de chocolate', barra: 'Barra para adultos', cabina360: 'Cabina 360', fotocabina: 'Fotocabina', lounge: 'Sala lounge', pista: 'Pista de baile', mesaN: 'Mesa de niños', mesaA: 'Mesa de adultos', banos: 'Baños portátiles', generador: 'Grupo electrógeno', toldo: 'Toldo',
+    cancha: 'Cancha de fútbol', circuitoautos: 'Circuito de carritos eléctricos', tesoro: 'Búsqueda del tesoro', tradicionales: 'Juegos tradicionales', talleres: 'Talleres', paintball: 'Paintball infantil', arqueria: 'Arquería con flechas de espuma', parrilla: 'Parrilla',
     pinata: 'Piñata', maquinaburbujas: 'Máquina de burbujas', humo: 'Humo de colores', confeti: 'Cañones de confeti', munecos: 'Muñeco de la temática', princesas: 'Princesa', heroesvivo: 'Superhéroe', figuras: 'Figura grande', fotografo: 'Fotógrafo', drone: 'Drone',
   };
   const GAP = .9, M = 1.2;
@@ -58,6 +60,8 @@
 
     /* columna de juegos */
     const juegos = [];
+    if (t('futbol')) juegos.push(obj('cancha', { nombre: 'Fútbol: ' + tipos('futbol').join(', ').toLowerCase() }));
+    ['paintball', 'arqueria', 'circuitoautos', 'tradicionales'].forEach(k => t(k) && juegos.push(obj(k)));
     tipos('inflable').forEach(k => juegos.push(obj('inflable:' + k, { nombre: k === 'Para bebés' ? 'Inflable para bebés' : k === 'Con obstáculos' ? 'Inflable con obstáculos' : k === 'Gigante' ? 'Inflable gigante' : (k === 'Tobogán' ? 'Tobogán inflable' : 'Castillo inflable') })));
     ['cama', 'softplay', 'bebes'].forEach(k => t(k) && juegos.push(obj(k)));
     tipos('mecanicos').forEach(k => juegos.push(obj('mecanico:' + k, { nombre: k })));
@@ -65,11 +69,13 @@
     if (t('camiongamer')) juegos.push(obj('camion'));
     ['vr', 'granja'].forEach(k => t(k) && juegos.push(obj(k)));
     if (t('pintacaritas') || t('glitter')) juegos.push(obj('pintacaritas'));
+    if (t('talleres')) juegos.push(obj('talleres', { nombre: 'Talleres: ' + tipos('talleres').join(', ').toLowerCase() }));
+    if (t('tesoro')) juegos.push(obj('tesoro'));
 
     /* columna de comida y fotos */
     const comida = [];
     tipos('carritos').forEach((k, i) => comida.push(obj('carrito', { sabor: k, i, nombre: 'Carrito de ' + k.toLowerCase() })));
-    ['mesadulces', 'fuente', 'cabina360', 'fotocabina', 'barra', 'lounge'].forEach(k => t(k) && comida.push(obj(k)));
+    ['mesadulces', 'fuente', 'cabina360', 'fotocabina', 'barra', 'lounge', 'parrilla'].forEach(k => t(k) && comida.push(obj(k)));
 
     /* centro: pista y mesas de los niños (con toldo si lo pidieron) */
     const conPista = PISTA.some(t);
@@ -158,8 +164,9 @@
 
     const globales = { guirnaldas: t('lucesdeco'), deco: t('decotematica'), arco: t('arco'), helio: t('helio') };
     const tam = window.CATALOGO && CATALOGO.tamanos.find(x => x.id === e.tamano);
-    const espacio = tam && tam.m ? { w: tam.m[0], d: tam.m[1], nombre: tam.n } : null;
-    const entra = !espacio || ((W <= espacio.w + .01 && H <= espacio.d + .01) || (W <= espacio.d + .01 && H <= espacio.w + .01));
+    // El piso siempre se adapta a lo elegido; el tamaño que indicó la familia solo sirve para avisar si queda chico
+    const espacio = tam && tam.max ? { max: tam.max, nombre: tam.n, d: tam.d } : null;
+    const entra = !espacio || W * H <= espacio.max * 1.05;
     return { W: +W.toFixed(1), H: +H.toFixed(1), area: Math.round(W * H), objetos, globales, mesasN, mesasP, staff, espacio, entra, ninos: n, adultos: p };
   }
 
@@ -197,7 +204,7 @@
       const x = (o.x + plan.W / 2 - o.w / 2) * S, y = (o.z + plan.H / 2 - o.d / 2) * S, c = o.tipo === 'toldo' ? 'none' : pal[i % pal.length];
       const redondo = /mesa[NA]|pista/.test(o.tipo) ? (o.tipo === 'pista' ? 4 : o.w * S / 2.6) : 3;
       s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(o.w * S).toFixed(1)}" height="${(o.d * S).toFixed(1)}" rx="${redondo.toFixed(1)}" fill="${c}" fill-opacity="${o.tipo === 'pista' ? .35 : .9}" stroke="#0B1220" stroke-opacity=".35"${o.tipo === 'toldo' ? ' stroke-dasharray="6 5"' : ''}/>`;
-      if (o.w * S > 70 && !/mesa[NA]/.test(o.tipo)) s += `<text x="${(x + o.w * S / 2).toFixed(1)}" y="${(y + o.d * S / 2 + 4).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0B1220">${esc(o.nombre)}</text>`;
+      if (o.w * S > 70 && !/mesa[NA]/.test(o.tipo)) s += `<text x="${(x + o.w * S / 2).toFixed(1)}" y="${(y + o.d * S / 2 + 4).toFixed(1)}" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="600" fill="#0B1220">${esc(o.nombre)}</text>`;
     });
     return s + '</svg>';
   }

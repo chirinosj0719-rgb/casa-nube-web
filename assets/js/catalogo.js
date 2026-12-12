@@ -1,7 +1,8 @@
 /* Casa Nube · Catálogo de todo lo que puede tener una fiesta (sin precios).
    Fuente: los tipos de servicio que ofrecen los proveedores de Lima (00_fuentes/analisis_proveedores.md).
    Lo usan "Arma tu fiesta" (cotiza.html) y la vista previa 3D (vista3d.js).
-   item: { id, n: nombre, o: objeto 3D (opcional), tipos: [...] (opcional, se eligen varios) } */
+   item: { id, n: nombre, o: objeto 3D (opcional), tipos: [...] (opcional, se eligen varios), e: [edad mínima, edad máxima] (opcional) }
+   La edad filtra lo que se muestra en el armador cuando es un cumpleaños y ya se eligió la edad (se puede ver todo). */
 (function () {
   const CATALOGO = {
     eventos: [
@@ -20,38 +21,40 @@
       { id: 'parque', n: 'Parque', piso: 'pasto' },
       { id: 'propongan', n: 'Aún no tenemos', piso: 'neutro' },
     ],
-    // Medidas de referencia del espacio (m) para dibujarlo en la vista previa.
+    // Tamaño del espacio que indica la familia (m²): la vista previa se adapta a lo elegido y avisa si queda chico.
     tamanos: [
-      { id: 'chico', n: 'Pequeño', d: 'hasta 60 m²', m: [8.5, 7] },
-      { id: 'mediano', n: 'Mediano', d: '60 a 150 m²', m: [13, 10] },
-      { id: 'grande', n: 'Grande', d: '150 a 300 m²', m: [19, 14] },
-      { id: 'muy', n: 'Muy grande', d: 'más de 300 m²', m: [26, 18] },
+      { id: 'chico', n: 'Pequeño', d: 'hasta 60 m²', max: 60 },
+      { id: 'mediano', n: 'Mediano', d: '60 a 150 m²', max: 150 },
+      { id: 'grande', n: 'Grande', d: '150 a 300 m²', max: 300 },
+      { id: 'muy', n: 'Muy grande', d: 'más de 300 m²', max: 1e9 },
       { id: 'nose', n: 'No sabemos', d: 'lo vemos en la visita' },
     ],
     estilos: ['Colorida', 'Pastel', 'Elegante', 'Natural', 'Minimalista'],
     categorias: [
       { id: 'show', n: 'Show y animación', frase: 'Para que nadie se quede sentado.', items: [
-        { id: 'mago', n: 'Mago', o: 'mago' },
-        { id: 'payaso', n: 'Payaso', o: 'payaso' },
-        { id: 'animadoras', n: 'Animadoras', o: 'animadora' },
-        { id: 'horaloca', n: 'Hora loca', o: 'horaloca' },
-        { id: 'robotled', n: 'Robot LED en la hora loca', o: 'robot' },
-        { id: 'titeres', n: 'Títeres', o: 'titeres' },
-        { id: 'ventrilocuo', n: 'Ventrílocuo', o: 'figura' },
-        { id: 'cuentos', n: 'Cuentacuentos', o: 'figura' },
-        { id: 'burbujas', n: 'Show de burbujas gigantes', o: 'burbujas' },
-        { id: 'ciencia', n: 'Show de ciencia', o: 'ciencia' },
-        { id: 'globoflexia', n: 'Globoflexia', o: 'globoflexia' },
-        { id: 'mimos', n: 'Mimos', o: 'figura' },
-        { id: 'pintacaritas', n: 'Pintacaritas', o: 'pintacaritas' },
-        { id: 'glitter', n: 'Glitter bar', o: 'pintacaritas' },
-        { id: 'granja', n: 'Mini granja', o: 'granja' },
+        { id: 'mago', n: 'Mago', o: 'mago', e: [3, 12] },
+        { id: 'payaso', n: 'Payaso', o: 'payaso', e: [2, 8] },
+        { id: 'animadoras', n: 'Animadoras', o: 'animadora', e: [3, 12] },
+        { id: 'horaloca', n: 'Hora loca', o: 'horaloca', e: [3, 12] },
+        { id: 'robotled', n: 'Robot LED en la hora loca', o: 'robot', e: [5, 12] },
+        { id: 'concursos', n: 'Concursos con premios', o: 'concursos', e: [4, 12] },
+        { id: 'freestyle', n: 'Show de fútbol freestyle', o: 'figura', e: [5, 12] },
+        { id: 'titeres', n: 'Títeres', o: 'titeres', e: [1, 6] },
+        { id: 'ventrilocuo', n: 'Ventrílocuo', o: 'figura', e: [3, 9] },
+        { id: 'cuentos', n: 'Cuentacuentos', o: 'figura', e: [2, 7] },
+        { id: 'burbujas', n: 'Show de burbujas gigantes', o: 'burbujas', e: [1, 9] },
+        { id: 'ciencia', n: 'Show de ciencia', o: 'ciencia', e: [5, 12] },
+        { id: 'globoflexia', n: 'Globoflexia', o: 'globoflexia', e: [2, 10] },
+        { id: 'mimos', n: 'Mimos', o: 'figura', e: [3, 10] },
+        { id: 'pintacaritas', n: 'Pintacaritas', o: 'pintacaritas', e: [2, 10] },
+        { id: 'glitter', n: 'Glitter bar', o: 'pintacaritas', e: [5, 12] },
+        { id: 'granja', n: 'Mini granja', o: 'granja', e: [1, 8] },
         { id: 'comediante', n: 'Animador para adultos', o: 'figura' },
       ] },
       { id: 'disfraces', n: 'Disfraces y personajes', frase: 'Que la temática llegue en persona.', items: [
         { id: 'munecos', n: 'Muñecos de la temática', o: 'muneco' },
-        { id: 'princesas', n: 'Princesas y príncipes', o: 'princesa' },
-        { id: 'heroesvivo', n: 'Superhéroes en vivo', o: 'heroe' },
+        { id: 'princesas', n: 'Princesas y príncipes', o: 'princesa', e: [2, 9] },
+        { id: 'heroesvivo', n: 'Superhéroes en vivo', o: 'heroe', e: [3, 10] },
         { id: 'disfrazcumple', n: 'Disfraz para el cumpleañero' },
         { id: 'disfracesinv', n: 'Disfraces para los invitados' },
         { id: 'accesorios', n: 'Accesorios: capas, coronas, sombreros' },
@@ -59,20 +62,27 @@
       ] },
       { id: 'juegos', n: 'Inflables y juegos', frase: 'Saltar, correr, competir.', items: [
         { id: 'inflable', n: 'Inflables', o: 'inflable', tipos: ['Castillo', 'Tobogán', 'Con obstáculos', 'Gigante', 'Para bebés'] },
-        { id: 'cama', n: 'Cama elástica', o: 'cama' },
-        { id: 'softplay', n: 'Soft play y piscina de pelotas', o: 'softplay' },
-        { id: 'bebes', n: 'Juegos para bebés', o: 'bebes' },
-        { id: 'mecanicos', n: 'Juegos mecánicos', o: 'mecanico', tipos: ['Carrusel', 'Mini tren', 'Avioncitos'] },
-        { id: 'autos', n: 'Carritos chocones o autos eléctricos', o: 'autos' },
-        { id: 'toro', n: 'Toro mecánico', o: 'toro' },
-        { id: 'circuito', n: 'Circuitos y gymkanas', o: 'circuito' },
-        { id: 'futbolburbuja', n: 'Fútbol burbuja', o: 'futbolburbuja' },
-        { id: 'lasertag', n: 'Laser tag', o: 'lasertag' },
-        { id: 'feria', n: 'Juegos de feria: tiro al sapo, pesca, fulbito', o: 'feria' },
-        { id: 'gamer', n: 'Zona gamer', o: 'gamer' },
-        { id: 'camiongamer', n: 'Camión gamer', o: 'camion' },
-        { id: 'vr', n: 'Realidad virtual', o: 'vr' },
-        { id: 'karaoke', n: 'Karaoke', o: 'karaoke' },
+        { id: 'futbol', n: 'Fútbol (cancha, arcos y árbitro)', o: 'cancha', tipos: ['Partido', 'Clínica con profesores', 'Penales y retos'], e: [4, 12] },
+        { id: 'cama', n: 'Cama elástica', o: 'cama', e: [3, 12] },
+        { id: 'softplay', n: 'Soft play y piscina de pelotas', o: 'softplay', e: [1, 4] },
+        { id: 'bebes', n: 'Juegos para bebés', o: 'bebes', e: [1, 3] },
+        { id: 'mecanicos', n: 'Juegos mecánicos', o: 'mecanico', tipos: ['Carrusel', 'Mini tren', 'Avioncitos'], e: [1, 8] },
+        { id: 'circuitoautos', n: 'Circuito de carritos eléctricos', o: 'circuitoautos', e: [3, 9] },
+        { id: 'autos', n: 'Carritos chocones', o: 'autos', e: [5, 12] },
+        { id: 'toro', n: 'Toro mecánico', o: 'toro', e: [6, 12] },
+        { id: 'circuito', n: 'Circuitos y gymkanas', o: 'circuito', e: [4, 12] },
+        { id: 'tesoro', n: 'Búsqueda del tesoro', o: 'tesoro', e: [4, 12] },
+        { id: 'tradicionales', n: 'Juegos tradicionales: sacos, soga y más', o: 'tradicionales', e: [4, 12] },
+        { id: 'talleres', n: 'Talleres', o: 'talleres', tipos: ['Slime', 'Pintura', 'Decorar cupcakes', 'Manualidades'], e: [3, 12] },
+        { id: 'futbolburbuja', n: 'Fútbol burbuja', o: 'futbolburbuja', e: [8, 12] },
+        { id: 'paintball', n: 'Paintball infantil', o: 'paintball', e: [8, 12] },
+        { id: 'arqueria', n: 'Arquería con flechas de espuma', o: 'arqueria', e: [7, 12] },
+        { id: 'lasertag', n: 'Laser tag', o: 'lasertag', e: [7, 12] },
+        { id: 'feria', n: 'Juegos de feria: tiro al sapo, pesca, fulbito', o: 'feria', e: [3, 12] },
+        { id: 'gamer', n: 'Zona gamer', o: 'gamer', e: [6, 12] },
+        { id: 'camiongamer', n: 'Camión gamer', o: 'camion', e: [6, 12] },
+        { id: 'vr', n: 'Realidad virtual', o: 'vr', e: [7, 12] },
+        { id: 'karaoke', n: 'Karaoke', o: 'karaoke', e: [5, 12] },
       ] },
       { id: 'deco', n: 'Decoración', frase: 'El mundo de la temática, de verdad.', items: [
         { id: 'decotematica', n: 'Decoración temática completa', o: 'decotematica' },
@@ -97,6 +107,7 @@
         { id: 'carritos', n: 'Carritos de antojos', o: 'carrito', tipos: ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Hot dogs', 'Churros', 'Waffles o crepes', 'Mini donuts', 'Pizzas'] },
         { id: 'cupcakes', n: 'Cupcakes y galletas decoradas' },
         { id: 'fuente', n: 'Fuente de chocolate', o: 'fuente' },
+        { id: 'parrilla', n: 'Parrilla', o: 'parrilla' },
         { id: 'bebidas', n: 'Bebidas y refrescos' },
         { id: 'barra', n: 'Barra de cócteles para adultos', o: 'barra' },
       ] },
@@ -127,6 +138,7 @@
         { id: 'recuerdos', n: 'Recuerdos personalizados' },
         { id: 'kitgalletas', n: 'Kit de galletas para decorar' },
         { id: 'giftbox', n: 'Caja de regalo personalizada' },
+        { id: 'medallas', n: 'Medallas o trofeos para todos' },
       ] },
       { id: 'servicios', n: 'Mobiliario y servicios', frase: 'Lo que no se ve, pero se nota.', items: [
         { id: 'lounge', n: 'Sala lounge para adultos', o: 'lounge' },
@@ -150,6 +162,12 @@
     },
     // Paletas para temáticas escritas a mano (se elige una según el texto).
     paletas: [['#4A9BEA', '#FFC93C', '#FF7DB0', '#3FCF9B'], ['#E5484D', '#FFC93C', '#2E6BA8', '#FFFFFF'], ['#B7A9E8', '#F7B6D2', '#9EE6D9', '#FFF2B3'], ['#6DBB7A', '#F2B35E', '#F6E3A3', '#2E6BA8'], ['#FF8A3D', '#4FC3F7', '#FFD54F', '#FFFFFF'], ['#6C5CE7', '#00C2A8', '#FF5E7E', '#FFE38A']],
+  };
+  // En baby shower, revelación y bautizo, primero lo que más se pide en esas celebraciones
+  CATALOGO.orden = ev => {
+    const prim = { baby: ['momentos', 'deco', 'comida', 'foto'], revelacion: ['momentos', 'deco', 'comida', 'foto'], bautizo: ['deco', 'comida', 'foto', 'momentos'] }[ev];
+    if (!prim) return CATALOGO.categorias.filter(c => c.id !== 'momentos').concat(CATALOGO.categorias.filter(c => c.id === 'momentos'));
+    return prim.map(id => CATALOGO.categorias.find(c => c.id === id)).concat(CATALOGO.categorias.filter(c => !prim.includes(c.id)));
   };
   CATALOGO.item = id => { for (const c of CATALOGO.categorias) { const i = c.items.find(x => x.id === id); if (i) return { ...i, cat: c.id }; } return null; };
   window.CATALOGO = CATALOGO;

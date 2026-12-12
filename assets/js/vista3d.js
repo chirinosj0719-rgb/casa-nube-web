@@ -5,14 +5,16 @@
    Sin 3D en el navegador: plano visto desde arriba. ?estatico o prefers-reduced-motion: sin animaciones. */
 import * as THREE from './vendor/three.module.min.js';
 
-const caja = document.getElementById('vista3d');
-if (caja) iniciar(caja);
+// Cada caja con data-vista3d (o #vista3d) es una vista previa. data-evento y data-global dicen de dónde sale el plan
+// (por defecto "cn:fiesta" y window.CN_FIESTA, los del armador); data-modo="fotos" fotografía cada objeto por separado.
+new Set(document.querySelectorAll('#vista3d, [data-vista3d]')).forEach(iniciar);
 
 function iniciar(caja) {
+  const EV = caja.dataset.evento || 'cn:fiesta', GLOBAL = caja.dataset.global || 'CN_FIESTA', FOTOS = caja.dataset.modo === 'fotos';
   const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: false });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: FOTOS });
   } catch (e) { return respaldo(caja); }
   const movil = matchMedia('(max-width: 860px)').matches;
   renderer.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : 2));
@@ -26,11 +28,12 @@ function iniciar(caja) {
   const escena = new THREE.Scene();
   const mundo = new THREE.Group();
   escena.add(mundo);
-  const AZ = Math.PI / 4, EL = .6;
+  const AZ = Math.PI / 4;
+  let EL = .6, elObj = .6;
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, .1, 500);
   const DIST = 160;
-  cam.position.set(Math.sin(AZ) * Math.cos(EL) * DIST, Math.sin(EL) * DIST, Math.cos(AZ) * Math.cos(EL) * DIST);
-  cam.lookAt(0, 0, 0);
+  const ponerCam = () => { cam.position.set(Math.sin(AZ) * Math.cos(EL) * DIST, Math.sin(EL) * DIST, Math.cos(AZ) * Math.cos(EL) * DIST); cam.lookAt(0, 0, 0); };
+  ponerCam();
   escena.add(new THREE.HemisphereLight(0xffffff, 0xd9cfbf, 2.1));
   const sol = new THREE.DirectionalLight(0xffffff, 2.3);
   sol.position.set(-16, 30, 20);
@@ -230,6 +233,68 @@ function iniciar(caja) {
       [[-.3, -.25, 1.2, 1.4, 1], [.1, -.3, .8, 1.8, .8], [.32, .1, 1.4, 1.2, 1], [-.15, .25, 1, 1.6, 1.2], [.05, .02, .7, 1, .7]].forEach(([x, z, ww, h, dd], i) => { caja3(g, ww, h, dd, i % 2 ? '#3D2E6B' : '#1E5C6B', x * w, .05, z * d, .3); caja3(g, ww * .9, .06, .04, brillo(i % 2 ? '#3FE0FF' : '#FF3FA4'), x * w, h * .6, z * d + dd / 2, 0, false); });
       [0, 1].forEach(i => persona(g, (i ? .2 : -.4) * w, (i ? .3 : -.05) * d, i ? p[0] : p[1], .75));
     },
+    cancha(g, o, p, w, d) {
+      caja3(g, w * .97, .05, d * .95, '#5DB26C', 0, 0, 0, .3, false);
+      for (let i = 1; i < 6; i += 2) caja3(g, w * .97 / 6, .052, d * .95, '#69BE78', -w * .97 / 2 + w * .97 / 12 * (2 * i + 1), 0, 0, 0, false);
+      caja3(g, .08, .02, d * .86, B, 0, .06, 0, 0, false);
+      aro(g, Math.min(d * .15, 1.5), .04, B, 0, .07, 0).rotation.x = Math.PI / 2;
+      [-1, 1].forEach(s => { caja3(g, w * .9, .02, .08, B, 0, .06, s * d * .43, 0, false); caja3(g, .08, .02, d * .86, B, s * w * .45, .06, 0, 0, false); });
+      [-1, 1].forEach(s => { const a = grupo(g, s * w * .45, 0, 0); [-1, 1].forEach(k => cil(a, .07, .07, 1.6, B, 0, 0, k * 1.5, 8)); const tr = cil(a, .07, .07, 3, B, 0, 0, 0, 8); tr.rotation.x = Math.PI / 2; tr.position.y = 1.6; caja3(a, .8, 1.5, 3, cristal('#FFFFFF'), s * .4, 0, 0, 0, false); });
+      for (let i = 0; i < 6; i++) { const m = persona(g, (i < 3 ? -1 : 1) * w * (.1 + (i % 3) * .1), (i % 3 - 1) * d * .25, i < 3 ? p[0] : p[1], .7); if (!quieto) { const f = i * 1.1; animar(m, t => { m.position.x += Math.sin(t * 1.2 + f) * .006; }); } }
+      const arb = persona(g, w * .02, d * .34, OSCURO, .85); caja3(arb, .12, .16, .02, SOLC, .2, .7, .12, 0, false);
+      esf(g, .2, B, w * .04, .2, -d * .05, 12);
+    },
+    circuitoautos(g, o, p, w, d) {
+      caja3(g, w * .96, .05, d * .94, '#CFE8C0', 0, 0, 0, .4, false);
+      const R = d * .3, L = Math.max(.5, w * .9 - 2 * R - 1.2), an = .9, asf = mat('#3A4252');
+      [-1, 1].forEach(s => { const m = malla(g, geo(`ring${r2(R)}`, () => { const r = new THREE.RingGeometry(R - an / 2, R + an / 2, 36, 1, -Math.PI / 2, Math.PI); r.rotateX(-Math.PI / 2); return r; }), asf, s * L / 2, .065, 0); m.rotation.y = s > 0 ? 0 : Math.PI; });
+      [-1, 1].forEach(s => caja3(g, L, .02, an, '#3A4252', 0, .05, s * R, 0, false));
+      for (let i = 0; i < 8; i++) cono(g, .12, .3, i % 2 ? B : '#FF8A3D', -L / 2 + i * L / 7, .05, R + an / 2 + .25, 10);
+      const per = 2 * L + 2 * Math.PI * R, pos = u => { let s = (u % 1) * per; if (s < L) return [-L / 2 + s, R, 0]; s -= L; if (s < Math.PI * R) { const a = s / R; return [L / 2 + Math.sin(a) * R, Math.cos(a) * R, a]; } s -= Math.PI * R; if (s < L) return [L / 2 - s, -R, Math.PI]; s -= L; const a = s / R; return [-L / 2 - Math.sin(a) * R, -Math.cos(a) * R, Math.PI + a]; };
+      for (let i = 0; i < 3; i++) { const a = grupo(g); caja3(a, .9, .32, .55, p[i % 3], 0, .1, 0, .2); esf(a, .16, PIELES[i], -.05, .62, 0, 10); [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([x, z]) => { const r = cil(a, .1, .1, .08, OSCURO, x, 0, z, 10); r.rotation.x = Math.PI / 2; r.position.y = .1; }); const f = i / 3, c = t => { const [x, z, ang] = pos(t * .05 + f); a.position.set(x, .07, z); a.rotation.y = ang; }; c(0); if (!quieto) animar(a, c); }
+    },
+    tesoro(g, o, p, w, d) {
+      caja3(g, .9, .5, .6, '#A86F4C', -w * .15, 0, 0, .08);
+      const tapa = cil(g, .3, .3, .9, '#8A5634', -w * .15, 0, 0, 14); tapa.rotation.z = Math.PI / 2; tapa.position.set(-w * .15, .55, -.05);
+      [0, 1, 2, 3, 4].forEach(i => esf(g, .08, SOLC, -w * .15 - .24 + i * .12, .88, .2, 8));
+      caja3(g, 1, .02, .7, '#F3DDB0', w * .22, 0, d * .1, .02, false);
+      [-1, 1].forEach(s => { caja3(g, .5, .03, .08, ROJO, w * .22, .02, d * .1, 0, false).rotation.y = s * .78; });
+    },
+    tradicionales(g, o, p, w, d) {
+      caja3(g, w * .95, .04, d * .9, '#CFE8C0', 0, 0, 0, .3, false);
+      for (let i = 0; i < 3; i++) { const k = grupo(g, -w * .32 + i * 1, 0, -d * .2); cil(k, .28, .3, .7, '#C9A97A', 0, 0, 0, 12); persona(k, 0, 0, p[i % 3], .62, .25); if (!quieto) { const f = i * .9; animar(k, t => { k.position.y = Math.abs(Math.sin(t * 3 + f)) * .3; }); } }
+      const soga = cil(g, .04, .04, w * .6, '#C9A97A', w * .08, 0, d * .22, 6); soga.rotation.z = Math.PI / 2; soga.position.y = .5;
+      [-1, 1].forEach(s => [0, 1].forEach(k => persona(g, w * .08 + s * (w * .2 + k * .55), d * .22, s > 0 ? p[0] : p[1], .65)));
+    },
+    talleres(g, o, p, w, d) {
+      caja3(g, w * .8, .06, d * .46, B, 0, .55, 0, .1);
+      [-1, 1].forEach(s => [-1, 1].forEach(k => cil(g, .04, .04, .55, METAL, s * w * .36, 0, k * d * .18, 6)));
+      for (let i = 0; i < 5; i++) { const x = -w * .32 + i * w * .16; cil(g, .1, .12, .12, [p[0], p[1], p[2], SOLC, '#7FD1AE'][i], x, .61, -d * .08, 10); persona(g, x, (i % 2 ? 1 : -1) * d * .38, p[i % 3], .6); }
+      caja3(g, .5, .02, .35, p[0], w * .2, .61, .06, 0, false);
+    },
+    paintball(g, o, p, w, d) {
+      caja3(g, w * .97, .05, d * .95, '#8FBF6A', 0, 0, 0, .3, false);
+      [[0, -1, w * .97, .05], [0, 1, w * .97, .05], [-1, 0, .05, d * .95], [1, 0, .05, d * .95]].forEach(([sx, sz, ww, dd]) => caja3(g, ww, 2.4, dd, cristal('#1B2A47'), sx * w * .485, 0, sz * d * .475, 0, false));
+      [[-.3, -.25], [-.32, .2], [-.1, 0], [.1, -.15], [.12, .28], [.32, -.2], [.3, .18], [0, .36], [0, -.36]].forEach(([x, z], i) => { if (i % 3 === 2) cil(g, .45, .45, 1.3, i % 2 ? p[0] : p[1], x * w, .05, z * d, 14); else caja3(g, 1.6, 1.1, .7, i % 2 ? p[0] : '#FF8A3D', x * w, .05, z * d, .3); });
+      for (let i = 0; i < 10; i++) cil(g, .2 + (i % 3) * .1, .2 + (i % 3) * .1, .01, [SOLC, '#FF7DB0', '#3FE0FF', '#7FD1AE'][i % 4], Math.sin(i * 7) * w * .35, .055, Math.cos(i * 5) * d * .35, 12);
+      for (let i = 0; i < 4; i++) { const m = persona(g, (i < 2 ? -1 : 1) * w * .42, (i % 2 ? .25 : -.25) * d, i < 2 ? '#4E7A3A' : '#2E4A6B', .8); caja3(m, .3, .14, .1, OSCURO, 0, .95, .18, .03, false); }
+    },
+    arqueria(g, o, p, w, d) {
+      caja3(g, w * .96, .05, d * .92, '#CFE8C0', 0, 0, 0, .3, false);
+      [-1, 1].forEach(s => [-.25, .25].forEach(z => caja3(g, 1.4, 1, .6, s > 0 ? p[0] : p[1], s * w * .28, .05, z * d, .3)));
+      caja3(g, .06, .02, d * .85, B, 0, .06, 0, 0, false);
+      [-1, 1].forEach(s => { const dn = grupo(g, s * w * .45, 0, 0); cil(dn, .05, .05, 1.2, MADERA, 0, 0, 0, 6); [[.7, ROJO], [.5, B], [.3, ROJO], [.12, SOLC]].forEach(([r, c], i) => { const k = cil(dn, r, r, .06, c, 0, 0, 0, 20); k.rotation.z = Math.PI / 2; k.position.set(-s * i * .025, 1.3, 0); }); });
+      for (let i = 0; i < 4; i++) persona(g, (i < 2 ? -1 : 1) * w * .14, (i % 2 ? .2 : -.2) * d, i < 2 ? p[1] : p[0], .75);
+    },
+    parrilla(g, o, p, w, d) {
+      caja3(g, 1.4, .9, .7, OSCURO, 0, 0, -d * .1, .1);
+      caja3(g, 1.3, .04, .6, '#5A6170', 0, .9, -d * .1, .02, false);
+      for (let i = 0; i < 6; i++) caja3(g, .22, .06, .12, '#8A3B1E', -.5 + i * .2, .95, -d * .1 + (i % 2 ? .12 : -.1), .03, false);
+      const humo = grupo(g, 0, 1.1, -d * .1), bs = [0, 1, 2].map(i => esf(humo, .16 + i * .05, mat('#E9EEF5', { transparent: true, opacity: .55 }), 0, i * .35, 0, 10));
+      const mh = t => bs.forEach((b, i) => { const u = (t * .3 + i / 3) % 1; b.position.set(Math.sin(u * 6) * .15, u * 1.2, 0); b.scale.setScalar(.6 + u); }); mh(0); if (!quieto) animar(humo, mh);
+      const pr = persona(g, .95, -d * .1, B, 1); cil(pr, .2, .22, .22, B, 0, 1.22, 0, 12);
+      caja3(g, 1.2, .75, .7, MADERA, -w * .22, 0, d * .26, .08);
+    },
     feria(g, o, p, w, d) {
       caja3(g, w * .8, .95, .6, B, 0, 0, d * .15, .1);
       [-1, 1].forEach(s => cil(g, .04, .04, 2.2, METAL, s * w * .38, 0, d * .15 - .2, 6));
@@ -286,6 +351,42 @@ function iniciar(caja) {
       const figs = (o.figuras || []).slice(0, 4), paso = w * .8 / Math.max(1, figs.length);
       figs.forEach((k, i) => FIG[k] ? FIG[k](g, -w * .4 + paso * (i + .5), .1, p) : FIG.figura(g, -w * .4 + paso * (i + .5), .1, p));
     },
+    // PROPUESTA v6 (para aprobar): telón temático detrás del escenario, con guirnalda de globos y medallón
+    telon(g, o, p, w, d) {
+      const h = 3.2, n = Math.max(4, Math.round(w / .7));
+      for (let i = 0; i < n; i++) caja3(g, w / n + .002, h, .16, i % 2 ? p[0] : p[1], -w / 2 + (w / n) * (i + .5), 0, 0, 0, false);
+      cil(g, 1.05, 1.05, .12, B, 0, 1.7, .14, 32).rotation.x = Math.PI / 2;
+      const est = malla(g, estrellaGeo(.62, .28, .12), mat(SOLC), 0, 1.7, .26); est.castShadow = false;
+      if (!quieto) animar(est, t => { est.rotation.z = Math.sin(t * .9) * .18; });
+      const cols = [p[0], p[1], p[2], B, SOLC];
+      for (let i = 0; i <= 26; i++) { const u = i / 26, x = -w / 2 + w * u, y = h + .1 + Math.sin(u * Math.PI) * .25 - (i % 3 === 0 ? .14 : 0); esf(g, i % 2 ? .26 : .32, cols[i % cols.length], x, y, .2 + (i % 2) * .12, 12); }
+      [-1, 1].forEach(sx => { for (let i = 0; i < 6; i++) esf(g, i % 2 ? .24 : .3, cols[(i + 2) % cols.length], sx * (w / 2 + .05), .3 + i * .5, .22, 12); });
+    },
+    // PROPUESTA v6: banderines de colores que cruzan sobre la pista
+    guirnaldas(g, o, p, w, d) {
+      const cols = [p[0], p[1], p[2], SOLC, '#FF7DB0', '#3FCF9B'];
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => cil(g, .05, .05, 3.5, METAL, sx * w / 2, 0, sz * d / 2, 6));
+      [[-w / 2, -d / 2, w / 2, d / 2], [w / 2, -d / 2, -w / 2, d / 2], [-w / 2, 0, w / 2, 0]].forEach(([x1, z1, x2, z2], c) => {
+        const L = Math.hypot(x2 - x1, z2 - z1), n = Math.max(8, Math.round(L / .5)), ang = Math.atan2(z2 - z1, x2 - x1), pts = [];
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, x = x1 + (x2 - x1) * u, z = z1 + (z2 - z1) * u, y = 3.4 - Math.sin(u * Math.PI) * .55;
+          pts.push(new THREE.Vector3(x, y, z));
+          if (i && i < n) {
+            const b = malla(g, geo('band2', () => { const s = new THREE.Shape(); s.moveTo(-.17, 0); s.lineTo(.17, 0); s.lineTo(0, -.4); s.lineTo(-.17, 0); return new THREE.ShapeGeometry(s); }), mat(cols[(i + c) % cols.length], { side: THREE.DoubleSide }), x, y, z);
+            b.rotation.y = -ang; b.castShadow = false;
+            if (!quieto) { const f = i * .5 + c; animar(b, t => { b.rotation.x = Math.sin(t * 1.7 + f) * .3; }); }
+          }
+        }
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#8A94A6' })));
+      });
+    },
+    // PROPUESTA v6: entrada con columnas de globos (y arco si lo pidieron)
+    entrada(g, o, p, w, d) {
+      const cols = [p[0], p[1], B, p[2]];
+      [-1, 1].forEach(sx => { for (let i = 0; i < 8; i++) esf(g, .26, cols[i % 4], sx * w / 2, .26 + i * .36, (i % 2) * .06, 12); esf(g, .34, SOLC, sx * w / 2, 3.2, 0, 14); });
+      if (o.arco) arcoGlobos(g, w / 2, cols, 3.0, 0, .24);
+      else { cil(g, .03, .03, .1, METAL, 0, 0, 0, 4); }
+    },
     mesatorta(g, o, p, w, d) {
       const tw = w * .62;
       caja3(g, tw, .78, d * .42, B, 0, 0, 0, .06);
@@ -330,10 +431,11 @@ function iniciar(caja) {
     mesaregalos(g, o, p, w, d) { caja3(g, w * .85, .75, d * .55, B, 0, 0, 0, .05); [[-.6, 0, .4, p[0]], [-.15, .1, .32, p[2]], [.3, -.05, .45, p[1]], [.65, .1, .3, B], [-.35, .05, .25, p[3]]].forEach(([x, z, s, c]) => { caja3(g, s, s * .8, s, c, x * w * .5, .75, z, .04); caja3(g, s + .01, s * .82, .05, SOLC, x * w * .5, .75, z, 0, false); }); },
     globorevelacion(g, o, p, w, d) { cil(g, .3, .35, .25, B, 0, 0, 0, 16); const b = grupo(g); cil(b, .01, .01, 1.4, '#9AA4B2', 0, .25, 0, 4); esf(b, .85, T, 0, 2.5, 0, 24); [0, 1, 2, 3, 4].forEach(i => esf(b, .18, [p[0], p[1], p[2], B, SOLC][i], Math.cos(i * 1.3) * 1, 2.5 + Math.sin(i * 1.9) * .7, Math.sin(i * 1.3) * .6, 12)); if (!quieto) animar(b, t => { b.position.y = Math.sin(t * 1.2) * .08; }); },
     pista(g, o, p, w, d) {
-      const n = Math.max(3, Math.round(w / 1.05)), c = w / n;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) caja3(g, c - .03, .05, c - .03, (i + j) % 2 ? mat(p[0], { emissive: p[0], emissiveIntensity: .12 }) : mat(B), -w / 2 + c * (i + .5), 0, -w / 2 + c * (j + .5), .04, false);
-      const kids = Math.min(8, Math.max(3, Math.round(w)));
-      for (let k = 0; k < kids; k++) { const a = k / kids * Math.PI * 2, r = w * .26 * (k % 2 ? 1 : .6); const per = persona(g, Math.cos(a) * r, Math.sin(a) * r, [p[0], p[1], p[2], SOLC][k % 4], .66, .05); if (!quieto) { const f = k * .9; animar(per, t => { per.position.y = .05 + Math.abs(Math.sin(t * 4 + f)) * .16; per.rotation.y = Math.sin(t * 2 + f) * .6; }); } }
+      d = d || w;
+      const n = Math.max(3, Math.round(w / 1.05)), m = Math.max(3, Math.round(d / 1.05)), c = w / n, cd = d / m;
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) caja3(g, c - .03, .05, cd - .03, (i + j) % 2 ? mat(p[0], { emissive: p[0], emissiveIntensity: .12 }) : mat(B), -w / 2 + c * (i + .5), 0, -d / 2 + cd * (j + .5), .04, false);
+      const kids = Math.min(10, Math.max(3, Math.round(Math.min(w, d) * 1.2)));
+      for (let k = 0; k < kids; k++) { const a = k / kids * Math.PI * 2, r = Math.min(w, d) * .26 * (k % 2 ? 1 : .6); const per = persona(g, Math.cos(a) * r, Math.sin(a) * r, [p[0], p[1], p[2], SOLC][k % 4], .66, .05); if (!quieto) { const f = k * .9; animar(per, t => { per.position.y = .05 + Math.abs(Math.sin(t * 4 + f)) * .16; per.rotation.y = Math.sin(t * 2 + f) * .6; }); } }
       if (o.disco) {
         cil(g, .008, .008, 1.2, '#9AA4B2', 0, 3.5, 0, 4);
         const bola = esf(g, .38, mat('#DCE4EE', { metalness: .85, roughness: .18 }), 0, 3.5, 0, 18);
@@ -450,6 +552,8 @@ function iniciar(caja) {
     ciencia: (g, x, y, p) => { persona(g, x - .2, 0, B, 1, y + .32); caja3(g, .7, .55, .4, OSCURO, x + .3, y + .32, .1, .04); [0, 1, 2].forEach(i => cil(g, .06, .08, .2, cristal(['#7FD1AE', '#9B7BE0', '#FF7DB0'][i]), x + .12 + i * .17, y + .87, .1, 10)); esf(g, .06, brillo('#7FD1AE'), x + .12, y + 1.15, .1, 8); },
     globoflexia: (g, x, y, p) => { persona(g, x, 0, p[0], 1, y + .32); [0, 1, 2, 3].forEach(i => esf(g, .08, p[2], x + .3 + i * .1, y + 1.2 + Math.sin(i) * .08, .1, 8)); },
     mimos: (g, x, y, p) => { const m = persona(g, x, 0, B, 1, y + .32); [0, 1, 2].forEach(i => aro(m, .205, .03, OSCURO, 0, .45 + i * .14, 0).rotation.x = Math.PI / 2); },
+    concursos: (g, x, y, p) => { const m = persona(g, x, 0, p[0], 1, y + .32); cil(m, .015, .015, .3, OSCURO, .22, .8, .1, 4); const tr = grupo(g, x + .45, y + .32, .1); cil(tr, .08, .12, .1, SOLC, 0, 0, 0, 10); cil(tr, .03, .03, .15, SOLC, 0, .1, 0, 6); cil(tr, .14, .08, .2, SOLC, 0, .25, 0, 12); },
+    freestyle: (g, x, y, p) => { persona(g, x, 0, p[1], 1, y + .32); const b = esf(g, .14, B, x + .2, y + 1.6, .1, 12); if (!quieto) animar(b, t => { b.position.y = y + 1.45 + Math.abs(Math.sin(t * 3)) * .5; }); },
     comediante: (g, x, y, p) => { const m = persona(g, x, 0, T, 1, y + .32); cil(m, .02, .02, .2, OSCURO, .2, .75, .1, 4); },
   };
   FIG.cuentos = FIG.cuentos; OBJ.ventrilocuo = null;
@@ -461,10 +565,8 @@ function iniciar(caja) {
     if (piso) { mundo.remove(piso); }
     piso = grupo(mundo);
     const lugar = (window.CATALOGO?.lugares || []).find(x => x.id === E.lugar), tipo = lugar ? lugar.piso : 'neutro', [c1, c2] = PISOS[tipo];
-    const ew = plan.espacio ? plan.espacio.w : plan.W + .8, ed = plan.espacio ? plan.espacio.d : plan.H + .8;
-    // el espacio, girado para que entre lo mejor posible
-    const giro = plan.espacio && ((plan.W > ew && plan.W <= ed) || (plan.H > ed && plan.H <= ew));
-    const fw = giro ? ed : ew, fd = giro ? ew : ed;
+    // el piso se adapta siempre a lo elegido, con un poco de aire alrededor
+    const fw = plan.W + .8, fd = plan.H + .8;
     const losa = new THREE.Mesh(geoCaja(fw, .4, fd, .5), mat(c1)); losa.position.y = -.2; losa.receiveShadow = true; piso.add(losa);
     const pts = [];
     for (let x = -fw / 2 + 1; x < fw / 2 - .2; x += 1) pts.push(x, .005, -fd / 2 + .15, x, .005, fd / 2 - .15);
@@ -479,11 +581,6 @@ function iniciar(caja) {
       const arbol = (x, z, s) => { const a = grupo(piso, x, 0, z); cil(a, .12 * s, .16 * s, 1 * s, MADERA, 0, 0, 0, 8); esf(a, .75 * s, '#6DBB7A', 0, 1.5 * s, 0, 14); esf(a, .5 * s, '#5AA866', .35 * s, 1.15 * s, .2 * s, 12); };
       arbol(-fw / 2 - .4, -fd / 2 - .2, 1.3); arbol(fw / 2 + .3, -fd / 2 - .5, 1); arbol(-fw / 2 - .6, fd / 2 * .2, .9);
       if (E.lugar === 'parque') { arbol(fw / 2 + .6, fd * .1, 1.2); arbol(-fw * .1, -fd / 2 - .9, 1.1); }
-    }
-    // si no entra: contorno de lo que haría falta
-    if (plan.espacio && !plan.entra) {
-      const w = plan.W, d = plan.H, g2 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-w / 2, .03, -d / 2), new THREE.Vector3(w / 2, .03, -d / 2), new THREE.Vector3(w / 2, .03, d / 2), new THREE.Vector3(-w / 2, .03, d / 2), new THREE.Vector3(-w / 2, .03, -d / 2)]);
-      const l = new THREE.Line(g2, new THREE.LineDashedMaterial({ color: ROJO, dashSize: .5, gapSize: .3 })); l.computeLineDistances(); piso.add(l);
     }
     // decoración general
     if (decoGlobal) mundo.remove(decoGlobal);
@@ -506,7 +603,7 @@ function iniciar(caja) {
       for (let i = 1; i < n; i++) { const u = i / n, x = -W / 2 + .2 + (W - .4) * u, y = y0 - Math.sin(u * Math.PI) * .7; const b = malla(decoGlobal, geo('band', () => { const s = new THREE.Shape(); s.moveTo(-.16, 0); s.lineTo(.16, 0); s.lineTo(0, -.36); s.lineTo(-.16, 0); return new THREE.ShapeGeometry(s); }), mat([pal[0], pal[1], pal[2], SOLC][i % 4], { side: THREE.DoubleSide }), x, y, zf); b.castShadow = false; if (!quieto) { const f = i * .4; animar(b, t => { b.rotation.x = Math.sin(t * 1.6 + f) * .25; }); } }
       [-1, 1].forEach(s => { for (let i = 0; i < 7; i++) esf(decoGlobal, .24, [pal[0], pal[1], B, pal[2]][i % 4], s * (W / 2 - .5), .25 + i * .36, D / 2 - .5 + (i % 2) * .06, 12); esf(decoGlobal, .3, SOLC, s * (W / 2 - .5), 2.8, D / 2 - .5, 12); });
     }
-    if (G.arco) arcoGlobos(grupo(decoGlobal, 0, 0, D / 2 - .35), Math.min(2.4, W * .18), [pal[0], pal[1], pal[2], B], 0, 0, .22);
+    if (G.arco) arcoGlobos(grupo(decoGlobal, G.entradaX || 0, 0, D / 2 - .35), Math.min(2.4, W * .18), [pal[0], pal[1], pal[2], B], 0, 0, .22);
     // sombra a la medida
     const R = Math.max(fw, fd, W, D) * .7;
     Object.assign(sol.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 120 });
@@ -572,20 +669,37 @@ function iniciar(caja) {
   addEventListener('pointermove', e => {
     if (arr) { const dx = e.clientX - arr.x; if (Math.abs(dx) > 4) arr.mov = true; if (arr.mov) { rotObjetivo = arr.r + dx * .008; ultimaInteraccion = performance.now() / 1000; pedir(); } }
   });
-  addEventListener('pointerup', () => { arr = null; });
+  addEventListener('pointerup', e => {
+    if (arr && !arr.mov && e.target === lienzo) nombrar(e, true);
+    arr = null;
+  });
   const tip = document.createElement('div'); tip.className = 'vista-tip'; caja.append(tip);
   const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+  let tipT = 0;
+  function nombrar(e, fijo) {
+    const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pt, cam);
+    const hit = ray.intersectObjects([...vivos.values()], true).find(h => h.object.isMesh);
+    let o = hit && hit.object; while (o && !o.userData.nombre) o = o.parent;
+    clearTimeout(tipT);
+    if (o) { tip.textContent = o.userData.nombre; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.opacity = 1; if (fijo) tipT = setTimeout(() => { tip.style.opacity = 0; }, 2200); }
+    else tip.style.opacity = 0;
+  }
   if (matchMedia('(hover: hover)').matches) {
-    lienzo.addEventListener('pointermove', e => {
-      if (arr && arr.mov) { tip.style.opacity = 0; return; }
-      const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(pt, cam);
-      const hit = ray.intersectObjects([...vivos.values()], true).find(h => h.object.isMesh);
-      let o = hit && hit.object; while (o && !o.userData.nombre) o = o.parent;
-      if (o) { tip.textContent = o.userData.nombre; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.opacity = 1; lienzo.style.cursor = 'grab'; }
-      else tip.style.opacity = 0;
-    });
+    lienzo.addEventListener('pointermove', e => { if (arr && arr.mov) { tip.style.opacity = 0; return; } nombrar(e, false); });
     lienzo.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
+  }
+  if (!FOTOS && caja.dataset.controles !== 'no') {
+    const ic = { izq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 7"/><path d="M4 4v5h5"/></svg>', der: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 1 0-1 7"/><path d="M20 4v5h-5"/></svg>' };
+    const ctrl = document.createElement('div'); ctrl.className = 'vista-ctrl';
+    ctrl.innerHTML = `<button type="button" data-girar="1" aria-label="Girar a la izquierda">${ic.izq}</button><button type="button" data-girar="-1" aria-label="Girar a la derecha">${ic.der}</button><button type="button" data-arriba aria-pressed="false">Ver desde arriba</button>`;
+    caja.append(ctrl);
+    ctrl.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.girar) rotObjetivo += +b.dataset.girar * Math.PI / 4;
+      else { const arriba = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', arriba); elObj = arriba ? 1.5 : .6; }
+      ultimaInteraccion = performance.now() / 1000; pedir();
+    });
   }
 
   /* ---------- bucle ---------- */
@@ -612,19 +726,40 @@ function iniciar(caja) {
     rotar += (rotObjetivo + balanceo - rotar) * (quieto ? 1 : .06);
     mundo.rotation.y = rotar;
     zoom += (objetivo - zoom) * (quieto ? 1 : .1);
+    if (Math.abs(elObj - EL) > .001) { EL += (elObj - EL) * (quieto ? 1 : .12); ponerCam(); encuadrar(); mover = true; }
     if (Math.abs(objetivo - zoom) > .002 || !quieto) mover = true;
     if (mover) { ajustarCamara(); renderer.render(escena, cam); pendiente = false; }
   }
   requestAnimationFrame(cuadro);
 
-  document.addEventListener('cn:fiesta', e => aplicar(e.detail));
-  if (window.CN_FIESTA) aplicar(window.CN_FIESTA);
+  if (FOTOS) return fotografiar();
+  document.addEventListener(EV, e => aplicar(e.detail));
+  if (window[GLOBAL]) aplicar(window[GLOBAL]);
+
+  /* ---------- modo fotos: cada objeto solo, para la propuesta de medidas ---------- */
+  function fotografiar() {
+    const d = window.CN_FOTOS3D; if (!d) return;
+    renderer.setSize(520, 380, false); caja.style.width = '520px'; caja.style.height = '380px';
+    d.items.forEach(it => {
+      const img = document.querySelector(`[data-foto3d="${it.id}"]`); if (!img) return;
+      [...mundo.children].forEach(c => mundo.remove(c)); piso = null; decoGlobal = null;
+      const plan = { W: it.w, H: it.d, globales: {}, objetos: [] };
+      armarPiso(plan, { lugar: '' }, d.pal);
+      const g = crear({ ...it, x: 0, z: 0, o: it.o || {} }, d.pal); mundo.add(g);
+      g.traverse(c => (c.userData.ticks || []).forEach(f => f(1.2)));
+      medidas = { fw: it.w + .8, fd: it.d + .8, alto: Math.max(2, it.alto || 2.5) };
+      rotar = rotObjetivo = 0; mundo.rotation.y = 0; encuadrar(true); ajustarCamara();
+      renderer.render(escena, cam);
+      img.src = renderer.domElement.toDataURL('image/png');
+    });
+    caja.dataset.estado = 'fotos-listas';
+  }
 }
 
 /* sin 3D: plano desde arriba con los mismos datos */
 function respaldo(caja) {
   caja.dataset.estado = 'plano';
   const pintar = d => { if (d && d.plan && window.PLAN_FIESTA) caja.innerHTML = window.PLAN_FIESTA.svg(d.plan, d.pal); };
-  document.addEventListener('cn:fiesta', e => pintar(e.detail));
-  pintar(window.CN_FIESTA);
+  document.addEventListener(caja.dataset.evento || 'cn:fiesta', e => pintar(e.detail));
+  pintar(window[caja.dataset.global || 'CN_FIESTA']);
 }

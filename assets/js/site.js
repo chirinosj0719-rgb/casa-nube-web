@@ -1,6 +1,7 @@
 /* Casa Nube · sitio · interacción (sin librerías)
    v4 (08/12/2026): referencias leapcreativestudio.com y livenationentertainment.com.
    v5 (11/12/2026): banderines, ideas de temáticas y "Arma tu fiesta" (armar.js + vista3d.js).
+   v6 (11/12/2026): fiestas de ejemplo con vista previa 3D (ejemplos.js), paso a paso y toldo que rebota.
    Toldo que se recoge en la portada, carrusel de fotos con miniaturas, foto que sigue al cursor en los
    servicios y fotos del evento que entran a distintas velocidades al bajar (sin secuestrar el scroll).
    ?estatico o prefers-reduced-motion apagan el movimiento. */
@@ -50,7 +51,7 @@
     const fr = parseFloat(getComputedStyle(raiz).getPropertyValue('--franja')) || 58;
     let n = Math.max(7, Math.round((el.clientWidth || innerWidth) / fr));
     if (n % 2 === 0) n++;
-    if (el.children.length !== n) el.innerHTML = Array.from({ length: n }, (_, k) => `<i style="--k:${k}"></i>`).join('');
+    if (el.children.length !== n) el.innerHTML = Array.from({ length: n }, (_, k) => `<i style="--k:${k};--dk:${Math.abs(k - (n - 1) / 2)}"></i>`).join('');
   };
   toldos.forEach(armarToldo);
   let anchoAntes = innerWidth;
@@ -206,41 +207,41 @@
     }));
   });
 
-  /* planos que se cambian */
-  $$('[data-planos]').forEach(caja => {
-    if (!window.PLANOS) return;
-    const chips = $('.chips', caja), lam = $('.planos-svg', caja), dat = $('.planos-datos', caja), tit = $('.planos-tit', caja), nota = $('.planos-nota', caja);
-    chips.innerHTML = PLANOS.CASOS.map((c, i) => `<button class="chip" type="button" aria-pressed="${i === 1}" data-id="${c.id}">${c.titulo}</button>`).join('');
-    const pinta = id => {
-      const c = PLANOS.CASOS.find(x => x.id === id), d = PLANOS.datos(c);
-      lam.classList.add('cambia');
-      setTimeout(() => {
-        lam.innerHTML = PLANOS.svg({ ...c, acento: '#2E6BA8', jardin: /jard|campestre/i.test(c.lugar) });
-        lam.classList.remove('cambia');
-      }, quieto ? 0 : 220);
-      if (tit) tit.textContent = c.titulo;
-      if (nota) nota.textContent = `${c.lugar}. ${c.nota}`;
-      dat.innerHTML = `<div><b>~${d.W} × ${d.H} m</b>espacio de referencia</div><div><b>${d.juegos}</b>${d.juegos > 1 ? 'juegos' : 'juego'}</div><div><b>${d.carritos}</b>${d.carritos > 1 ? 'carritos' : 'carrito'}</div><div><b>${d.staff}</b>personas del equipo</div>`;
+  /* fiestas de ejemplo (ejemplos.js): una sola vista previa 3D que cambia con cada pestaña */
+  $$('[data-ejemplos]').forEach(caja => {
+    if (!window.EJEMPLOS || !window.PLAN_FIESTA || !window.CATALOGO) return;
+    const tabs = $('[data-ej-tabs]', caja), tit = $('[data-ej-tit]', caja), dat = $('[data-ej-datos]', caja), num = $('[data-ej-num]', caja), inc = $('[data-ej-incluye]', caja), btn = $('[data-ej-boton]', caja), info = $('.ej-info', caja);
+    const COL = { show: '#FFC83D', disfraces: '#FF7DB0', juegos: '#3FCF9B', deco: '#4A9BEA', comida: '#FF8A3D', musica: '#A98BF0', foto: '#FFC83D', momentos: '#FF7DB0', recuerdos: '#3FCF9B', servicios: '#4A9BEA' };
+    tabs.innerHTML = EJEMPLOS.map((e, i) => `<button class="chip" type="button" role="tab" aria-selected="${i === 0}" aria-controls="ejPanel" data-id="${e.id}">${e.titulo}</button>`).join('');
+    const m2 = a => (a > 300 ? Math.round(a / 50) * 50 : Math.round(a / 10) * 10);
+    const pinta = (id, primera) => {
+      const ej = EJEMPLOS.find(x => x.id === id); if (!ej) return;
+      const E = JSON.parse(JSON.stringify(ej.E)), plan = PLAN_FIESTA.armar(E), pal = PLAN_FIESTA.paleta(E);
+      const cambiar = () => {
+        tit.textContent = ej.titulo; dat.textContent = ej.datos;
+        num.innerHTML = `<div><b>~${m2(plan.area)} m²</b>de espacio</div><div><b>${plan.mesasN + plan.mesasP}</b>mesas</div><div><b>${plan.staff}</b>del equipo</div>`;
+        inc.innerHTML = Object.keys(E.sel).map(k => { const it = CATALOGO.item(k); if (!it) return ''; const v = E.sel[k]; return `<li style="--cc:${COL[it.cat] || '#FFC83D'}">${Array.isArray(v) && it.tipos ? `${it.n}: ${v.join(', ').toLowerCase()}` : it.n}</li>`; }).join('');
+        btn.href = `cotiza.html?ej=${ej.id}`; $('span', btn).textContent = ej.boton;
+        info.classList.remove('cambia');
+      };
+      if (primera || quieto) cambiar(); else { info.classList.add('cambia'); setTimeout(cambiar, 200); }
+      window.CN_EJEMPLO = { E, plan, pal };
+      document.dispatchEvent(new CustomEvent('cn:ejemplo', { detail: window.CN_EJEMPLO }));
     };
-    chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $$('.chip', chips).forEach(x => x.setAttribute('aria-pressed', x === b)); pinta(b.dataset.id); });
-    pinta(PLANOS.CASOS[1].id);
+    tabs.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || b.getAttribute('aria-selected') === 'true') return; $$('.chip', tabs).forEach(x => x.setAttribute('aria-selected', x === b)); pinta(b.dataset.id); });
+    tabs.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const l = $$('.chip', tabs), i = l.findIndex(x => x.getAttribute('aria-selected') === 'true'), n = l[(i + (e.key === 'ArrowRight' ? 1 : l.length - 1)) % l.length];
+      n.focus(); n.click();
+    });
+    const ini = (location.hash.match(/^#ej-([a-z]+)/) || [])[1];
+    const b0 = ini && $(`.chip[data-id="${ini}"]`, tabs);
+    if (b0) $$('.chip', tabs).forEach(x => x.setAttribute('aria-selected', x === b0));
+    pinta(b0 ? ini : EJEMPLOS[0].id, true);
   });
 
-  /* fiestas de ejemplo */
-  $$('[data-ejemplos]').forEach(caja => {
-    if (!window.EJ || !window.PLANOS) return;
-    const casos = Object.fromEntries(PLANOS.CASOS.map(c => [c.id, c]));
-    caja.innerHTML = EJ.map(e => {
-      const c = casos[e.caso], t = TEMAS[e.tema];
-      return `<article class="ejemplo reveal" id="ej-${e.tema}">
-        <div class="ej-ilu">${t.svg({ w: 600 })}</div>
-        <div class="ej-txt"><p class="eti">${t.nombre} · ${c.titulo}</p><h3 class="ej-tit">${e.nombre}</h3><p class="ej-lugar">${e.lugar} · nombre de ejemplo</p><p>${e.intro}</p>
-          <ul class="lista-check">${e.incluye.map(x => `<li>${x}</li>`).join('')}<li>Catering y bebidas a cargo del equipo de Casa Nube</li></ul>
-          <details class="ej-plano"><summary>Ver el plano</summary>${PLANOS.svg({ ...c, acento: '#2E6BA8', jardin: /jard|club|campestre/i.test(e.lugar) })}</details>
-          <div class="acciones" style="margin-top:22px"><a class="btn" href="cotiza.html?tema=${e.tema}">Quiero una así ${flecha}</a></div></div></article>`;
-    }).join('');
-    $$('.reveal', caja).forEach(el => io.observe(el));
-  });
+  /* paso a paso: la línea se dibuja y los círculos aparecen uno tras otro */
+  $$('[data-pasos]').forEach(el => io.observe(el));
 
   window.CN = { $, $$, io, quieto, flecha, CFG };
 })();
