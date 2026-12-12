@@ -138,8 +138,10 @@
   const tarjeta = (f, g) => {
     const subs = f.subs.filter(([id]) => paraDe(f.id + '-' + id) === g);
     if (!subs.length) return '';
+    // Al pasar el cursor, la burbuja grande se abre y muestra la ilustración de la temática (pedido del dueño, 12/12)
+    const ilus = window.TEMAS_ILUS && TEMAS_ILUS[f.id] ? TEMAS_ILUS[f.id].svg({}).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ').replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true" focusable="false"') : '';
     return `<article class="tarj-tema" id="${f.id}-${g}">
-      <a class="tt-arte" href="paquetes.html?p=${f.id}-${subs[0][0]}" style="${subs[0][2].map((c, i) => `--t${i}:${c}`).join(';')}" aria-label="${esc(f.n)}: ${esc(subs[0][1])}"><i class="bur"></i><i class="bur"></i><i class="bur"></i></a>
+      <a class="tt-arte" href="paquetes.html?p=${f.id}-${subs[0][0]}" style="${subs[0][2].map((c, i) => `--t${i}:${c}`).join(';')}" aria-label="${esc(f.n)}: ${esc(subs[0][1])}">${ilus ? `<span class="tt-ilus">${ilus}</span>` : ''}<i class="bur"></i><i class="bur"></i><i class="bur"></i></a>
       <b>${esc(f.n)}</b><span class="tt-ed">${f.edades}</span>
       <p class="tt-subs">${subs.map(([id, n]) => `<a href="paquetes.html?p=${f.id}-${id}">${esc(n)}</a>`).join('')}</p></article>`;
   };
@@ -147,6 +149,19 @@
     el.innerHTML = GRUPOS.map(([g, , tit]) => `<div class="tem-grupo" data-para="${g}" id="para-${g}">
       <h3 class="tem-para">${tit}</h3>
       <div class="grilla-temas">${FAM.filter(f => f.edades).map(f => tarjeta(f, g)).join('')}</div></div>`).join('');
+    // Con cursor, la burbuja se abre al pasar por la tarjeta (la primera vez revienta en un poco de confeti).
+    // En celular no hay cursor: se abre sola cuando la tarjeta llega al centro de la pantalla.
+    const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $$('.tarj-tema', el).forEach(t => t.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || t.dataset.reventada || !window.CNConfeti) return;
+      t.dataset.reventada = '1';
+      const b = $('.bur', t), r = b && b.getBoundingClientRect();
+      if (r) CNConfeti.lanzar(r.left + r.width / 2, r.top + r.height / 2, { n: 16, fuerza: .32, abre: Math.PI * 2 });
+    }));
+    if (!quieto && matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      const ver = new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('abierta', x.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
+      $$('.tarj-tema', el).forEach(t => ver.observe(t));
+    }
   });
 
   const raiz = $('[data-paquetes]');

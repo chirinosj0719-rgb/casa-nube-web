@@ -176,6 +176,47 @@
         <path d="M176 330v-44a24 24 0 0 1 48 0v44z" fill="#9C8CDB"/><circle cx="200" cy="196" r="14" fill="${P.mante}"/><circle cx="97" cy="230" r="10" fill="${P.mante}"/><circle cx="303" cy="230" r="10" fill="${P.mante}"/>
         <path d="M-10 330H410V410H-10z" fill="#BFE0B5"/><path d="M150 330q50 30 100 0" fill="none" stroke="#A3CF97" stroke-width="10"/>`, { ...o, label: 'Fiesta reino encantado' });
     } },
+    /* v9 (12/12): las tres que faltaban para las tarjetas de Temáticas. Personajes es un escenario con telón y estrella:
+       nunca un personaje con licencia. */
+    granja: { nombre: 'Granja', edades: '1 a 4 años', colores: ['#E5484D', P.mante, '#6DBB7A', P.blanco], svg: o => {
+      const valla = Array.from({ length: 9 }, (_, i) => -6 + i * 52).filter(x => x < 110 || x > 280).map(x => `<rect x="${x}" y="282" width="12" height="52" rx="5" fill="${P.papel}"/>`).join('');
+      return wrap('#CFE6F7', `<circle cx="322" cy="78" r="36" fill="${P.mante}"/>${nubeF(86, 84, .85)}${nubeF(236, 52, .55, P.blanco, .9)}
+        <path d="M-10 250Q90 196 200 236T410 222V410H-10z" fill="#A9D79F"/><path d="M-10 286Q120 250 230 276T410 270V410H-10z" fill="#8CC97F"/>
+        <rect x="128" y="176" width="144" height="134" fill="#E5484D"/><path d="M112 184L200 112L288 184z" fill="#B8323A"/>
+        <rect x="182" y="150" width="36" height="30" rx="4" fill="${P.papel}"/><path d="M200 150v30M182 165h36" stroke="#B8323A" stroke-width="4"/>
+        <rect x="168" y="236" width="64" height="74" fill="#B8323A"/><path d="M174 242l52 62M226 242l-52 62" stroke="${P.papel}" stroke-width="7" stroke-linecap="round"/>
+        <rect x="140" y="196" width="24" height="24" rx="3" fill="${P.papel}"/><rect x="236" y="196" width="24" height="24" rx="3" fill="${P.papel}"/>
+        ${valla}<rect x="-10" y="294" width="132" height="10" rx="5" fill="${P.papel}"/><rect x="-10" y="316" width="132" height="10" rx="5" fill="${P.papel}"/>
+        <rect x="282" y="294" width="140" height="10" rx="5" fill="${P.papel}"/><rect x="282" y="316" width="140" height="10" rx="5" fill="${P.papel}"/>
+        <rect x="40" y="306" width="64" height="40" rx="8" fill="#F2C94C"/><path d="M46 318h52M46 332h52" stroke="#D9A93A" stroke-width="3"/>
+        <ellipse cx="318" cy="344" rx="30" ry="6" fill="#6FAE63" opacity=".6"/><circle cx="318" cy="318" r="24" fill="#FFD45C"/><circle cx="332" cy="300" r="15" fill="#FFD45C"/>
+        <path d="M345 300l12 4-12 5z" fill="#F2994A"/><circle cx="336" cy="296" r="2.6" fill="${P.tinta}"/><path d="M302 314q12 10 22 0" fill="none" stroke="#F2B53C" stroke-width="4" stroke-linecap="round"/>`, { ...o, label: 'Fiesta de granja' });
+    } },
+    personajes: { nombre: 'Personajes', edades: '2 a 8 años', colores: ['#E5484D', P.mante, P.tinta, P.blanco], svg: o => {
+      const festón = Array.from({ length: 9 }, (_, i) => `<circle cx="${i * 50}" cy="40" r="30" fill="#C8333B"/>`).join('');
+      return wrap('#23365C', `<path d="M150 -10h100l110 330H40z" fill="#FFF3C4" opacity=".16"/>
+        ${confeti(29, 22, [P.mante, '#FF7DB0', P.blanco, '#84C4FF'], [60, 60, 280, 200])}
+        <polygon points="${estrella(200, 186, 70, 30)}" fill="${P.mante}"/><polygon points="${estrella(200, 186, 34, 15)}" fill="#FFE9A8"/>
+        <polygon points="${estrella(110, 132, 14, 6)}" fill="${P.papel}"/><polygon points="${estrella(296, 116, 11, 5)}" fill="${P.papel}"/>
+        <path d="M-10 0H96Q86 150 120 300Q60 322 -10 318z" fill="#E5484D"/><path d="M410 0H304Q314 150 280 300Q340 322 410 318z" fill="#E5484D"/>
+        <path d="M30 20Q34 170 64 304" fill="none" stroke="#C8333B" stroke-width="8" stroke-linecap="round"/><path d="M370 20Q366 170 336 304" fill="none" stroke="#C8333B" stroke-width="8" stroke-linecap="round"/>
+        <rect x="-10" y="0" width="420" height="40" fill="#C8333B"/>${festón}
+        <rect x="-10" y="300" width="420" height="40" fill="#C1773F"/><rect x="-10" y="336" width="420" height="80" fill="#8E5530"/>
+        <ellipse cx="200" cy="312" rx="96" ry="10" fill="#FFF3C4" opacity=".35"/>`, { ...o, label: 'Fiesta de personajes' });
+    } },
+    baby: { nombre: 'Baby shower', edades: '', colores: ['#BFDDF5', '#F7D9E3', P.blanco, '#E7D3B0'], svg: o => {
+      const body = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 0L-14 -8Q0 6 14 -8L34 0L46 24L26 32L24 22V66Q24 78 12 78H6Q0 68 -6 78H-12Q-24 78 -24 66V22L-26 32L-46 24z" fill="${c}"/><circle cx="0" cy="30" r="4" fill="${P.papel}" opacity=".9"/><circle cx="0" cy="44" r="4" fill="${P.papel}" opacity=".9"/><rect x="-16" y="-16" width="7" height="16" rx="2" fill="#E7D3B0"/><rect x="9" y="-16" width="7" height="16" rx="2" fill="#E7D3B0"/></g>`;
+      const globo = (x, y, c) => `<path d="M${x} ${y + 36}q-6 30 6 60" fill="none" stroke="${P.tinta}" stroke-opacity=".3" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="26" ry="32" fill="${c}"/><path d="M${x - 5} ${y + 32}h10l-5 7z" fill="${c}"/><ellipse cx="${x - 9}" cy="${y - 12}" rx="6" ry="9" fill="#fff" opacity=".55"/>`;
+      return wrap('#EAF3FC', `${confeti(31, 18, ['#F7B6D2', '#BFDDF5', '#FFE38A'], [0, 0, 400, 140])}
+        <path d="M-10 96Q200 170 410 96" fill="none" stroke="${P.tinta}" stroke-opacity=".3" stroke-width="2.5"/>
+        ${body(96, 124, .95, '#BFDDF5')}${body(204, 140, 1.15, '#F7B6D2')}${body(310, 122, .85, '#FFE38A')}
+        ${globo(342, 250, '#F7B6D2')}${globo(300, 276, '#BFDDF5')}${globo(66, 262, '#FFE38A')}
+        ${nubeF(70, 372, 1.9, P.blanco)}${nubeF(220, 384, 2.3, P.blanco)}${nubeF(360, 370, 1.7, P.blanco)}`, { ...o, label: 'Baby shower' });
+    } },
   };
+  // Granja, personajes y baby shower solo ilustran las tarjetas de Temáticas: el armador sigue con sus temáticas de siempre.
+  const SOLO_TARJETA = {};
+  ['granja', 'personajes', 'baby'].forEach(k => { SOLO_TARJETA[k] = TEMAS[k]; delete TEMAS[k]; });
+  window.TEMAS_ILUS = { ...TEMAS, ...SOLO_TARJETA };
   window.TEMAS = TEMAS; window.TEMAS_UTIL = { confeti, banderines, nubeF, estrella, P };
 })();

@@ -719,10 +719,31 @@ textarea.inp { border-radius: 26px; padding-top: 16px; min-height: 110px; resize
 .tarj-tema .tt-arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .25)); pointer-events: none; }
 .tarj-tema:hover .tt-arte { background-position: 100% 60%; }
 .tarj-tema .tt-arte .bur { position: absolute; --s: 34%; left: 54%; top: 16%; animation: flota 6s ease-in-out infinite alternate; }
-.tarj-tema .tt-arte .bur:nth-child(2) { --s: 17%; left: 20%; top: 52%; animation-delay: -2s; }
-.tarj-tema .tt-arte .bur:nth-child(3) { --s: 10%; left: 40%; top: 24%; animation-delay: -4s; }
-.tarj-tema:nth-child(3n+2) .tt-arte .bur:first-child { left: 12%; top: 22%; } .tarj-tema:nth-child(3n+2) .tt-arte .bur:nth-child(2) { left: 66%; top: 56%; }
-.tarj-tema:nth-child(3n) .tt-arte .bur:first-child { left: 38%; top: 38%; --s: 40%; } .tarj-tema:nth-child(3n) .tt-arte .bur:nth-child(3) { left: 80%; top: 14%; }
+.tarj-tema .tt-arte .bur:nth-of-type(2) { --s: 17%; left: 20%; top: 52%; animation-delay: -2s; }
+.tarj-tema .tt-arte .bur:nth-of-type(3) { --s: 10%; left: 40%; top: 24%; animation-delay: -4s; }
+.tarj-tema:nth-child(3n+2) .tt-arte .bur:first-of-type { left: 12%; top: 22%; } .tarj-tema:nth-child(3n+2) .tt-arte .bur:nth-of-type(2) { left: 66%; top: 56%; }
+.tarj-tema:nth-child(3n) .tt-arte .bur:first-of-type { left: 38%; top: 38%; --s: 40%; } .tarj-tema:nth-child(3n) .tt-arte .bur:nth-of-type(3) { left: 80%; top: 14%; }
+/* La burbuja se abre (v9, pedido del dueño: "que al pasar el cursor aparezca una ilustración de la temática, no que solo queden burbujas").
+   La ilustración (temas.js) crece en círculo desde el centro de la burbuja grande (--ox, --oy) y las burbujas revientan.
+   Con cursor: al pasar por la tarjeta o al llegar con el teclado. En celular: .abierta cuando la tarjeta está al centro (paquetes.js). */
+.tarj-tema .tt-arte { --ox: 71%; --oy: 39%; }
+.tarj-tema:nth-child(3n+2) .tt-arte { --ox: 29%; --oy: 45%; }
+.tarj-tema:nth-child(3n) .tt-arte { --ox: 58%; --oy: 65%; }
+.tarj-tema .tt-ilus { position: absolute; inset: 0; z-index: 1; clip-path: circle(0% at var(--ox) var(--oy)); transition: clip-path .85s var(--sal); }
+.tarj-tema .tt-ilus svg { width: 100%; height: 100%; transform: scale(1.12); transition: transform 1.1s var(--sal); }
+.tarj-tema .tt-arte .bur { z-index: 2; transition: scale .5s var(--sal), opacity .35s; }
+.tarj-tema .tt-arte::after { z-index: 3; transition: opacity .5s; }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-ilus { clip-path: circle(105% at var(--ox) var(--oy)); }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-ilus svg { transform: scale(1.02); }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-arte .bur { scale: 1.5; opacity: 0; }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-arte::after { opacity: .45; }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-arte .bur:nth-of-type(2) { transition-delay: .06s; }
+.tarj-tema:is(:hover, :focus-within, .abierta) .tt-arte .bur:nth-of-type(3) { transition-delay: .12s; }
+@media (prefers-reduced-motion: reduce) {
+  .tarj-tema .tt-ilus { clip-path: none; opacity: 0; transition: opacity .3s; }
+  .tarj-tema:is(:hover, :focus-within) .tt-ilus { clip-path: none; opacity: 1; }
+  .tarj-tema .tt-ilus svg, .tarj-tema:is(:hover, :focus-within) .tt-ilus svg { transform: none; }
+}
 .tt-subs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; font-size: 15px; line-height: 1.3; }
 .tt-subs a { color: var(--texto); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color .25s, background-size .4s var(--sal); }
 .tt-subs a:first-child { font-weight: 600; color: var(--noche); }
