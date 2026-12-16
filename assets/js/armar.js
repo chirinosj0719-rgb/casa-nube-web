@@ -23,6 +23,9 @@ addEventListener('DOMContentLoaded', function () {
   try { Object.assign(E, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) { /* sin almacenamiento */ }
   delete E.distrito; // ya no se pregunta: Casa Nube va a donde sea la fiesta
   if (K.migrar) K.migrar(E.sel);
+  // v10: Casa Nube ya no hace fiestas en parques ni tramita permisos; lo guardado de antes se limpia
+  if (E.lugar === 'parque') E.lugar = '';
+  Object.keys(E.sel).forEach(k => { if (!K.item(k)) delete E.sel[k]; });
 
   const q = new URLSearchParams(location.search), añadidos = [];
   let aviso0 = '';
@@ -54,12 +57,17 @@ addEventListener('DOMContentLoaded', function () {
     el.innerHTML = lista.map(([v, txt, extra]) => `<div class="op"><input type="radio" name="${nombre}" id="${nombre}-${esc(v)}" value="${esc(v)}"${String(actual) === String(v) ? ' checked' : ''}><label for="${nombre}-${esc(v)}">${txt}${extra ? `<small>${extra}</small>` : ''}</label></div>`).join('');
   };
   radios($('[data-eventos]'), 'evento', K.eventos.map(x => [x.id, x.n]), E.evento);
-  radios($('[data-edades]'), 'edad', Array.from({ length: 10 }, (_, i) => [i + 1, i + 1]), E.edad);
+  // v10: de 1 a 12 años y "13 a más" (el dueño pidió temáticas para los más grandes)
+  radios($('[data-edades]'), 'edad', Array.from({ length: 12 }, (_, i) => [i + 1, i + 1]).concat([[13, '13 a más']]), E.edad);
   radios($('[data-lugares]'), 'lugar', K.lugares.map(x => [x.id, x.n]), E.lugar);
   radios($('[data-tamanos]'), 'tamano', K.tamanos.map(x => [x.id, x.n, x.d]), E.tamano);
   radios($('[data-contacto]'), 'contacto', [['WhatsApp', 'Por WhatsApp'], ['Llamada', 'Que me llamen']], E.contacto);
   radios($('[data-horario]'), 'horario', [['Mañana', 'Mañana'], ['Tarde', 'Tarde'], ['Noche', 'Noche']], E.horario);
   ['peque', 'fecha', 'tema', 'nombre', 'telefono', 'notas', 'ninos', 'adultos'].forEach(n => { if (form.elements[n]) form.elements[n].value = E[n]; });
+
+  // v10: los modelos para empezar (ejemplos.js); cada botón recarga el armador con ese modelo (?ej=)
+  const modelos = $('[data-modelos]');
+  if (modelos && window.EJEMPLOS) { $('[data-modelos-lista]', modelos).innerHTML = EJEMPLOS.map(x => `<a class="chip" href="?ej=${x.id}">${esc(x.corto || x.titulo)}</a>`).join(''); modelos.hidden = false; }
 
   // temáticas ilustradas (temas.js) e ideas según la celebración y la edad
   const temasOp = $('[data-temas-op]');
@@ -67,9 +75,10 @@ addEventListener('DOMContentLoaded', function () {
   const ideasEl = $('[data-ideas-armar]');
   const esBebe = () => E.evento === 'baby' || E.evento === 'revelacion' || E.evento === 'bautizo';
   const pintarIdeas = () => {
-    const g = esBebe() ? 'baby' : (E.edad && +E.edad <= 2) ? 'bebes' : (E.edad && +E.edad >= 8) ? 'grandes' : 'ninos';
+    // v10: grupos de ideas por edad (hasta 5, de 6 a 9, de 10 a más) y el bautizo aparte del baby shower
+    const g = esBebe() ? (E.evento === 'bautizo' ? 'bautizo' : 'baby') : (E.edad && +E.edad <= 5) ? 'bebes' : (E.edad && +E.edad >= 10) ? 'grandes' : 'ninos';
     ideasEl.innerHTML = K.ideas[g].map(([n, c]) => `<button type="button" class="idea" data-tema="${esc(n)}"><i>${c.slice(0, 2).map(x => `<b style="background:${x}"></b>`).join('')}</i>${esc(n)}</button>`).join('');
-    (temasOp.closest('[data-temas-bloque]') || temasOp).hidden = g === 'baby';
+    (temasOp.closest('[data-temas-bloque]') || temasOp).hidden = g === 'baby' || g === 'bautizo';
     marcarTema();
   };
   const marcarTema = () => {
@@ -109,7 +118,7 @@ addEventListener('DOMContentLoaded', function () {
       b.hidden = !!fuera; if (fuera) ocultos++;
     });
     if (edad) {
-      $('span', filtro).textContent = verTodo ? `Todas las opciones, también las que no son para ${edad} ${edad === 1 ? 'año' : 'años'}` : `Opciones para ${edad} ${edad === 1 ? 'año' : 'años'}${ocultos ? ` · ${ocultos} ${ocultos === 1 ? 'oculta' : 'ocultas'}` : ''}`;
+      $('span', filtro).textContent = verTodo ? `Todas las opciones, también las que no son para ${edadTxt(edad)}` : `Opciones para ${edadTxt(edad)}${ocultos ? ` · ${ocultos} ${ocultos === 1 ? 'oculta' : 'ocultas'}` : ''}`;
       $('button', filtro).textContent = verTodo ? 'Solo para su edad' : 'Ver todo';
       $('button', filtro).setAttribute('aria-pressed', verTodo);
       $('button', filtro).hidden = !ocultos && !verTodo;
@@ -158,13 +167,26 @@ addEventListener('DOMContentLoaded', function () {
     const ev = nombreEvento();
     return E.peque ? `${ev} de ${E.peque}` : ev;
   };
+  const edadTxt = e => +e >= 13 ? '13 años a más' : `${e} ${+e === 1 ? 'año' : 'años'}`;
   const fechaTxt = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
 
   const tit = $('#vistaTit'), sub = $('#vistaSub'), datos = $('#vistaDatos'), lista = $('#vistaLista'), nEl = $('#vistaN'), barra = $('#barraVista');
   /* v8: medidor de espacio (reemplaza al aviso de colores "¡Te estás pasando!"). Una barra en escala logarítmica de
      30 a 3.500 m², una marca en el tamaño que eligió la familia, el número que cuenta y una sola línea tranquila. */
-  datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div>';
+  datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div><div class="vista-precio" hidden><p><b></b><span>Cotización estimada</span></p><small></small></div>';
   const med = $('.medidor', datos), medNum = $('.medidor-cab b', datos), medMarca = $('.medidor-barra em', datos), medTxt = $('.medidor p', datos), cifras = [...datos.querySelectorAll('.vista-cifras > div')];
+  /* v10 (pedido del dueño, 15/12): rango de precio ESTIMADO de lo elegido. Sale de precios.js, que ya trae los rangos
+     de venta calculados (sin proveedores ni costos). Lo que no tiene precio publicado se cotiza en la propuesta. */
+  const precioEl = $('.vista-precio', datos), PR = window.CN_PRECIOS;
+  let estimado = null;
+  const pintarPrecio = () => {
+    estimado = PR ? PR.estimar(E.sel, K) : null;
+    precioEl.hidden = !estimado || !estimado.n;
+    if (precioEl.hidden) return;
+    $('b', precioEl).textContent = estimado.lo === estimado.hi ? PR.soles(estimado.lo) : `${PR.soles(estimado.lo)} – ${PR.soles(estimado.hi)}`;
+    const aparte = estimado.cotizar.length ? ` ${estimado.cotizar.length === 1 ? 'Se cotiza aparte' : 'Se cotizan aparte'}: ${estimado.cotizar.slice(0, 4).map(x => x.toLowerCase()).join(', ')}${estimado.cotizar.length > 4 ? ' y más' : ''}.` : '';
+    $('small', precioEl).textContent = `De lo que tiene precio publicado. El precio final se confirma en la propuesta, con la coordinación y el mobiliario.${aparte}`;
+  };
   const posM2 = a => Math.max(.02, Math.min(1, Math.log(Math.max(a, 30) / 30) / Math.log(3500 / 30)));
   let m2Antes = 0, m2Raf = 0;
   const contar = (a, b) => {
@@ -179,7 +201,7 @@ addEventListener('DOMContentLoaded', function () {
     // encabezado de la vista previa
     tit.textContent = titulo();
     const partes = [];
-    if (E.evento === 'cumple' && E.edad) partes.push(`${E.edad} ${+E.edad === 1 ? 'año' : 'años'}`);
+    if (E.evento === 'cumple' && E.edad) partes.push(`${edadTxt(E.edad)}`);
     partes.push(E.tema ? `Temática: ${E.tema}` : 'Temática por elegir');
     sub.textContent = partes.join(' · ');
     $('#vista3d').style.setProperty('--f1', pal[0] + '1f'); $('#vista3d').style.setProperty('--f2', pal[1] + '2e');
@@ -198,14 +220,14 @@ addEventListener('DOMContentLoaded', function () {
     else if (plan.area <= 150) linea = 'Pide un espacio mediano, de 60 a 150 m².';
     else if (plan.area <= 300) linea = 'Pide un espacio grande, de 150 a 300 m².';
     else linea = 'Pide un espacio muy grande, de más de 300 m².';
-    if (nivel < 2 && E.lugar === 'parque') linea += ' En parques, Casa Nube tramita el permiso municipal.';
-    else if (nivel < 2 && E.lugar === 'propongan') linea += ' Casa Nube propone el local según los invitados y lo elegido.';
+    if (nivel < 2 && E.lugar === 'propongan') linea += ' Casa Nube propone el local según los invitados y lo elegido.';
     med.dataset.nivel = nivel; med.style.setProperty('--p', posM2(plan.area).toFixed(3));
     medMarca.hidden = !esp; if (esp) med.style.setProperty('--marca', posM2(esp.max).toFixed(3));
     contar(m2Antes, area); m2Antes = area;
     medTxt.innerHTML = `<span class="solo-lector">La fiesta necesita unos ${area} m². </span>${linea}`;
     cifras[0].querySelector('b').textContent = plan.mesasN + plan.mesasP + bancas; cifras[0].querySelector('span').textContent = mesasTxt;
     cifras[1].querySelector('b').textContent = plan.staff;
+    pintarPrecio();
     // lista de lo elegido
     const el = elegidos();
     nEl.textContent = el.length;
@@ -217,13 +239,14 @@ addEventListener('DOMContentLoaded', function () {
     const porCat = K.categorias.map(c => { const l = el.filter(x => x.cat === c).map(x => x.txt); if (c.id === 'comida' && E.comidaLibre) l.push(`además: ${E.comidaLibre}`); return l.length ? `• ${c.n}${c.id === 'deco' && E.estilo ? ` (estilo ${E.estilo.toLowerCase()})` : ''}: ${l.join(', ')}` : ''; }).filter(Boolean);
     const lugar = K.lugares.find(x => x.id === E.lugar), tam = K.tamanos.find(x => x.id === E.tamano);
     const filas = [
-      `• Celebración: ${nombreEvento()}${E.peque ? ` de ${E.peque}` : ''}${E.evento === 'cumple' && E.edad ? `, ${E.edad} ${+E.edad === 1 ? 'año' : 'años'}` : ''}`,
+      `• Celebración: ${nombreEvento()}${E.peque ? ` de ${E.peque}` : ''}${E.evento === 'cumple' && E.edad ? `, ${edadTxt(E.edad)}` : ''}`,
       E.fecha && `• Fecha: ${fechaTxt(E.fecha)}`,
       `• Temática: ${E.tema || 'por definir'}`,
       `• Invitados: ${E.ninos} niños${+E.adultos ? ` y ${E.adultos} adultos` : ''}`,
       `• Lugar: ${[lugar && lugar.n, tam && tam.id !== 'nose' && `espacio ${tam.n.toLowerCase()} (${tam.d})`].filter(Boolean).join(' · ') || 'por definir'}`,
       ...porCat,
       `• Vista previa: la fiesta necesita unos ${area} m² (~${Math.round(plan.W)} × ${Math.round(plan.H)} m)${[plan.mesasN && `${plan.mesasN} mesas para niños`, bancas && `${bancas} bancas de picnic`, plan.mesasP && `${plan.mesasP} mesas para adultos`].filter(Boolean).map((x, i, l) => (i ? (i === l.length - 1 ? ' y ' : ', ') : ', ') + x).join('')}`,
+      estimado && estimado.n && `• Cotización estimada en la web: ${estimado.lo === estimado.hi ? PR.soles(estimado.lo) : `${PR.soles(estimado.lo)} – ${PR.soles(estimado.hi)}`} (lo que tiene precio publicado; el resto se cotiza en la propuesta)`,
       `• Contacto: ${E.contacto === 'Llamada' ? `prefiero que me llamen${E.telefono ? ` al ${E.telefono}` : ''}` : 'por WhatsApp'}${E.horario ? `, en la ${E.horario.toLowerCase()}` : ''}`,
       E.notas && `• Notas: ${E.notas}`,
     ].filter(Boolean);

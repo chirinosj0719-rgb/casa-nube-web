@@ -26,20 +26,27 @@
   const wrap = (bg, body, o = {}) => { const id = 'tc' + (uid++); const rx = o.rx ?? 0; return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" ${o.w ? `width="${o.w}" height="${o.w}"` : ''} role="img" aria-label="${o.label || ''}"><defs><clipPath id="${id}"><rect width="400" height="400" rx="${rx}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="400" height="400" fill="${bg}"/>${body}</g></svg>`; };
 
   const TEMAS = {
-    futbol: { nombre: 'Fútbol', edades: '4 a 10 años', colores: ['#5BAE6E', P.blanco, P.tinta, P.mante], svg: o => {
-      let franjas = ''; for (let i = 0; i < 8; i++) if (i % 2) franjas += `<rect x="${i * 50}" y="0" width="50" height="400" fill="#53A466"/>`;
-      const parches = [0, 72, 144, 216, 288].map(a => { const r = a * Math.PI / 180 - Math.PI / 2; return `<polygon points="${poly(200 + 44 * Math.cos(r), 255 + 44 * Math.sin(r), 15, 5, a + 90)}" fill="${P.tinta}"/>`; }).join('');
+    futbol: { nombre: 'Fútbol', edades: '6 a 12 años', colores: ['#5BAE6E', P.blanco, P.tinta, P.mante], svg: o => {
+      // v10: la cancha en perspectiva, el arco con su red, la pelota entrando con sus líneas de velocidad y la copa
+      let franjas = ''; for (let i = 0; i < 8; i++) { const a = 40 + i * 40, b = -40 + i * 60; franjas += `<path d="M${a} 214H${a + 40}L${b + 60} 410H${b}z" fill="${i % 2 ? '#62B574' : '#57A86A'}"/>`; }
+      let red = ''; for (let i = 0; i <= 8; i++) red += `<path d="M${120 + i * 20} 132V214" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`;
+      for (let j = 0; j <= 4; j++) red += `<path d="M120 ${132 + j * 20}H280" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`;
       const cid = 'bal' + (uid++);
-      return wrap('#5BAE6E', `${franjas}
-        <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6"><circle cx="200" cy="255" r="88"/><path d="M-10 255H410"/><rect x="110" y="-10" width="180" height="80"/></g>
-        <g stroke="#fff" stroke-opacity=".55" stroke-width="2.5">${Array.from({ length: 9 }, (_, i) => `<path d="M${130 + i * 18} 0V58"/>`).join('')}${[14, 30, 46].map(y => `<path d="M128 ${y}H272"/>`).join('')}</g>
-        <path d="M128 0V60H272V0" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
-        <ellipse cx="206" cy="318" rx="58" ry="12" fill="#2F7D4F" opacity=".45"/>
-        <defs><clipPath id="${cid}"><circle cx="200" cy="255" r="58"/></clipPath></defs>
-        <circle cx="200" cy="255" r="58" fill="#fff"/><g clip-path="url(#${cid})"><polygon points="${poly(200, 255, 19, 5)}" fill="${P.tinta}"/>${parches}</g>
-        <circle cx="200" cy="255" r="58" fill="none" stroke="${P.tinta}" stroke-opacity=".15" stroke-width="3"/>
-        ${banderines(78, [P.mante, P.blanco, P.cielo], -10, 410, 10, 22)}
-        ${confeti(11, 26, [P.mante, P.blanco, P.durazno], [0, 120, 400, 280])}`, { ...o, label: 'Fiesta de fútbol' });
+      return wrap('#DCEFFC', `<circle cx="334" cy="72" r="30" fill="${P.mante}"/>${nubeF(84, 70, .8)}${nubeF(250, 52, .5)}
+        <path d="M-10 222Q90 190 200 206T410 196V240H-10z" fill="#9AD39A"/>
+        ${franjas}
+        <path d="M120 214H280" stroke="#fff" stroke-width="5"/><path d="M70 330Q200 300 330 330" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+        <rect x="120" y="132" width="160" height="82" fill="#fff" opacity=".18"/>${red}
+        <path d="M114 216V126H286V216" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+        <g transform="translate(326 236)"><path d="M-26-46H26Q28-6 0 4-28-6-26-46z" fill="#F2C94C"/><path d="M-26-38Q-48-38-44-20-40-8-20-8M26-38Q48-38 44-20 40-8 20-8" fill="none" stroke="#F2C94C" stroke-width="7"/>
+          <rect x="-7" y="2" width="14" height="18" fill="#E2AE2E"/><rect x="-22" y="18" width="44" height="14" rx="4" fill="${P.tinta}"/><polygon points="${estrella(0, -24, 11, 5)}" fill="#FFF3C4"/></g>
+        <ellipse cx="214" cy="362" rx="44" ry="9" fill="#2F7D4F" opacity=".45"/>
+        <g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"><path d="M104 274H146"/><path d="M90 300H150"/><path d="M110 326H148"/></g>
+        <defs><clipPath id="${cid}"><circle cx="208" cy="300" r="46"/></clipPath></defs>
+        <circle cx="208" cy="300" r="46" fill="#fff"/><g clip-path="url(#${cid})"><polygon points="${poly(208, 300, 15, 5)}" fill="${P.tinta}"/>
+          ${[0, 72, 144, 216, 288].map(a => { const r = a * Math.PI / 180 - Math.PI / 2; return `<polygon points="${poly(208 + Math.cos(r) * 44, 300 + Math.sin(r) * 44, 14, 5, a + 90)}" fill="${P.tinta}"/>`; }).join('')}</g>
+        <circle cx="208" cy="300" r="46" fill="none" stroke="${P.tinta}" stroke-opacity=".12" stroke-width="3"/><path d="M180 274a36 36 0 0 1 22-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+        ${banderines(26, ['#E5484D', P.papel, P.cielo, P.mante], -10, 410, 11, 16)}`, { ...o, label: 'Fiesta de fútbol' });
     } },
     espacio: { nombre: 'Espacio', edades: '4 a 10 años', colores: [P.tinta, '#6C63D9', P.mante, P.durazno], svg: o => {
       const r = rnd(7); let est = ''; for (let i = 0; i < 46; i++) est += `<circle cx="${(r() * 400).toFixed(0)}" cy="${(r() * 400).toFixed(0)}" r="${(0.8 + r() * 2).toFixed(1)}" fill="${r() > .5 ? P.mante : P.papel}" opacity="${(.5 + r() * .5).toFixed(2)}"/>`;
@@ -132,28 +139,41 @@
         ${nubeF(70, 278, 1.5)}${nubeF(330, 278, 1.5)}${nubeF(312, 92, .7, P.nube)}${nubeF(84, 120, .55, P.nube)}
         <circle cx="200" cy="100" r="0" fill="none"/>`, { ...o, label: 'Fiesta arcoíris y nubes' });
     } },
-    gamer: { nombre: 'Gamer', edades: '7 a 10 años', colores: ['#2A2350', '#6C5CE7', '#00C2A8', P.coral], svg: o => {
+    gamer: { nombre: 'Videojuegos', edades: '8 a 12 años', colores: ['#2A2350', '#6C5CE7', '#00C2A8', P.coral], svg: o => {
+      // v10: una pantalla con su mundo de píxeles (montañas, nubes, monedas y un muñequito propio, sin personajes) y el control delante
       let grilla = ''; for (let i = 0; i <= 400; i += 25) grilla += `<path d="M${i} 0V400M0 ${i}H400" stroke="#fff" stroke-opacity=".05"/>`;
-      const corazon = (x, y, s, c) => { const m = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...']; let o = ''; m.forEach((f, j) => [...f].forEach((ch, i) => { if (ch === 'X') o += `<rect x="${x + i * s}" y="${y + j * s}" width="${s}" height="${s}" fill="${c}"/>`; })); return o; };
-      return wrap('#2A2350', `${grilla}${corazon(40, 40, 8, P.coral)}${corazon(110, 40, 8, P.coral)}${corazon(180, 40, 8, '#4A4278')}
-        <g fill="${P.mante}">${[[330, 60], [350, 90], [60, 330], [340, 330]].map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="10"/>`).join('')}</g>
-        <ellipse cx="200" cy="330" rx="130" ry="14" fill="#1B1640"/>
-        <path d="M112 196Q102 158 146 158H254Q298 158 288 196L312 270Q320 312 280 306Q262 304 250 280H150Q138 304 120 306Q80 312 88 270z" fill="#6C5CE7"/>
-        <path d="M150 280H250Q262 304 280 306" fill="none" stroke="#5546C9" stroke-width="4"/>
-        <g fill="${P.papel}"><rect x="128" y="206" width="54" height="18" rx="5"/><rect x="146" y="188" width="18" height="54" rx="5"/></g>
-        <circle cx="262" cy="196" r="11" fill="#00C2A8"/><circle cx="286" cy="218" r="11" fill="${P.coral}"/><circle cx="238" cy="218" r="11" fill="${P.mante}"/><circle cx="262" cy="240" r="11" fill="${P.nube}"/>
-        <circle cx="178" cy="262" r="15" fill="#4A3DB8"/><circle cx="222" cy="262" r="15" fill="#4A3DB8"/>
-        <rect x="186" y="200" width="28" height="8" rx="4" fill="#4A3DB8"/>`, { ...o, label: 'Fiesta gamer' });
+      const px = (x, y, m, c, s = 8) => { let out = ''; m.forEach((f, j) => [...f].forEach((ch, i) => { if (ch !== '.') out += `<rect x="${x + i * s}" y="${y + j * s}" width="${s}" height="${s}" fill="${c[ch]}"/>`; })); return out; };
+      // el muñequito es una nube de píxeles con ojos (propia de Casa Nube), para no parecerse a ningún personaje de videojuego
+      const muneco = px(146, 158, ['..aaa....', '.aaaaa.a.', 'aaaaaaaaa', 'aabaaabaa', 'aaaaaaaaa', '.aacccaa.', '..a...a..'], { a: '#fff', b: P.tinta, c: P.coral }, 7);
+      const moneda = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#FFC83D"/><rect x="${x - 2}" y="${y - 5}" width="4" height="10" fill="#E2A92A"/>`;
+      return wrap('#2A2350', `${grilla}
+        <g transform="rotate(-6 200 170)"><rect x="70" y="62" width="260" height="196" rx="22" fill="#14112E"/><rect x="84" y="76" width="232" height="168" rx="10" fill="#8ED1FC"/>
+          <path d="M84 206L130 160 166 196 214 140 268 206 316 168V244H84z" fill="#3FCF9B"/><rect x="84" y="222" width="232" height="22" fill="#B7834F"/>
+          ${px(110, 92, ['.xx.', 'xxxx'], { x: '#fff' }, 8)}${px(250, 100, ['.xxx.', 'xxxxx'], { x: '#fff' }, 7)}
+          ${muneco}${moneda(240, 182)}${moneda(266, 168)}${moneda(292, 182)}
+          <rect x="182" y="268" width="36" height="18" fill="#14112E"/></g>
+        <ellipse cx="236" cy="356" rx="112" ry="12" fill="#1B1640"/>
+        <g transform="rotate(8 236 312)"><path d="M150 292Q142 260 178 260H294Q330 260 322 292L338 336Q344 366 314 362Q300 360 290 342H182Q172 360 158 362Q128 366 134 336z" fill="#6C5CE7"/>
+          <g fill="${P.papel}"><rect x="164" y="290" width="42" height="14" rx="5"/><rect x="178" y="276" width="14" height="42" rx="5"/></g>
+          <circle cx="282" cy="282" r="9" fill="#00C2A8"/><circle cx="300" cy="298" r="9" fill="${P.coral}"/><circle cx="264" cy="298" r="9" fill="${P.mante}"/><circle cx="282" cy="314" r="9" fill="#A98BF0"/></g>
+        <g fill="${P.mante}">${[[30, 40], [356, 40], [40, 320], [362, 236]].map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="10"/>`).join('')}</g>`, { ...o, label: 'Fiesta de videojuegos' });
     } },
-    piratas: { nombre: 'Piratas', edades: '4 a 8 años', colores: [P.cielo, '#A0673A', P.mante, P.tinta], svg: o => {
-      return wrap('#CFE6F2', `<circle cx="320" cy="80" r="34" fill="${P.mante}"/>${nubeF(90, 80, .9)}${nubeF(250, 130, .5)}
-        <path d="M200 70V270" stroke="#7A4E2C" stroke-width="8"/>
-        <path d="M206 84Q262 120 206 186z" fill="${P.papel}"/><path d="M194 96Q130 150 194 230z" fill="${P.papel}"/><path d="M194 96Q150 160 194 230" fill="none" stroke="#E2D8CB" stroke-width="4"/>
-        <path d="M200 70h46l-8 12 8 12h-46z" fill="${P.tinta}"/><circle cx="220" cy="80" r="5.5" fill="#fff"/><circle cx="218" cy="79" r="1.4" fill="${P.tinta}"/><circle cx="222" cy="79" r="1.4" fill="${P.tinta}"/>
-        <path d="M96 262H304L278 322H122z" fill="#A0673A"/><path d="M96 262H304" stroke="#7A4E2C" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="160" cy="288" r="8" fill="${P.mante}"/><circle cx="200" cy="288" r="8" fill="${P.mante}"/><circle cx="240" cy="288" r="8" fill="${P.mante}"/>
-        <path d="M-10 312q35-18 70 0t70 0 70 0 70 0 70 0 70 0V410H-10z" fill="${P.cielo}"/><path d="M-10 344q35-16 70 0t70 0 70 0 70 0 70 0 70 0V410H-10z" fill="#24578A"/>
-        <path d="M20 328q14-8 28 0M150 326q14-8 28 0M300 330q14-8 28 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`, { ...o, label: 'Fiesta de piratas' });
+    piratas: { nombre: 'Piratas', edades: '6 a 9 años', colores: [P.cielo, '#A0673A', P.mante, P.tinta], svg: o => {
+      // v10: la isla con su palmera y el cofre abierto lleno de monedas, el barco atrás y la X del mapa
+      return wrap('#CFE6F2', `<circle cx="78" cy="72" r="30" fill="${P.mante}"/>${nubeF(300, 70, .8)}
+        <g transform="translate(300 176) scale(.62)"><path d="M0-110V70" stroke="#7A4E2C" stroke-width="8"/><path d="M6-96Q60-60 6 0z" fill="${P.papel}"/><path d="M-6-84Q-62-30-6 40z" fill="${P.papel}"/>
+          <path d="M0-110h40l-7 11 7 11h-40z" fill="${P.tinta}"/><path d="M-92 60H92L70 108H-70z" fill="#A0673A"/></g>
+        <path d="M-10 238q35-14 70 0t70 0 70 0 70 0 70 0 70 0V410H-10z" fill="${P.cielo}"/>
+        <path d="M30 330Q60 262 200 262T370 330z" fill="#F3DDB0"/>
+        <path d="M110 270Q102 200 122 150" fill="none" stroke="#A0673A" stroke-width="12" stroke-linecap="round"/>
+        <g fill="#4E9C5D"><path d="M122 150Q80 120 48 142Q86 132 120 156z"/><path d="M122 150Q120 104 88 92Q112 118 116 152z"/><path d="M122 150Q160 116 196 128Q158 128 126 156z"/><path d="M122 150Q166 146 178 178Q150 158 124 156z"/></g>
+        <circle cx="118" cy="160" r="7" fill="#7A4E2C"/><circle cx="130" cy="164" r="6" fill="#7A4E2C"/>
+        <g transform="translate(232 282)"><path d="M-54-30Q-54-62 0-62T54-30z" fill="#8E5530"/><path d="M-54-30H54" stroke="#F2C94C" stroke-width="6"/>
+          ${[[-34, -36], [-14, -44], [8, -40], [28, -46], [-22, -52], [18, -54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#FFC83D" stroke="#E2A92A" stroke-width="2"/>`).join('')}
+          <rect x="-56" y="-30" width="112" height="56" rx="8" fill="#A0673A"/><rect x="-56" y="-12" width="112" height="8" fill="#F2C94C"/><rect x="-9" y="-18" width="18" height="22" rx="4" fill="#F2C94C"/></g>
+        <g stroke="#E5484D" stroke-width="9" stroke-linecap="round"><path d="M300 312l26 22M326 312l-26 22"/></g>
+        <path d="M-10 352q35-12 70 0t70 0 70 0 70 0 70 0 70 0V410H-10z" fill="#24578A"/>
+        <path d="M20 372q14-8 28 0M170 374q14-8 28 0M310 370q14-8 28 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`, { ...o, label: 'Fiesta de piratas' });
     } },
     heroes: { nombre: 'Superhéroes', edades: '4 a 10 años', colores: ['#2E6BA8', '#E5484D', P.mante, P.tinta], svg: o => {
       const r = rnd(4); let edif = '', x = -10;
@@ -204,6 +224,54 @@
         <rect x="-10" y="300" width="420" height="40" fill="#C1773F"/><rect x="-10" y="336" width="420" height="80" fill="#8E5530"/>
         <ellipse cx="200" cy="312" rx="96" ry="10" fill="#FFF3C4" opacity=".35"/>`, { ...o, label: 'Fiesta de personajes' });
     } },
+    princesas: { nombre: 'Princesas', edades: 'Hasta 9 años', colores: ['#F7B6D2', '#B7A9E8', '#FFE38A', P.blanco], svg: o => {
+      // v10: la corona sobre su cojín delante del castillo, con brillos. Sin personajes: la princesa la elige la familia
+      const brillo = (x, y, s) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}z" fill="#fff"/>`;
+      return wrap('#F9DCE8', `${confeti(41, 16, ['#B7A9E8', '#FFE38A', '#fff'], [0, 0, 400, 160])}
+        <g fill="#EBC3D8"><rect x="70" y="118" width="58" height="150"/><rect x="272" y="118" width="58" height="150"/><rect x="118" y="150" width="164" height="118"/>
+          <path d="M62 120 99 58 136 120z"/><path d="M264 120 301 58 338 120z"/><path d="M170 152 200 96 230 152z"/></g>
+        <rect x="186" y="210" width="28" height="58" rx="14" fill="#D9A5C4"/>
+        <path d="M-10 268Q200 236 410 268V410H-10z" fill="#F3C7DA"/>
+        <ellipse cx="200" cy="330" rx="112" ry="30" fill="#B7A9E8"/><ellipse cx="200" cy="318" rx="104" ry="26" fill="#C9BCF2"/>
+        <g fill="#FFC83D" stroke="#E2A92A" stroke-width="3" stroke-linejoin="round"><path d="M126 316 112 214 160 258 200 188 240 258 288 214 274 316z"/></g>
+        <path d="M126 316H274" stroke="#E2A92A" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="112" cy="210" r="11" fill="#F7B6D2"/><circle cx="200" cy="184" r="13" fill="#9CC7E8"/><circle cx="288" cy="210" r="11" fill="#F7B6D2"/>
+        <path d="M200 254l14 20-14 20-14-20z" fill="#E5484D"/><circle cx="156" cy="290" r="8" fill="#9CC7E8"/><circle cx="244" cy="290" r="8" fill="#9CC7E8"/>
+        ${brillo(72, 64, 14)}${brillo(334, 170, 11)}${brillo(310, 44, 8)}${brillo(52, 300, 9)}`, { ...o, label: 'Fiesta de princesas' });
+    } },
+    peliculas: { nombre: 'Películas', edades: 'Hasta 9 años', colores: ['#E5484D', '#FFC83D', P.tinta, P.blanco], svg: o => {
+      // v10: noche de estreno: reflectores, la claqueta, la canchita y un auto de carreras propio (sin número ni marcas de nadie)
+      let cuadros = ''; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) cuadros += `<rect x="${i * 16}" y="${j * 16}" width="16" height="16" fill="${P.tinta}"/>`;
+      return wrap('#1E3358', `<path d="M70 410 20 0H110z" fill="#fff" opacity=".08"/><path d="M330 410 290 0H380z" fill="#fff" opacity=".08"/>
+        ${[[40, 50], [120, 90], [300, 40], [360, 110], [210, 30]].map(([x, y]) => `<polygon points="${estrella(x, y, 7, 3)}" fill="${P.mante}"/>`).join('')}
+        <g transform="translate(74 74) rotate(-12)"><rect x="0" y="22" width="120" height="76" rx="6" fill="${P.tinta}" stroke="#fff" stroke-width="4"/><path d="M0 22H120" stroke="#fff" stroke-width="4"/>
+          <g transform="rotate(-14 0 22)"><rect x="0" y="0" width="120" height="22" fill="#fff"/>${[0, 30, 60, 90].map(x => `<path d="M${x + 6} 0h14l-10 22H${x - 4}z" fill="${P.tinta}"/>`).join('')}</g>
+          <path d="M16 46H90M16 62H70M16 78H96" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></g>
+        <g transform="translate(290 120)"><path d="M-34 0H34L26 92H-26z" fill="#fff"/><path d="M-20 0-14 92M0 0V92M20 0 14 92" stroke="#E5484D" stroke-width="9"/>
+          ${[[-26, -6], [-8, -14], [10, -8], [26, -4], [-16, -24], [6, -28], [20, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#FFF3C4"/>`).join('')}</g>
+        <path d="M-10 300H410V410H-10z" fill="#2B3A57"/><path d="M-10 300H410" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-dasharray="26 18"/>
+        <g transform="translate(330 250)">${cuadros}<path d="M0 0V96" stroke="#fff" stroke-width="5"/></g>
+        <g transform="translate(176 304)"><ellipse cx="0" cy="44" rx="118" ry="10" fill="#0F1C33" opacity=".6"/>
+          <path d="M-104 28Q-110 0-80-6L-40-12Q-20-44 18-44H40Q66-44 80-14L104-8Q118-4 114 28z" fill="#4A9BEA"/>
+          <path d="M-30-12Q-14-36 14-36H34Q52-36 62-14z" fill="#9CC7E8"/><path d="M14-36V-12" stroke="#4A9BEA" stroke-width="5"/>
+          <rect x="-112" y="-10" width="18" height="10" rx="3" fill="${P.tinta}"/><rect x="-110" y="-24" width="6" height="18" fill="${P.tinta}"/>
+          <polygon points="${estrella(-46, 8, 13, 6)}" fill="#FFC83D"/><path d="M60 10H100" stroke="#FFC83D" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="-62" cy="30" r="20" fill="${P.tinta}"/><circle cx="-62" cy="30" r="8" fill="#9AA6B8"/><circle cx="66" cy="30" r="20" fill="${P.tinta}"/><circle cx="66" cy="30" r="8" fill="#9AA6B8"/></g>`, { ...o, label: 'Fiesta de películas' });
+    } },
+    bautizo: { nombre: 'Bautizo', edades: '', colores: ['#F6F1E7', '#BFDDF5', '#E7D3B0', P.blanco], svg: o => {
+      // v10: tonos suaves: la paloma con su ramita, nubes y una guirnalda de flores
+      const flor = (x, y, c) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-9" rx="6" ry="9" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#F2C94C"/></g>`;
+      return wrap('#E6F0FA', `<circle cx="200" cy="170" r="128" fill="#fff" opacity=".55"/><circle cx="200" cy="170" r="94" fill="#CFE3F7"/>
+        ${nubeF(70, 300, 1.6)}${nubeF(330, 312, 1.9)}${nubeF(200, 350, 2.4)}
+        <path d="M-10 40Q200 120 410 40" fill="none" stroke="#9DB8A0" stroke-width="3"/>
+        ${[[40, 58, '#F7B6D2'], [110, 80, '#fff'], [170, 90, '#BFDDF5'], [230, 90, '#F7B6D2'], [290, 80, '#fff'], [360, 58, '#BFDDF5']].map(([x, y, c]) => flor(x, y, c)).join('')}
+        <g transform="translate(200 180) rotate(-8)">
+          <path d="M-70 10Q-20-6 10 6L60-30Q40 30-6 34Q-50 36-70 10z" fill="#fff" stroke="#AFC6DD" stroke-width="3"/>
+          <path d="M-30 0Q-70-70-10-78Q-6-30 6 0z" fill="#fff" stroke="#AFC6DD" stroke-width="3"/><path d="M-4 4Q40-80 84-50Q50-30 14 10z" fill="#F7FAFD" stroke="#AFC6DD" stroke-width="3"/>
+          <circle cx="44" cy="-18" r="4" fill="${P.tinta}"/><path d="M60-22l16-2-12 10z" fill="#F2C94C"/>
+          <path d="M74-18Q100-30 118-14" fill="none" stroke="#6DBB7A" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#6DBB7A"><ellipse cx="92" cy="-30" rx="9" ry="5" transform="rotate(-30 92 -30)"/><ellipse cx="106" cy="-10" rx="9" ry="5" transform="rotate(30 106 -10)"/><ellipse cx="116" cy="-26" rx="8" ry="4.5" transform="rotate(-20 116 -26)"/></g></g>`, { ...o, label: 'Bautizo' });
+    } },
     baby: { nombre: 'Baby shower', edades: '', colores: ['#BFDDF5', '#F7D9E3', P.blanco, '#E7D3B0'], svg: o => {
       const body = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 0L-14 -8Q0 6 14 -8L34 0L46 24L26 32L24 22V66Q24 78 12 78H6Q0 68 -6 78H-12Q-24 78 -24 66V22L-26 32L-46 24z" fill="${c}"/><circle cx="0" cy="30" r="4" fill="${P.papel}" opacity=".9"/><circle cx="0" cy="44" r="4" fill="${P.papel}" opacity=".9"/><rect x="-16" y="-16" width="7" height="16" rx="2" fill="#E7D3B0"/><rect x="9" y="-16" width="7" height="16" rx="2" fill="#E7D3B0"/></g>`;
       const globo = (x, y, c) => `<path d="M${x} ${y + 36}q-6 30 6 60" fill="none" stroke="${P.tinta}" stroke-opacity=".3" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="26" ry="32" fill="${c}"/><path d="M${x - 5} ${y + 32}h10l-5 7z" fill="${c}"/><ellipse cx="${x - 9}" cy="${y - 12}" rx="6" ry="9" fill="#fff" opacity=".55"/>`;
@@ -216,7 +284,7 @@
   };
   // Granja, personajes y baby shower solo ilustran las tarjetas de Temáticas: el armador sigue con sus temáticas de siempre.
   const SOLO_TARJETA = {};
-  ['granja', 'personajes', 'baby'].forEach(k => { SOLO_TARJETA[k] = TEMAS[k]; delete TEMAS[k]; });
+  ['granja', 'personajes', 'baby', 'bautizo'].forEach(k => { SOLO_TARJETA[k] = TEMAS[k]; delete TEMAS[k]; });
   window.TEMAS_ILUS = { ...TEMAS, ...SOLO_TARJETA };
   window.TEMAS = TEMAS; window.TEMAS_UTIL = { confeti, banderines, nubeF, estrella, P };
 })();

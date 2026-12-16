@@ -57,6 +57,26 @@
     matchMedia('(min-width: 961px)').addEventListener('change', e => { if (e.matches) poner(false); });
   }
 
+  /* portada (v10): la foto rota entre fiestas reales. Las siguientes se cargan cuando la página ya cargó (no compiten con la
+     primera) y cambian con un fundido; burbujas.js escucha "cn:fondo" y hace el mismo fundido dentro de su vista. */
+  $$('[data-rotar]').forEach(sec => {
+    const fotos = $$(':scope > .fondo-rota', sec);
+    if (!fotos.length || quieto) return;
+    const cada = +sec.dataset.rotar || 6500, todas = [$(':scope > .fondo', sec), ...fotos];
+    let i = 0, visible = true;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(sec);
+    const siguiente = () => {
+      if (document.hidden || !visible) return;
+      i = (i + 1) % todas.length;
+      fotos.forEach(f => f.classList.toggle('on', f === todas[i]));
+      sec.dispatchEvent(new CustomEvent('cn:fondo', { detail: todas[i] }));
+    };
+    const empezar = () => Promise.all(fotos.map(f => { f.srcset = f.dataset.srcset; f.src = f.dataset.src; return f.decode().catch(() => {}); }))
+      .then(() => setInterval(siguiente, cada));
+    const luego = () => setTimeout(empezar, 2500);
+    if (document.readyState === 'complete') luego(); else addEventListener('load', luego, { once: true });
+  });
+
   /* aparecer al bajar */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
@@ -70,7 +90,8 @@
   {
     const manchas = [...fondo.children].slice(0, 5), luz = fondo.lastChild;
     // centro (fracción de ancho y alto), recorrido (fracción), velocidad (vueltas por minuto), cuánto lo mueve el cursor (px)
-    const RUTA = [[.14, .16, .1, .08, .9, 70], [.88, .34, .08, .12, .7, -90], [.2, .82, .12, .07, .55, 50], [.62, .64, .1, .1, .8, -60], [.9, .9, .07, .09, .65, 80]];
+    // v10: más recorrido y un poco más rápido, para que se note que el fondo está vivo
+    const RUTA = [[.14, .16, .15, .12, 1.2, 90], [.88, .34, .12, .17, .95, -110], [.18, .84, .16, .1, .75, 70], [.62, .62, .14, .14, 1.05, -80], [.9, .9, .1, .13, .85, 100]];
     let cx = 0, cy = 0, ox = .5, oy = .5, lx = .5, ly = .5, ult = 0;
     const pinta = t => {
       const w = innerWidth, h = innerHeight, s = t / 60000;
@@ -262,7 +283,8 @@
   });
   $$('[data-filtro]').forEach(f => {
     const grilla = $(f.dataset.filtro);
-    const rango = s => s.match(/\d+/g).map(Number);
+    // v10: "Hasta 5 años" = 0 a 5; "13 años a más" = 13 a 99; "6 a 12 años" = 6 a 12; sin edad (baby shower, bautizo) = todas
+    const rango = s => { const n = (s.match(/\d+/g) || []).map(Number); if (!n.length) return [0, 99]; if (/hasta/i.test(s)) return [0, n[0]]; if (/a más/i.test(s)) return [n[0], 99]; return [n[0], n[1] ?? n[0]]; };
     $$('button', f).forEach(b => b.addEventListener('click', () => {
       $$('button', f).forEach(x => x.setAttribute('aria-pressed', x === b));
       const e = b.dataset.edad;

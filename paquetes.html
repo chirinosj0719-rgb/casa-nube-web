@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paquetes por temática · Casa Nube</title>
-<meta name="description" content="Paquetes de fiesta por temática con su vista previa 3D: fútbol, fondo del mar, reino encantado, dinosaurios, espacio, gamer, personajes y baby shower. Cada uno se personaliza pieza por pieza.">
+<meta name="description" content="Paquetes de fiesta por temática, con personajes a elegir, talla según el número de invitados y su vista previa 3D: fútbol, princesas, fondo del mar, superhéroes, piratas, películas, baby shower y más.">
 <link rel="canonical" href="https://chirinosj0719-rgb.github.io/casa-nube-web/paquetes.html">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_PE">
 <meta property="og:site_name" content="Casa Nube">
 <meta property="og:title" content="Paquetes por temática · Casa Nube">
-<meta property="og:description" content="Paquetes de fiesta por temática con su vista previa 3D: fútbol, fondo del mar, reino encantado, dinosaurios, espacio, gamer, personajes y baby shower. Cada uno se personaliza pieza por pieza.">
+<meta property="og:description" content="Paquetes de fiesta por temática, con personajes a elegir, talla según el número de invitados y su vista previa 3D: fútbol, princesas, fondo del mar, superhéroes, piratas, películas, baby shower y más.">
 <meta property="og:url" content="https://chirinosj0719-rgb.github.io/casa-nube-web/paquetes.html">
 <meta property="og:image" content="https://chirinosj0719-rgb.github.io/casa-nube-web/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Casa Nube. Nosotros nos encargamos. Tú celebras.">
+<meta property="og:image:alt" content="Casa Nube. Fiestas que no se olvidan.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B1220">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -24,17 +24,16 @@
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/Sentient-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=40f29835">
+<link rel="stylesheet" href="assets/css/site.css?v=30579432">
 </head>
 <body>
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="nav" id="nav" data-tono="oscuro">
  <div class="nav-in vidrio" data-vidrio="44">
-  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-plano.svg" alt="Casa Nube" width="126" height="30"><img class="logo-blanco" src="assets/img/logo-horizontal-mono-blanco.svg" alt="" width="126" height="30"></a>
+  <a class="nav-marca" href="index.html" data-k="inicio" aria-label="Casa Nube, inicio"><img class="logo-color" src="assets/img/logo-horizontal-color.svg" alt="Casa Nube" width="127" height="28"><img class="logo-blanco" src="assets/img/logo-horizontal-blanco.svg" alt="" width="127" height="28"></a>
   <nav class="nav-links" aria-label="Principal">
    <a href="como-trabajamos.html" data-k="como">Cómo trabajamos</a>
    <a href="tematicas.html" data-k="tematicas">Temáticas</a>
@@ -59,12 +58,14 @@
   </div>
  </section>
 
- <!-- Paquetes (v9): la temática con sus variantes, la vista previa tal cual y el estudio para personalizar pieza por pieza (paquetes.js) -->
+ <!-- Paquetes (v10): para quién, la temática, el personaje y la talla; la vista previa tal cual y lo que incluye de verdad, con fotos (paquetes.js).
+      Personalizar se abre en su propia página (personalizar.html). -->
  <section class="sec paq-sec">
   <div class="c" data-paquetes>
    <div class="paq-para" data-paq-para role="group" aria-label="Para quién es la fiesta"></div>
    <div class="paq-fams" data-paq-fams role="group" aria-label="Temáticas"></div>
-   <div class="chips paq-subs" data-paq-subs role="group" aria-label="Variantes de la temática"></div>
+   <p class="paq-eti paq-eti-sub" data-paq-subs-tit>Elige el personaje</p>
+   <div class="chips paq-subs" data-paq-subs role="group" aria-label="Personajes o estilos de la temática"></div>
    <div class="ej-panel">
     <div class="ej-vista">
      <div class="vista3d" data-vista3d data-evento="cn:paquete" data-global="CN_PAQUETE" data-estado="carga"><p class="vista-carga">Armando la vista previa…</p></div>
@@ -73,12 +74,18 @@
      <p class="paq-eti"><span data-paq-fam-n></span><span class="paq-pal" data-paq-pal></span></p>
      <h2 class="ej-tit" data-paq-tit></h2>
      <p class="ej-datos" data-paq-datos></p>
-     <ul class="ej-incluye" data-paq-incluye></ul>
+     <p class="paq-personajes" data-paq-personajes hidden></p>
+     <p class="paq-eti">¿Cuántas personas?</p>
+     <div class="paq-tallas" data-paq-tallas role="group" aria-label="Talla del paquete por número de personas"></div>
      <div class="paq-acc">
-      <button class="btn btn-tinta btn-xl" type="button" data-estudio-abrir>Personalizar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <a class="btn btn-tinta btn-xl" data-paq-personalizar href="personalizar.html">Personalizar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       <a class="btn btn-vidrio-claro btn-xl" data-vidrio="30" data-paq-wa href="https://wa.me/51966980388" target="_blank" rel="noopener">Pedir por WhatsApp</a>
      </div>
     </div>
+   </div>
+   <div class="paq-incluye-sec">
+    <h3 class="paq-incluye-tit">Lo que trae el paquete</h3>
+    <ul class="paq-incluye" data-paq-incluye></ul>
    </div>
   </div>
  </section>
@@ -92,58 +99,29 @@
  </section>
 </main>
 
-<!-- Estudio: el paquete en grande; cada cosa se toca y se abre sola, con sus variantes -->
-<div class="estudio" id="estudio" role="dialog" aria-modal="true" aria-labelledby="estTit" hidden>
- <div class="est-escena"><div class="vista3d" data-vista3d data-seleccion data-evento="cn:estudio" data-global="CN_ESTUDIO"></div></div>
- <header class="est-cab vidrio" data-vidrio="30">
-  <div class="est-nom"><p data-est-fam></p><h2 id="estTit" data-est-tit></h2></div>
-  <label class="est-campo"><span>Cumpleañero</span><input data-est-nombre maxlength="24" autocomplete="off" placeholder="Nombre"></label>
-  <label class="est-campo est-num"><span>Niños</span><input type="number" inputmode="numeric" min="5" max="200" data-est-num="ninos"></label>
-  <label class="est-campo est-num"><span>Adultos</span><input type="number" inputmode="numeric" min="0" max="200" data-est-num="adultos"></label>
-  <button class="est-cerrar" type="button" data-est-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
- </header>
- <aside class="est-panel vidrio" data-vidrio="30" aria-label="Personalizar">
-  <div class="est-piezas" data-est-piezas></div>
-  <div class="est-pieza" data-est-pieza hidden>
-   <div class="est-mini"><div class="vista3d" data-vista3d data-auto data-evento="cn:pieza" data-global="CN_PIEZA" data-controles="no"></div></div>
-   <h3 data-pieza-tit></h3>
-   <p class="est-nota" data-pieza-nota>Llega tal cual.</p>
-   <div class="est-ops" data-pieza-opc></div>
-   <div class="est-texto" data-pieza-texto hidden>
-    <label><span>Saludo</span><input maxlength="28" autocomplete="off"></label>
-    <label><span>Segunda línea</span><input maxlength="28" autocomplete="off"></label>
-   </div>
-  </div>
-  <div class="est-colores"><p>Colores</p><div class="est-ops" data-est-estilo></div></div>
- </aside>
- <footer class="est-pie">
-  <p class="est-cifras" data-est-cifras></p>
-  <a class="btn btn-tinta btn-l" data-est-wa href="https://wa.me/51966980388" target="_blank" rel="noopener">Reservar por WhatsApp</a>
-  <a class="btn btn-claro btn-l" data-est-armar href="cotiza.html">Agregar más cosas</a>
- </footer>
-</div>
 <footer class="pie">
  <div class="c pie-g">
-  <div class="pie-marca"><img src="assets/img/logo-horizontal-mono-blanco.svg" alt="Casa Nube" width="142" height="34"><p>Productora de fiestas infantiles y baby showers en Lima. Nosotros nos encargamos. Tú celebras.</p></div>
+  <div class="pie-marca"><img src="assets/img/logo-horizontal-blanco.svg" alt="Casa Nube" width="155" height="34"><p>Productora de fiestas infantiles y baby showers en Lima. Nosotros nos encargamos. Tú celebras.</p></div>
   <div><h4>Casa Nube</h4><a href="como-trabajamos.html">Cómo trabajamos</a><a href="tematicas.html">Temáticas</a><a href="paquetes.html">Paquetes</a><a href="preguntas.html">Preguntas</a><a href="cotiza.html">Arma tu fiesta</a></div>
   <div><h4>Contacto</h4><a href="https://wa.me/51966980388" target="_blank" rel="noopener">WhatsApp +51 966 980 388</a><span>Instagram, TikTok y Facebook · próximamente</span><span>hola@[dominio-por-definir]</span><span>Horario por confirmar</span></div>
-  <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un local, en un club o en un parque.</span></div>
+  <div><h4>Dónde</h4><span>Vamos a donde sea la fiesta.</span><span>En casa, en un jardín, en un local o en un club.</span></div>
  </div>
  <div class="pie-gigante" aria-hidden="true">Casa <em>Nube</em></div>
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module" async src="assets/js/vista3d.js?v=40f29835"></script>
-<script src="assets/js/config.js?v=40f29835"></script>
-<script src="assets/js/temas.js?v=40f29835"></script>
-<script src="assets/js/confeti.js?v=40f29835"></script>
-<script src="assets/js/catalogo.js?v=40f29835"></script>
-<script src="assets/js/plan-fiesta.js?v=40f29835"></script>
-<script src="assets/js/plan-zonas.js?v=40f29835"></script>
-<script src="assets/js/paquetes.js?v=40f29835"></script>
-<script src="assets/js/site.js?v=40f29835"></script>
-<script src="assets/js/burbujas.js?v=40f29835"></script>
-<script src="assets/js/toldo.js?v=40f29835"></script>
+<script type="module" async src="assets/js/vista3d.js?v=30579432"></script>
+<script src="assets/js/config.js?v=30579432"></script>
+<script src="assets/js/confeti.js?v=30579432"></script>
+<script src="assets/js/temas.js?v=30579432"></script>
+<script src="assets/js/inflables.js?v=30579432"></script>
+<script src="assets/js/catalogo.js?v=30579432"></script>
+<script src="assets/js/plan-fiesta.js?v=30579432"></script>
+<script src="assets/js/plan-zonas.js?v=30579432"></script>
+<script src="assets/js/paquetes.js?v=30579432"></script>
+<script src="assets/js/site.js?v=30579432"></script>
+<script src="assets/js/burbujas.js?v=30579432"></script>
+<script src="assets/js/toldo.js?v=30579432"></script>
 </body>
 </html>
 

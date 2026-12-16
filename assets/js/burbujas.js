@@ -8,10 +8,14 @@
   const MAX = 14;
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
-uniform sampler2D uImg; uniform vec2 uRes, uTam, uFoco; uniform float uT;
+uniform sampler2D uImg, uImg2; uniform vec2 uRes, uTam, uFoco, uTam2, uFoco2; uniform float uT, uMix, uZ, uZ2;
 uniform vec4 uB[${MAX}]; uniform vec4 uC[${MAX}]; uniform int uN;
-vec2 cubrir(vec2 p){ float s=max(uRes.x/uTam.x,uRes.y/uTam.y); vec2 z=uTam*s; return (p-(uRes-z)*uFoco)/z; }
-vec3 foto(vec2 p){ return texture2D(uImg, clamp(cubrir(p), vec2(.001), vec2(.999))).rgb; }
+vec2 cubrir(vec2 p, vec2 tam, vec2 foco, float zm){ float s=max(uRes.x/tam.x,uRes.y/tam.y)*zm; vec2 z=tam*s; return (p-(uRes-z)*foco)/z; }
+vec3 foto(vec2 p){
+  vec3 a=texture2D(uImg, clamp(cubrir(p,uTam,uFoco,uZ), vec2(.001), vec2(.999))).rgb;
+  if(uMix<=0.) return a;
+  return mix(a, texture2D(uImg2, clamp(cubrir(p,uTam2,uFoco2,uZ2), vec2(.001), vec2(.999))).rgb, uMix);
+}
 vec3 iris(float t){ return .5+.5*cos(6.2832*(t+vec3(0.,.33,.67))); }
 void main(){
   vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);
@@ -59,7 +63,9 @@ void main(){
     if (!img) return;
     const cv = document.createElement('canvas');
     cv.className = 'burbujas-cv'; cv.setAttribute('aria-hidden', 'true');
-    img.after(cv);
+    // va encima de todas las fotos de fondo (con [data-rotar] hay varias; si no, la de abajo taparía la vista)
+    const ultima = [...sec.querySelectorAll(':scope > .fondo, :scope > .fondo-rota')].pop();
+    ultima.after(cv);
     const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
     let pr;
     try { if (!gl) throw new Error('sin webgl'); pr = programa(gl); } catch (e) { cv.remove(); return; }
@@ -69,20 +75,36 @@ void main(){
     const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
     const U = n => gl.getUniformLocation(pr, n);
     const uRes = U('uRes'), uTam = U('uTam'), uFoco = U('uFoco'), uT = U('uT'), uB = U('uB'), uC = U('uC'), uN = U('uN');
+    const uTam2 = U('uTam2'), uFoco2 = U('uFoco2'), uMix = U('uMix'), uZ = U('uZ'), uZ2 = U('uZ2');
+    gl.uniform1i(U('uImg'), 0); gl.uniform1i(U('uImg2'), 1); gl.uniform1f(uMix, 0); gl.uniform1f(uZ, 1); gl.uniform1f(uZ2, 1);
     const datB = new Float32Array(MAX * 4), datC = new Float32Array(MAX * 4);
 
-    const tex = gl.createTexture();
+    let tex = gl.createTexture(), tex2 = gl.createTexture();
     let conTex = false;
+    // carga una foto en la unidad 0 (la que se ve) o 1 (la que entra con el fundido)
+    const cargarTex = (im, t, unidad, uTamX, uFocoX) => {
+      gl.activeTexture(unidad ? gl.TEXTURE1 : gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+      gl.uniform2f(uTamX, im.naturalWidth, im.naturalHeight);
+      const pos = getComputedStyle(im).objectPosition.split(' ').map(v => (v.endsWith('%') ? parseFloat(v) / 100 : .5));
+      gl.uniform2f(uFocoX, pos[0] ?? .5, pos[1] ?? .5);
+    };
     const subir = () => {
       if (!img.naturalWidth) return;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch (e) { cv.remove(); return; }
-      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-      gl.uniform2f(uTam, img.naturalWidth, img.naturalHeight);
-      const pos = getComputedStyle(img).objectPosition.split(' ').map(v => (v.endsWith('%') ? parseFloat(v) / 100 : .5));
-      gl.uniform2f(uFoco, pos[0] ?? .5, pos[1] ?? .5);
+      try { cargarTex(img, tex, 0, uTam, uFoco); } catch (e) { cv.remove(); return; }
       conTex = true; pedir(true);
     };
+    // v10: con [data-rotar] la foto cambia (site.js avisa con "cn:fondo"): fundido de 1,6 s y un acercamiento lento en cada foto
+    const rota = sec.hasAttribute('data-rotar'), FUNDE = 1.6, CADA = (+sec.dataset.rotar || 6500) / 1000 + FUNDE;
+    let tFoto = 0, tFunde = -1;
+    sec.addEventListener('cn:fondo', e => {
+      const im = e.detail;
+      if (!conTex || !im || !im.naturalWidth || tFunde >= 0) return;
+      try { cargarTex(im, tex2, 1, uTam2, uFoco2); } catch (err) { return; }
+      tFunde = -2; pedir(true);
+    });
 
     let W = 0, H = 0, dpr = 1, bs = [], raf = 0, antes = 0, visible = false;
     const t0 = performance.now(), ptr = { x: -9999, y: -9999 };
@@ -126,6 +148,25 @@ void main(){
       raf = 0;
       const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora;
       const t = (ahora - t0) / 1000, freno = Math.exp(-2.4 * dt);
+      if (rota && !quieto) {
+        const zoom = s => 1 + .05 * (1 - Math.exp(-Math.max(0, t - s) / CADA * 1.6));
+        if (tFunde === -2) tFunde = t;
+        gl.uniform1f(uZ, zoom(tFoto));
+        if (tFunde >= 0) {
+          const k = Math.min(1, (t - tFunde) / FUNDE), m = k * k * (3 - 2 * k);
+          gl.uniform1f(uMix, m); gl.uniform1f(uZ2, zoom(tFunde));
+          if (k >= 1) {
+            // la foto nueva pasa a ser la principal
+            [tex, tex2] = [tex2, tex];
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex2);
+            const tam = gl.getUniform(pr, uTam2), foco = gl.getUniform(pr, uFoco2);
+            gl.uniform2f(uTam, tam[0], tam[1]); gl.uniform2f(uFoco, foco[0], foco[1]);
+            gl.uniform1f(uMix, 0); tFoto = tFunde; tFunde = -1;
+            gl.uniform1f(uZ, zoom(tFoto));
+          }
+        }
+      }
       if (!quieto) bs.forEach((b, i) => {
         if (b.pop > 0) { b.pop += dt / .24; if (b.pop >= 1) bs[i] = nueva(false); return; }
         b.a = Math.min(1, b.a + dt * .6);

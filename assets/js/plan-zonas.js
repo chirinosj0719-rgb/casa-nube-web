@@ -16,7 +16,7 @@
   const MED = {
     escenario: [4.8, 2.4], escenarioG: [6, 3], telon: [5.6, .5], entrada: [3.2, .8],
     photocall: [3.2, 1.3], neon: [2.6, .8], mesatorta: [3.6, 2], dj: [2.6, 1.6], parlantes: [2.4, 1], pantalla: [3.4, 1], karaoke: [1.8, 1.4], mesaregalos: [2.2, 1.3], globorevelacion: [1.8, 1.8],
-    'inflable:Castillo': [4.5, 4], 'inflable:Tobogán': [7, 4], 'inflable:Con obstáculos': [10, 3], 'inflable:Gigante': [8, 6], 'inflable:Para bebés': [3, 3],
+    'inflable:Castillo': [4.5, 4], 'inflable:Tobogán': [7, 4], 'inflable:Con obstáculos': [10, 3], 'inflable:Gigante': [8, 6], 'inflable:Para bebés': [3, 3], 'inflable:Burbuja': [4, 4],
     cama: [4, 4], softplay: [4, 4], bebes: [3, 3], 'mecanico:Carrusel': [4.5, 4.5], 'mecanico:Mini tren': [8, 4], 'mecanico:Avioncitos': [4.5, 4.5],
     autos: [8, 6], toro: [5, 5], circuito: [8, 4], futbolburbuja: [15, 10], lasertag: [12, 8], feria: [3.4, 2.4], gamer: [4.2, 3.2], camion: [10, 3.5], vr: [3, 3], granja: [4.5, 4.5], pintacaritas: [2.6, 2.2],
     cancha: [15, 10], circuitoautos: [8, 5], tesoro: [2.6, 1.6], tradicionales: [8, 4], talleres: [3.6, 2.6], paintball: [20, 15], arqueria: [12, 6],
@@ -177,10 +177,12 @@
 
     /* 3. Juegos a los dos lados, repartidos por área; los más grandes al fondo y cerca del centro */
     const juegos = [];
-    const nomInf = k => ({ 'Para bebés': 'Inflable para bebés', 'Con obstáculos': 'Inflable con obstáculos', Gigante: 'Inflable gigante', 'Tobogán': 'Tobogán inflable' }[k] || 'Castillo inflable');
+    // nombre y medida de cada inflable: inflables.js (si un tipo no está ahí, queda como castillo)
+    const infl = k => (window.CN_INFLABLES || []).find(x => x.tipo === k);
+    const nomInf = k => (infl(k) || {}).n || 'Castillo inflable';
     if (t('futbol')) juegos.push(obj('cancha', { nombre: 'Fútbol: ' + tipos('futbol').join(', ').toLowerCase() }));
     ['paintball', 'arqueria', 'circuitoautos', 'tradicionales'].forEach(k => t(k) && juegos.push(obj(k)));
-    tipos('inflable').forEach(k => juegos.push(obj('inflable:' + k, { nombre: nomInf(k) })));
+    tipos('inflable').forEach(k => juegos.push(obj('inflable:' + k, { nombre: nomInf(k) }, (infl(k) || {}).medida || MED['inflable:' + k] || MED['inflable:Castillo'])));
     ['cama', 'softplay', 'bebes'].forEach(k => t(k) && juegos.push(obj(k)));
     tipos('mecanicos').forEach(k => juegos.push(obj('mecanico:' + k, { nombre: k })));
     ['autos', 'toro', 'circuito', 'futbolburbuja', 'lasertag', 'feria', 'gamer'].forEach(k => t(k) && juegos.push(obj(k)));
