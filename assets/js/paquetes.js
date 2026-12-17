@@ -112,8 +112,8 @@
       ['encanto', 'Encanto', ['#3FCF9B', '#FFC93C', '#A98BF0', '#FFFFFF'], { circuitoautos: false }, { para: 'nina' }],
       ['otra', 'Otra película', ['#E5484D', '#FFC83D', '#4A9BEA', '#FFFFFF']],
     ] },
-    { id: 'gamer', edades: '8 años a más', n: 'Videojuegos y caricaturas', para: 'todos', edad: 11, ninos: 50, adultos: 20, lugar: 'local',
-      personajes: 'Videojuegos, Ben 10 y caricaturas',
+    { id: 'gamer', edades: '8 a 12 años', n: 'Videojuegos y series', para: 'todos', edad: 10, ninos: 50, adultos: 20, lugar: 'local',
+      personajes: 'Videojuegos, Ben 10 y series animadas',
       deco: 'Zona gamer con pantallas, luces de color y backdrop del juego elegido', show: 'Estaciones de videojuegos, torneo y animador de retos',
       sel: { gamer: true, concursos: true, karaoke: true, minidisco: true, robotled: true, carritos: ['Canchita', 'Churros'], hotdogs: true, pizzas: true, cabina360: true, neon: true }, subs: [
       ['clasico', 'Videojuegos', ['#2A2350', '#6C5CE7', '#00C2A8', '#FF5E7E']],
@@ -121,7 +121,7 @@
       ['roblox', 'Roblox', ['#E5484D', '#13284A', '#FFFFFF', '#9AA6B8']],
       ['stumble', 'Stumble Guys', ['#FFC93C', '#4A9BEA', '#FF7DB0', '#3FCF9B']],
       ['ben10', 'Ben 10', ['#3FCF5A', '#1B1B1B', '#FFFFFF', '#9AA6B8'], {}, { para: 'nino' }],
-      ['caricaturas', 'Caricaturas', ['#FFC83D', '#4A9BEA', '#FF7DB0', '#3FCF9B']],
+      ['caricaturas', 'Series animadas', ['#FFC83D', '#4A9BEA', '#FF7DB0', '#3FCF9B']],
       ['kpop', 'Guerreras del K-pop', ['#FF3FA4', '#A98BF0', '#3FE0FF', '#1B1037'], { gamer: false, animadoras: true }, { para: 'nina' }],
     ] },
     { id: 'circo', edades: 'Hasta 5 años', n: 'Circo', para: 'todos', edad: 4, ninos: 40, adultos: 30, lugar: 'jardin',
@@ -174,6 +174,17 @@
       ['bluey', 'Bluey', ['#7DB5E8', '#F2A65A', '#2E5E9E', '#F6E3A3'], { edad: 3 }],
       ['pocoyo', 'Pocoyó', ['#4FC3F7', '#FFC93C', '#FF7DB0', '#FFFFFF'], { edad: 2 }],
       ['patrulla', 'Patrulla Canina', ['#2E6BA8', '#E5484D', '#FFC93C', '#FFFFFF'], {}, { para: 'nino' }],
+    ] },
+    // v11 (16/12): Chef y pastelería y Fiesta neón, como en paquetes_tematicos.md (antes solo eran ideas sueltas)
+    { id: 'chef', edades: '6 a 12 años', n: 'Chef y pastelería', para: 'todos', edad: 8, ninos: 30, adultos: 20, lugar: 'local',
+      deco: 'Delantales, mesa de trabajo y utensilios', show: 'Taller de decorar cupcakes, con gorro y delantal para cada niño',
+      sel: { talleres: ['Decorar cupcakes'], accesorios: true, cupcakes: true, carritos: ['Mini donuts', 'Algodón de azúcar'], pizzas: true }, subs: [
+      ['clasico', 'Chef y pastelería', ['#F7B6D2', '#FFFFFF', '#F3DDB0', '#E5484D']],
+    ] },
+    { id: 'neon', edades: '10 años a más', n: 'Fiesta neón', para: 'todos', edad: 12, ninos: 50, adultos: 20, lugar: 'local',
+      deco: 'Luces UV, pulseras luminosas y pista de baile', show: 'DJ con luces, hora loca neón y maquillaje fluorescente',
+      sel: { dj: true, minidisco: true, horaloca: true, robotled: true, neon: true, pintacaritas: true, carritos: ['Canchita', 'Churros'], hotdogs: true, pizzas: true }, subs: [
+      ['clasico', 'Fiesta neón', ['#1B1037', '#FF3FA4', '#3FE0FF', '#B4FF3F']],
     ] },
     { id: 'baby', n: 'Baby shower', evento: 'baby', para: 'todos', ninos: 10, adultos: 50, lugar: 'local',
       deco: 'Mesa de dulces, arco de globos y señalética para los invitados', show: 'Juegos de baby shower, mesa de regalos y cabina de fotos',
@@ -237,33 +248,63 @@
     return t ? t.svg(w ? { w } : {}).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true" focusable="false"') : '';
   };
 
-  /* ---------- Temáticas (tematicas.html): cada temática es una burbuja con su ilustración, sin cuadrados ---------- */
-  // v10: el dueño vio la grilla "como una tienda de Shopify", con "muchos cuadrados". Ahora cada temática es una burbuja de vidrio
-  // con su ilustración siempre visible, inclinada y escalonada, con el nombre, las edades y sus personajes debajo.
-  const GIROS = [-5, 3, -2, 6, -4, 2, 5, -3];
-  const tarjeta = (f, g, i) => {
+  /* ---------- Temáticas (tematicas.html): un índice tipográfico con fotos reales ---------- */
+  // v11 (16/12): el dueño pidió fotos reales de fiestas de cada temática en lugar de ilustraciones, y una composición editorial
+  // como sus referencias (paulkalkbrenner.net: la foto dentro de la línea del título; coaika.co: fotos en posiciones y ángulos
+  // poco comunes junto al texto). Cada temática es una línea grande con su foto incrustada; al pasar el cursor, la foto se abre
+  // en grande e inclinada al costado. Las temáticas sin una foto buena se quedan sin foto. Fotos: FOTOS.md, tabla "v11".
+  const FOTO_TEMA = { futbol: 'futbol', princesas: 'tema-tiaras', mar: 'tema-mar', reino: 'torta-unicornio', dinosaurios: 'tema-dinos', espacio: 'tema-espacio', heroes: 'tema-capa', peliculas: 'tema-autos', gamer: 'tema-gamer', circo: 'tema-circo', safari: 'tema-safari', ciencia: 'tema-ciencia', arcoiris: 'primer-anito', granja: 'tema-granja', chef: 'tema-chef', neon: 'tema-neon', baby: 'mesa-baby', bautizo: 'tema-bautizo' };
+  window.CN_FOTO_TEMA = FOTO_TEMA;
+  const GIROS = [-4, 3, -2, 5, -3, 2, -5, 4];
+  const conFoto = (n, foto) => {
+    if (!foto) return esc(n);
+    const pill = `<span class="ti-foto" aria-hidden="true"><img src="assets/img/fotos/${foto}-c.jpg" alt="" loading="lazy" decoding="async"></span>`;
+    const p = n.split(' ');
+    return p.length > 1 ? `${esc(p[0])} ${pill} ${esc(p.slice(1).join(' '))}` : `${esc(n)} ${pill}`;
+  };
+  const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g));
     if (!subs.length) return '';
-    return `<article class="tarj-tema" id="${f.id}-${g}" style="--giro:${GIROS[i % GIROS.length]}deg">
-      <a class="tb-arte" href="paquetes.html?p=${subs[0].id}" aria-label="${esc(f.n)}: ver paquete"><span class="tb-ilus">${ilusDe(f)}</span><i class="tb-brillo" aria-hidden="true"></i></a>
-      <div class="tb-txt"><b>${esc(f.n)}</b><span class="tt-ed">${f.edades || 'Para la familia'}</span>
-      <p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}">${esc(x.n)}</a>`).join('')}</p></div></article>`;
+    const foto = FOTO_TEMA[f.id] || '';
+    return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" style="--giro:${GIROS[i % GIROS.length]}deg">
+      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${conFoto(f.n, foto)}</a>
+      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}">${esc(x.n)}</a>`).join('')}</p></div></article>`;
   };
   $$('[data-temas-paq]').forEach(el => {
     const cumple = FAM.filter(f => !f.evento), otras = FAM.filter(f => f.evento);
-    el.innerHTML = GRUPOS.map(([g, , tit]) => `<div class="tem-grupo" data-para="${g}" id="para-${g}">
+    const grupo = (g, tit, lista) => `<div class="tem-grupo" data-para="${g}" id="para-${g}">
       <h3 class="tem-para">${tit}</h3>
-      <div class="tem-burbujas">${cumple.map((f, i) => tarjeta(f, g, i)).join('')}</div></div>`).join('')
-      + `<div class="tem-grupo" data-para="celebra" id="para-celebra"><h3 class="tem-para">Baby shower <em>y bautizo</em></h3>
-      <div class="tem-burbujas">${otras.map((f, i) => tarjeta(f, 'celebra', i + 1)).join('')}</div></div>`;
+      <div class="ti-lista">${lista.map((f, i) => fila(f, g, i)).join('')}<figure class="ti-flota" aria-hidden="true"><img alt=""></figure></div></div>`;
+    el.innerHTML = GRUPOS.map(([g, , tit]) => grupo(g, tit, cumple)).join('') + grupo('celebra', 'Baby shower <em>y bautizo</em>', otras);
     const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // la primera vez que el cursor llega a una burbuja suelta un poco de confeti
-    $$('.tarj-tema', el).forEach(t => t.addEventListener('pointerenter', e => {
-      if (quieto || e.pointerType !== 'mouse' || t.dataset.reventada || !window.CNConfeti) return;
-      t.dataset.reventada = '1';
-      const r = $('.tb-arte', t).getBoundingClientRect();
-      CNConfeti.lanzar(r.left + r.width * .8, r.top + r.height * .2, { n: 14, fuerza: .3, abre: Math.PI * 2 });
-    }));
+    const puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    $$('.ti-lista', el).forEach(lista => {
+      const flota = $('.ti-flota', lista), img = $('img', flota);
+      $$('.ti', lista).forEach(t => t.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse' || !puntero) return;
+        if (t.dataset.img) {
+          img.src = `assets/img/fotos/${t.dataset.img}-c.jpg`;
+          const y = t.offsetTop + t.offsetHeight / 2;
+          flota.style.setProperty('--y', y + 'px'); flota.style.setProperty('--giro', getComputedStyle(t).getPropertyValue('--giro'));
+          flota.classList.add('on');
+        } else flota.classList.remove('on');
+        // la primera vez que el cursor llega a una temática suelta un poco de confeti
+        if (quieto || t.dataset.reventada || !window.CNConfeti) return;
+        t.dataset.reventada = '1';
+        const f = $('.ti-foto', t) || $('.ti-nom', t), r = f.getBoundingClientRect();
+        CNConfeti.lanzar(r.left + r.width * .7, r.top + r.height * .3, { n: 12, fuerza: .28, abre: Math.PI * 2 });
+      }));
+      lista.addEventListener('pointerleave', () => flota.classList.remove('on'));
+    });
+  });
+  // "Y muchas más": las ideas de catalogo.js que todavía no son una temática con paquete, en una sola frase
+  $$('[data-mas-ideas]').forEach(el => {
+    if (!window.CATALOGO) return;
+    const ya = new Set(PAQ.flatMap(p => [p.fam.n, p.n]).map(s => s.toLowerCase()));
+    const ev = { baby: '&evento=baby', bautizo: '&evento=bautizo' };
+    const l = Object.entries(CATALOGO.ideas).flatMap(([g, xs]) => xs.filter(([n]) => !ya.has(n.toLowerCase())).map(([n]) => [n, g]));
+    el.innerHTML = l.map(([n, g], i) => `<a href="cotiza.html?tema=${encodeURIComponent(n)}${ev[g] || ''}">${esc(i ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</a>`).join(', ')
+      + ` o <a href="cotiza.html">la que ustedes imaginen</a>.`;
   });
 
   if (!window.PLAN_ZONAS || !window.PLAN_FIESTA || !window.CATALOGO) return;

@@ -69,9 +69,11 @@ addEventListener('DOMContentLoaded', function () {
   const modelos = $('[data-modelos]');
   if (modelos && window.EJEMPLOS) { $('[data-modelos-lista]', modelos).innerHTML = EJEMPLOS.map(x => `<a class="chip" href="?ej=${x.id}">${esc(x.corto || x.titulo)}</a>`).join(''); modelos.hidden = false; }
 
-  // temáticas ilustradas (temas.js) e ideas según la celebración y la edad
+  // temáticas (temas.js) e ideas según la celebración y la edad.
+  // v11 (16/12): cada temática con la foto real de Temáticas, ya no con su ilustración; las que no tienen foto muestran sus colores
+  const FOTO_T = { futbol: 'futbol', espacio: 'tema-espacio', dinosaurios: 'tema-dinos', safari: 'tema-safari', mar: 'tema-mar', circo: 'tema-circo', ciencia: 'tema-ciencia', arcoiris: 'primer-anito', gamer: 'tema-gamer', heroes: 'tema-capa', reino: 'torta-unicornio', granja: 'tema-granja', princesas: 'tema-tiaras', peliculas: 'tema-autos' };
   const temasOp = $('[data-temas-op]');
-  if (window.TEMAS) temasOp.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="tema-b" data-key="${k}" aria-pressed="false">${t.svg({ w: 96 })}<span>${t.nombre}</span></button>`).join('');
+  if (window.TEMAS) temasOp.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="tema-b" data-key="${k}" aria-pressed="false">${FOTO_T[k] ? `<img src="assets/img/fotos/${FOTO_T[k]}-c.jpg" alt="" loading="lazy" decoding="async">` : `<i class="tema-pal" aria-hidden="true">${t.colores.map(c => `<b style="background:${c}"></b>`).join('')}</i>`}<span>${t.nombre}</span></button>`).join('');
   const ideasEl = $('[data-ideas-armar]');
   const esBebe = () => E.evento === 'baby' || E.evento === 'revelacion' || E.evento === 'bautizo';
   const pintarIdeas = () => {
