@@ -378,35 +378,24 @@ window.PAQ_MATERIAL = {
    ]
   },
   {
-   "n": "Películas Disney y Pixar",
+   "n": "Películas",
    "ed": "Hasta 9 años",
    "pct": 0.6,
    "colores": "los de la película elegida",
    "juego": "Castillo inflable",
    "show": "Personaje caracterizado de la película",
-   "deco": "escenario de la película (en Cars: pista, banderas a cuadros y conos)",
+   "deco": "escenario de la película elegida (en Cars: pista, banderas a cuadros y conos)",
    "carritos": "canchita y algodón de azúcar",
    "extras": [
     "Juego de la película (en Cars: carrera de carritos y foto en el podio)"
    ],
    "pj": [
     [
-     "cars-rayo-mcqueen",
-     "Cars: Rayo McQueen",
+     "cars",
+     "Cars",
      "rojo y amarillo",
      [
       "#E0383E",
-      "#FFC83D",
-      "#FFFFFF",
-      "#F2F7FC"
-     ]
-    ],
-    [
-     "cars-dinoco",
-     "Cars: Dinoco",
-     "celeste y amarillo",
-     [
-      "#8CC8F2",
       "#FFC83D",
       "#FFFFFF",
       "#F2F7FC"
@@ -421,6 +410,39 @@ window.PAQ_MATERIAL = {
       "#FFC83D",
       "#E0383E",
       "#FFFFFF"
+     ]
+    ],
+    [
+     "peter-pan",
+     "Peter Pan",
+     "verde, dorado y celeste",
+     [
+      "#4FA556",
+      "#E2B44A",
+      "#8CC8F2",
+      "#FFFFFF"
+     ]
+    ],
+    [
+     "shrek",
+     "Shrek",
+     "verde, marrón y morado",
+     [
+      "#4FA556",
+      "#8B5E3C",
+      "#7A4FC9",
+      "#FFFFFF"
+     ]
+    ],
+    [
+     "frozen",
+     "Frozen",
+     "celeste, lila y blanco",
+     [
+      "#8CC8F2",
+      "#B79CF2",
+      "#FFFFFF",
+      "#F2F7FC"
      ]
     ],
     [
@@ -520,6 +542,72 @@ window.PAQ_MATERIAL = {
       "#E2B44A",
       "#FFFFFF",
       "#F2F7FC"
+     ]
+    ],
+    [
+     "buscando-a-nemo",
+     "Buscando a Nemo",
+     "naranja y azul",
+     [
+      "#FF8A3D",
+      "#2563C4",
+      "#FFFFFF",
+      "#F2F7FC"
+     ]
+    ],
+    [
+     "los-increibles",
+     "Los Increíbles",
+     "rojo, negro y amarillo",
+     [
+      "#E0383E",
+      "#22252D",
+      "#FFC83D",
+      "#FFFFFF"
+     ]
+    ],
+    [
+     "mi-villano-favorito",
+     "Mi villano favorito",
+     "amarillo y azul",
+     [
+      "#FFC83D",
+      "#2563C4",
+      "#FFFFFF",
+      "#F2F7FC"
+     ]
+    ],
+    [
+     "kung-fu-panda",
+     "Kung Fu Panda",
+     "verde, dorado y rojo",
+     [
+      "#4FA556",
+      "#E2B44A",
+      "#E0383E",
+      "#FFFFFF"
+     ]
+    ],
+    [
+     "madagascar",
+     "Madagascar",
+     "verde, naranja y celeste",
+     [
+      "#4FA556",
+      "#FF8A3D",
+      "#8CC8F2",
+      "#FFFFFF"
+     ]
+    ],
+    [
+     "zootopia",
+     "Zootopia",
+     "celeste, naranja y gris",
+     [
+      "#8CC8F2",
+      "#FF8A3D",
+      "#9AA6B8",
+      "#FFFFFF"
      ]
     ]
    ]

@@ -879,17 +879,28 @@ function iniciar(caja) {
     },
     mesatorta(g, o, p, w, d) {
       if (TORTA[o.var]) return TORTA[o.var](g, o, p, w, d);
-      const tw = w * .62;
-      caja3(g, tw, .78, d * .42, B, 0, 0, 0, .06);
-      caja3(g, tw + .04, .72, .04, o.deco ? p[1] : p[3], 0, 0, d * .21, 0, false);
-      const s = o.torta ? 1.25 : 1;
-      cil(g, .34 * s, .34 * s, .26 * s, p[0], 0, .78, 0, 26, true);
-      cil(g, .25 * s, .25 * s, .22 * s, B, 0, .78 + .26 * s, 0, 24, true);
-      cil(g, .16 * s, .16 * s, .2 * s, p[1], 0, .78 + .48 * s, 0, 22, true);
-      cil(g, .015, .015, .16, SOLC, 0, .78 + .68 * s, 0, 6);
-      esf(g, .035, brillo('#FFB13D'), 0, .78 + .68 * s + .2, 0, 8);
-      if (o.torta) malla(g, estrellaGeo(.16, .07, .04), mat(SOLC), 0, .78 + .68 * s + .45, 0);
-      [-1, 1].forEach(sx => [0, 1].forEach(i => esf(g, .09, p[(i + 1) % 4], sx * (tw * .3 + i * .18), .86, .05, 10)));
+      // v16 (17/12, "más realista"): panel de fondo con círculo, mesa con faldón plisado, torta de tres pisos con
+      // chorreado y perlitas sobre una base, velas, cupcakes y platitos a los lados
+      const tw = w * .62, D = d * .42, ty = .78, clara = c => new THREE.Color(c).lerp(new THREE.Color('#FFFFFF'), .55).getStyle();
+      const fondo = grupo(g, 0, 0, -D / 2 - .12);
+      caja3(fondo, tw * 1.2, 2.1, .08, clara(p[3] === B ? p[0] : p[3]), 0, 0, 0, .04);
+      { const ci = cil(fondo, .7, .7, .05, clara(p[2]), 0, 0, .05, 36); ci.rotation.x = Math.PI / 2; ci.position.y = 1.45; aro(fondo, .72, .03, mat(SOLC, { metalness: .5, roughness: .3 }), 0, 1.45, .1); }
+      caja3(g, tw, .05, D, B, 0, ty - .05, 0, .03, false);
+      for (let i = 0; i < 12; i++) caja3(g, tw / 12 + .01, ty - .05, .04, i % 2 ? p[0] : clara(p[0]), -tw / 2 + tw / 12 * (i + .5), 0, D / 2, .015, false);
+      [-1, 1].forEach(sx => caja3(g, .04, ty - .05, D, p[0], sx * tw / 2, 0, 0, .015, false));
+      const s = o.torta ? 1.25 : 1, k = grupo(g, 0, ty, 0), plata = mat('#E3E8EF', { metalness: .45, roughness: .3 });
+      cil(k, .2 * s, .14 * s, .1 * s, plata, 0, 0, 0, 24); cil(k, .46 * s, .46 * s, .025, plata, 0, .1 * s, 0, 32);
+      let y = .1 * s + .025;
+      [[.36, .26, p[0]], [.26, .23, B], [.17, .2, p[1]]].forEach(([r, h, col], n) => {
+        r *= s; h *= s; cil(k, r, r, h, col, 0, y, 0, 32);
+        const glas = n === 1 ? p[0] : B; cil(k, r + .006, r + .006, .035, glas, 0, y + h - .03, 0, 32);
+        for (let j = 0; j < 14; j++) { const a = j / 14 * Math.PI * 2, gota = esf(k, .026 * s, glas, Math.cos(a) * (r + .004), y + h - .05 - (j % 3) * .02, Math.sin(a) * (r + .004), 8); gota.scale.y = 1.8; }
+        for (let j = 0; j < 22; j++) { const a = j / 22 * Math.PI * 2; esf(k, .016 * s, B, Math.cos(a) * (r + .01), y + .016, Math.sin(a) * (r + .01), 6); }
+        y += h;
+      });
+      [-.06, 0, .06].forEach((x, i) => { cil(k, .012, .012, .14, [SOLC, p[2], '#FFB3C7'][i], x * s, y, (i - 1) * .03, 6); esf(k, .022, brillo('#FFB13D'), x * s, y + .17, (i - 1) * .03, 8).scale.y = 1.5; });
+      if (o.torta) malla(k, estrellaGeo(.16, .07, .04), mat(SOLC), 0, y + .45, 0);
+      [-1, 1].forEach(sx => { for (let j = 0; j < 3; j++) { const x = sx * (tw * .32 + (j % 2) * .12), z = -D * .15 + j * .14; cil(g, .05, .04, .07, '#E3B778', x, ty, z, 10); esf(g, .052, [p[0], p[2], '#FFB3C7'][j], x, ty + .1, z, 10); } [0, 1, 2].forEach(i => cil(g, .12, .12, .012, B, sx * tw * .42, ty + i * .014, D * .25, 16)); });
       if (o.arco) arcoGlobos(grupo(g, 0, 0, -d * .32), w * .45, [p[0], p[1], p[2], B], 0, 0, .2);
       if (o.deco) [-1, 1].forEach(sx => { for (let i = 0; i < 6; i++) esf(g, .22, p[i % 3], sx * (w * .46), .22 + i * .34, -d * .1 + (i % 2) * .05, 12); });
       if (o.trono) { const tr = grupo(g, tw * .62, 0, d * .25); caja3(tr, .6, .45, .55, '#E2C98F', 0, 0, 0, .08); caja3(tr, .6, 1.1, .12, '#E2C98F', 0, .45, -.22, .08); [-1, 1].forEach(sx => esf(tr, .08, SOLC, sx * .26, 1.6, -.22, 8)); caja3(tr, .5, .08, .45, p[2], 0, .45, 0, .06, false); }
@@ -899,6 +910,9 @@ function iniciar(caja) {
       caja3(g, w * .92, 2.4, .18, p[1], 0, 0, -d * .2, .08);
       aro(g, .72, .07, p[0], 0, 1.3, -d * .08);
       [[-.32, 1.9], [.35, .7], [.28, 2.05], [-.38, .55]].forEach(([x, y], i) => { const e = malla(g, estrellaGeo(.16, .07, .05), mat([SOLC, p[2], B, p[0]][i]), x * w, y, -d * .08); e.rotation.z = i; });
+      // v16: guirnalda de globos que sube por un costado y cruza arriba, un marco para la foto y la alfombra redonda
+      for (let i = 0; i < 30; i++) { const t = i / 29, x = t < .45 ? -w * .46 + Math.sin(t * 9) * .06 : -w * .46 + (t - .45) / .55 * w * .75, y = t < .45 ? .2 + t / .45 * 2.1 : 2.3 + Math.sin((t - .45) * 9) * .12; esf(g, .14 + (i % 3) * .06, [p[0], p[2], B, SOLC][i % 4], x, y, -d * .08 + (i % 2) * .1, 12); }
+      { const m = grupo(g, w * .28, 0, d * .12); [[0, 1.55, .9, .08], [0, .75, .9, .08]].forEach(([x, y, l, e]) => caja3(m, l, e, .06, SOLC, x, y, 0, .02, false)); [-1, 1].forEach(s => caja3(m, .08, .88, .06, SOLC, s * .41, .75, 0, .02, false)); cil(m, .02, .02, .75, METAL, 0, 0, -.1, 6); }
       cil(g, .5, .5, .02, p[2], 0, 0, d * .25, 24);
       if (o.neon) { aro(g, .45, .035, brillo('#FF5FA2'), -.35, 2.85, -d * .2, Math.PI); aro(g, .35, .035, brillo('#3FE0FF'), .45, 2.75, -d * .2, Math.PI); }
     },
@@ -971,30 +985,68 @@ function iniciar(caja) {
       caja3(g, 1.8, .06, .4, MADERA, 0, .42, 0, .03); caja3(g, 1.8, .4, .05, MADERA, 0, .5, -.2, .02);
       [-1, 1].forEach(s => caja3(g, .06, .42, .36, '#9A6B42', s * .8, 0, 0, .01, false));
     },
+    // carrito de golosinas (v16, 17/12, el dueño: "más realista", como los de los proveedores): ruedas grandes con rayos,
+    // mueble con franja, repisa abajo, vitrina de vidrio con lo que vende, cuatro parantes, toldo con festones,
+    // manubrio y quien atiende detrás con su gorra
     carrito(g, o, p) {
-      const c = [p[0], p[1], p[2], ROJO, SOLC, '#4A9BEA', '#3FCF9B', '#FF7DB0', '#A98BF0'][(o.i || 0) % 9];
-      caja3(g, 1.3, .85, .78, c, 0, .22, 0, .14);
-      [-1, 1].forEach(s => { const r = cil(g, .22, .22, .06, OSCURO, .35 * s, .22, .4, 14); r.rotation.x = Math.PI / 2; r.position.y = .22; });
-      [-1, 1].forEach(s => cil(g, .025, .025, 1.1, METAL, s * .58, 1.07, -.3, 6));
-      const tech = grupo(g, 0, 0, -.05); techoRayado(tech, 1.45, .95, 2.15, c, B, false);
-      const top = grupo(g, 0, 1.07, 0), sab = o.sabor || '';
-      if (/Canchita/.test(sab)) { cil(top, .22, .16, .3, ROJO, 0, 0, 0, 12); for (let i = 0; i < 9; i++) esf(top, .07, i % 3 ? '#FFF6D8' : SOLC, (Math.random() - .5) * .3, .32 + Math.random() * .1, (Math.random() - .5) * .3, 6); }
-      else if (/Algodón/.test(sab)) { [-.25, .05, .3].forEach((x, i) => { cil(top, .012, .012, .45, B, x, 0, 0, 4); esf(top, .17, ['#FF9CC8', '#9CD6FF', '#FFD0E6'][i], x, .55, 0, 12); }); }
-      else if (/Raspadilla/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { const k = cono(top, .1, .25, B, x, 0, 0, 10); k.rotation.x = Math.PI; k.position.y = .12; esf(top, .1, [ROJO, '#3FCF9B', SOLC][i], x, .28, 0, 10); }); }
-      else if (/Helados/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { const k = cono(top, .08, .24, '#E3B778', x, 0, 0, 10); k.rotation.x = Math.PI; k.position.y = .12; esf(top, .1, ['#FFB3C7', '#FFF1C9', '#8B5A3C'][i], x, .3, 0, 10); }); }
-      else if (/Hot/.test(sab)) { [-.2, .2].forEach(x => { capsula(top, .05, .3, '#B5562E', x, 0, 0).rotation.z = Math.PI / 2; }); }
-      else if (/Churros/.test(sab)) { for (let i = 0; i < 6; i++) { const ch = cil(top, .03, .03, .45, '#C98A4B', -.2 + i * .08, 0, 0, 6); ch.rotation.z = (i - 2.5) * .12; } }
-      else if (/Donuts/.test(sab)) { [-.25, 0, .25].forEach((x, i) => { aro(top, .09, .045, ['#FF9CC8', '#8B5A3C', '#FFD95A'][i], x, .06, 0).rotation.x = Math.PI / 2; }); }
-      else if (/Pizzas/.test(sab)) { cil(top, .3, .3, .04, '#F2C26B', 0, 0, 0, 16); cil(top, .26, .26, .02, ROJO, 0, .04, 0, 16); }
+      const c = [p[0], p[1], p[2], ROJO, SOLC, '#4A9BEA', '#3FCF9B', '#FF7DB0', '#A98BF0'][(o.i || 0) % 9], cl = new THREE.Color(c).lerp(new THREE.Color('#FFFFFF'), .6).getStyle();
+      [-1, 1].forEach(s => { const r = grupo(g, -.18, .3, s * .43); aro(r, .27, .04, OSCURO, 0, 0, 0); aro(r, .22, .015, METAL, 0, 0, 0); cil(r, .05, .05, .06, METAL, 0, -.03, 0, 10).rotation.x = Math.PI / 2; for (let k = 0; k < 4; k++) cil(r, .01, .01, .44, METAL, 0, -.22, 0, 5).rotation.z = k * Math.PI / 4; });
+      caja3(g, 1.3, .6, .72, c, 0, .32, 0, .1);
+      caja3(g, 1.33, .16, .75, cl, 0, .56, 0, .04, false);
+      for (let i = 0; i < 6; i++) caja3(g, .08, .16, .755, c, -.5 + i * .2, .56, 0, 0, false);
+      caja3(g, 1.1, .03, .56, METAL, 0, .12, 0, .01, false); [-1, 1].forEach(sx => [-1, 1].forEach(sz => cil(g, .012, .012, .2, METAL, sx * .52, .12, sz * .26, 5)));
+      cil(g, .025, .025, .32, METAL, .55, 0, 0, 6); esf(g, .04, OSCURO, .55, .02, 0, 8);
+      // manubrio
+      [-1, 1].forEach(sz => { const b = cil(g, .018, .018, .24, METAL, .76, .79, sz * .26, 6); b.rotation.z = Math.PI / 2; });
+      { const b = cil(g, .024, .024, .6, METAL, .88, .61, 0, 8); b.rotation.x = Math.PI / 2; }
+      // vitrina de vidrio con marco
+      caja3(g, .92, .5, .56, cristal('#EAF6FF'), 0, .92, 0, .03, false);
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => cil(g, .016, .016, .5, METAL, sx * .45, .92, sz * .27, 6)));
+      caja3(g, .96, .05, .6, c, 0, 1.42, 0, .02, false);
+      // parantes y toldo con festones
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => cil(g, .02, .02, 1.25, METAL, sx * .6, .92, sz * .33, 6)));
+      techoRayado(grupo(g), 1.55, 1.0, 2.17, c, B, false);
+      // festones que cuelgan del borde del toldo (medios círculos alternando colores)
+      { const fest = (n, largo, pos, ry) => { const fw = largo / n; for (let i = 0; i < n; i++) { const m = malla(g, geo(`fest${r2(fw)}`, () => new THREE.CircleGeometry(fw / 2, 14, Math.PI, Math.PI)), mat(i % 2 ? B : c, { side: THREE.DoubleSide }), 0, 2.17, 0); const t = -largo / 2 + fw * (i + .5); m.position.set(pos(t)[0], 2.17, pos(t)[1]); m.rotation.y = ry; } };
+        [-1, 1].forEach(s => { fest(6, 1.55, t => [t, s * .505], 0); fest(4, 1.0, t => [s * .78, t], Math.PI / 2); }); }
+      caja3(g, .7, .2, .04, B, 0, 1.95, .5, .04, false); caja3(g, .6, .1, .045, c, 0, 2.0, .5, .02, false);
+      const top = grupo(g, 0, .96, 0), sab = o.sabor || '', azar = (k => () => (k = (k * 9301 + 49297) % 233280) / 233280)(7 + (o.i || 0));
+      if (/Canchita/.test(sab)) { cil(top, .12, .1, .16, '#9AA4B2', -.2, .18, 0, 12); for (let i = 0; i < 34; i++) esf(top, .045, i % 4 ? '#FFF6D8' : '#FFE08A', (azar() - .5) * .8, .03 + azar() * .09, (azar() - .5) * .44, 6); }
+      else if (/Algodón/.test(sab)) { cil(top, .3, .22, .14, METAL, 0, 0, 0, 20); esf(top, .24, '#FFC2DC', 0, .2, 0, 14).scale.y = .5; [-.36, -.12, .12, .36].forEach((x, i) => { cil(g, .01, .01, .45, B, x, 1.47, .22, 4); esf(g, .14, ['#FF9CC8', '#9CD6FF', '#FFD0E6', '#C9B6FF'][i], x, 2.0, .22, 12); }); }
+      else if (/Raspadilla/.test(sab)) { caja3(top, .34, .3, .3, B, -.22, 0, 0, .04); [0, .14, .28].forEach((x, i) => cil(top, .05, .05, .26, ['#E0383E', '#3FCF9B', SOLC][i], .1 + x, 0, 0, 10)); [-.3, 0, .3].forEach((x, i) => { const k = cono(g, .07, .18, B, x, 1.47, .22, 10); k.rotation.x = Math.PI; k.position.y = 1.56; esf(g, .075, [ROJO, '#3FCF9B', SOLC][i], x, 1.67, .22, 10); }); }
+      else if (/Helados/.test(sab)) { for (let i = 0; i < 6; i++) { const x = -.3 + (i % 3) * .3, z = i < 3 ? -.1 : .1; cil(top, .1, .1, .06, METAL, x, 0, z, 12); esf(top, .085, ['#FFB3C7', '#FFF1C9', '#8B5A3C', '#9FE2C8', '#FFD95A', '#C9B6FF'][i], x, .08, z, 10); } }
+      else if (/Hot/.test(sab)) { caja3(top, .8, .04, .4, OSCURO, 0, 0, 0, .01, false); [-.24, 0, .24].forEach(x => { const pa = capsula(top, .05, .28, '#E3B778', x, 0, 0); pa.rotation.z = Math.PI / 2; pa.position.y = .1; const sa = capsula(top, .032, .32, '#B5562E', x, 0, 0); sa.rotation.z = Math.PI / 2; sa.position.y = .14; }); }
+      else if (/Churros/.test(sab)) { for (let i = 0; i < 9; i++) { const ch = cil(top, .03, .03, .4, '#C98A4B', -.32 + i * .08, 0, (i % 2) * .08 - .04, 6); ch.rotation.z = (i - 4) * .06; } }
+      else if (/Donuts/.test(sab)) { for (let i = 0; i < 6; i++) { const x = -.3 + (i % 3) * .3, z = i < 3 ? -.1 : .1; aro(top, .08, .04, ['#FF9CC8', '#8B5A3C', '#FFD95A'][i % 3], x, .05, z).rotation.x = Math.PI / 2; } }
+      else if (/Pizzas/.test(sab)) { [-.22, .22].forEach(x => { cil(top, .2, .2, .03, '#F2C26B', x, 0, 0, 16); cil(top, .17, .17, .02, ROJO, x, .03, 0, 16); }); }
       else { [-.2, .15].forEach(x => caja3(top, .3, .05, .3, '#E3B778', x, 0, 0, .03, false)); }
+      const v = persona(g, -.1, -.66, B, .95); cil(v, .2, .2, .06, c, 0, 1.17, 0, 14); cil(v, .12, .14, .1, c, 0, 1.2, .1, 12).scale.set(1, .5, 1.6);
     },
+    // mesa de dulces (v16, 17/12, "más realista"): panel de fondo con guirnalda de globos y círculo, mesa con mantel y
+    // faldón plisado, frascos de vidrio con tapa, bandeja de dos pisos con cupcakes, cake pops, chupetes grandes y
+    // macarons; galletas decoradas si van
     mesadulces(g, o, p, w, d) {
-      caja3(g, w * .85, .78, d * .55, B, 0, 0, 0, .05); caja3(g, w * .86, .7, .04, p[1], 0, 0, d * .28, 0, false);
-      for (let i = 0; i < 5; i++) { const x = -w * .32 + i * w * .16; cil(g, .11, .11, .3, cristal('#EAF4FF'), x, .78, 0, 14); for (let j = 0; j < 3; j++) esf(g, .05, [p[0], p[2], SOLC][(i + j) % 3], x + (j - 1) * .04, .84 + j * .06, 0, 6); }
-      [-1, 1].forEach(s => { cil(g, .012, .012, .45, B, s * w * .4, .78, .05, 4); aro(g, .1, .04, s > 0 ? p[2] : p[0], s * w * .4, 1.33, .05); });
-      // cupcakes en torre y galletas decoradas, delante de los frascos
-      if (o.cupcakes) { const x = -w * .2; [.26, .18].forEach((r, i) => { cil(g, r, r, .02, B, x, .78 + i * .2, d * .14, 18); for (let j = 0; j < 5 - i * 2; j++) { const a = j * Math.PI * 2 / (5 - i * 2); cil(g, .04, .03, .05, '#E3B778', x + Math.cos(a) * r * .65, .8 + i * .2, d * .14 + Math.sin(a) * r * .65, 8); esf(g, .04, [p[0], p[2], '#FFB3C7'][j % 3], x + Math.cos(a) * r * .65, .87 + i * .2, d * .14 + Math.sin(a) * r * .65, 8); } }); cil(g, .015, .015, .2, METAL, x, .78, d * .14, 5); }
-      if (o.galletas) { const x = w * .2; cil(g, .25, .25, .02, B, x, .78, d * .14, 18); for (let j = 0; j < 7; j++) { const a = j * .9; cil(g, .06, .06, .015, [p[0], p[1], p[2], '#FFB3C7'][j % 4], x + Math.cos(a) * (j ? .14 : 0), .8, d * .14 + Math.sin(a) * (j ? .14 : 0), 12); } }
+      const W = w * .85, D = d * .55, ty = .78, fz = D / 2;
+      const fondo = grupo(g, 0, 0, -D / 2 - .12);
+      caja3(fondo, W * .96, 2.0, .08, new THREE.Color(p[3] === B ? p[0] : p[3]).lerp(new THREE.Color('#FFFFFF'), .6).getStyle(), 0, 0, 0, .04);
+      const ci = cil(fondo, .62, .62, .05, p[2], 0, 1.05, .05, 36); ci.rotation.x = Math.PI / 2; ci.position.y = 1.32;
+      aro(fondo, .64, .03, mat(SOLC, { metalness: .5, roughness: .3 }), 0, 1.32, .1);
+      for (let i = 0; i < 26; i++) { const a = i / 25, x = -W * .48 + a * W * .55, y = 2.0 - Math.sin(a * Math.PI) * .25 + (i % 3) * .05; esf(fondo, .13 + (i % 3) * .05, [p[0], p[1], p[2], B][i % 4], x, y, .12 + (i % 2) * .08, 12); }
+      // mesa: tablero blanco y faldón plisado en dos colores
+      caja3(g, W, .05, D, B, 0, ty - .05, 0, .03, false);
+      for (let i = 0; i < 14; i++) caja3(g, W / 14 + .01, ty - .05, .04, i % 2 ? p[1] : mat(new THREE.Color(p[1]).lerp(new THREE.Color('#FFFFFF'), .5).getStyle()), -W / 2 + W / 14 * (i + .5), 0, fz, .015, false);
+      [-1, 1].forEach(sx => caja3(g, .04, ty - .05, D, p[1], sx * W / 2, 0, 0, .015, false));
+      // frascos de vidrio con tapa y dulces de colores
+      [-.36, -.2, .2, .36].forEach((t, i) => { const x = t * W, h = [.34, .26, .3, .38][i]; cil(g, .11, .11, h, cristal('#EAF4FF'), x, ty, -D * .22, 14); cil(g, .115, .115, .05, i % 2 ? p[0] : SOLC, x, ty + h, -D * .22, 14); esf(g, .03, B, x, ty + h + .07, -D * .22, 8); for (let j = 0; j < 7; j++) esf(g, .045, [p[0], p[2], SOLC, '#FFB3C7'][(i + j) % 4], x + ((j % 3) - 1) * .05, ty + .05 + Math.floor(j / 3) * .07, -D * .22 + ((j % 2) - .5) * .05, 6); });
+      // bandeja de dos pisos con cupcakes, al centro
+      { const x = 0, z = -D * .1; cil(g, .02, .02, .55, mat(SOLC, { metalness: .5, roughness: .3 }), x, ty, z, 6); [.3, .2].forEach((r, i) => { const y = ty + .1 + i * .3; cil(g, r, r, .02, B, x, y, z, 22); const n = i ? 5 : 8; for (let j = 0; j < n; j++) { const a = j * Math.PI * 2 / n; const cx = x + Math.cos(a) * r * .7, cz = z + Math.sin(a) * r * .7; cil(g, .045, .035, .06, '#E3B778', cx, y + .02, cz, 10); esf(g, .048, [p[0], p[2], '#FFB3C7', B][j % 4], cx, y + .1, cz, 10); } }); }
+      // cake pops en un bloque y chupetes grandes
+      { const x = -W * .28, z = D * .18; caja3(g, .26, .1, .16, B, x, ty, z, .03, false); for (let j = 0; j < 6; j++) { const cx = x - .08 + (j % 3) * .08, cz = z + (j < 3 ? -.03 : .03); cil(g, .006, .006, .18, B, cx, ty + .1, cz, 4); esf(g, .04, [p[0], p[2], SOLC][j % 3], cx, ty + .3, cz, 10); } }
+      [-1, 1].forEach(s => { const x = s * W * .44, z = -D * .05; cil(g, .012, .012, .5, B, x, ty, z, 4); const l = cil(g, .12, .12, .03, s > 0 ? p[2] : p[0], x, ty + .5, z, 20); l.rotation.x = Math.PI / 2; l.position.y = ty + .62; aro(g, .08, .012, B, x, ty + .62, z + .02); aro(g, .04, .012, B, x, ty + .62, z + .02); });
+      // macarons
+      { const x = W * .28, z = D * .2; for (let j = 0; j < 6; j++) { const cx = x + (j % 3 - 1) * .08, cz = z + (j < 3 ? 0 : .07), col = [p[0], '#FFB3C7', '#B5E8D0'][j % 3]; cil(g, .035, .035, .02, col, cx, ty, cz, 10); cil(g, .03, .03, .012, B, cx, ty + .02, cz, 10); cil(g, .035, .035, .02, col, cx, ty + .032, cz, 10); } }
+      if (o.cupcakes) { const x = -W * .1, z = D * .25; for (let j = 0; j < 4; j++) { cil(g, .045, .035, .06, '#E3B778', x + j * .1, ty, z, 10); esf(g, .048, [p[0], p[2], '#FFB3C7'][j % 3], x + j * .1, ty + .09, z, 10); } }
+      if (o.galletas) { const x = W * .1, z = D * .28; cil(g, .18, .18, .02, B, x, ty, z, 18); for (let j = 0; j < 7; j++) { const a = j * .9; cil(g, .05, .05, .015, [p[0], p[1], p[2], '#FFB3C7'][j % 4], x + Math.cos(a) * (j ? .1 : 0), ty + .02, z + Math.sin(a) * (j ? .1 : 0), 12); } }
     },
     fuente(g, o, p, w, d) { cil(g, .6, .6, .75, B, 0, 0, 0, 22); [.36, .26, .16].forEach((r, i) => cil(g, r, r * 1.05, .18, '#6B3E26', 0, .75 + i * .2, 0, 18)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; esf(g, .07, i % 2 ? ROJO : SOLC, Math.cos(a) * .48, .8, Math.sin(a) * .48, 8); } },
     barra(g, o, p, w, d) {

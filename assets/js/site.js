@@ -332,5 +332,28 @@
     pinta(b0 ? ini : EJEMPLOS[0].id, true);
   });
 
-  window.CN = { $, $$, io, quieto, flecha, CFG };
+  /* v16 (17/12, el dueño: "fácil que esté un poco animada"): cada ilustración 3D de temática tiene su bucle de 3 s
+     (<clave>.mp4, hecho con 05_web/ilus3d/bucle.mjs). Encima de la foto va un video mudo que se carga y corre solo
+     mientras se ve; si falta o hay ahorro de datos o sin animaciones, queda la foto. Temáticas lo llama al pintar. */
+  const ahorro = navigator.connection && navigator.connection.saveData;
+  const ioBucle = !quieto && !ahorro && 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target.querySelector('video'); if (!v) return;
+    if (e.isIntersecting) { if (!v.getAttribute('src')) v.src = `assets/img/temas3d/${v.dataset.k}.mp4`; v.play().catch(() => {}); } else v.pause();
+  }), { rootMargin: '150px 0px' }) : null;
+  const bucles = (raizB = document) => {
+    if (!ioBucle) return;
+    raizB.querySelectorAll('.ti-foto, .ph-foto, .cel-foto').forEach(a => {
+      const im = a.querySelector('img'), m = im && /temas3d\/([a-z]+)-c\.jpg/.exec(im.getAttribute('src') || '');
+      if (!m || a.querySelector('video')) return;
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.dataset.k = m[1];
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('playing', () => a.classList.add('vivo'));
+      v.addEventListener('error', () => { a.classList.remove('vivo'); v.remove(); });
+      a.appendChild(v); ioBucle.observe(a);
+    });
+  };
+  bucles();
+
+  window.CN = { $, $$, io, quieto, flecha, CFG, bucles };
 })();

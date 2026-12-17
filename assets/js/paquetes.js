@@ -95,7 +95,7 @@
   /* ---------- v12 (17/12): las temáticas y sus personajes salen de MATERIAL/1 Paquetes ----------
      paquetes-material.js lo genera 03_servicios_y_precios/_scripts/paquetes_web.py desde material.py, así la web y los Excel
      tienen la misma lista. Cada temática suma "Otro a pedido" para el personaje o la idea que no está en la lista. */
-  const MAT_ID = { heroes: 'Superhéroes', princesas: 'Princesas', peliculas: 'Películas Disney y Pixar', personajes: 'Dibujitos y series infantiles', gamer: 'Videojuegos y series', mar: 'Fondo del mar y sirenas', dinosaurios: 'Dinosaurios', espacio: 'Espacio', futbol: 'Fútbol', piratas: 'Piratas', circo: 'Circo', safari: 'Safari', granja: 'Granja', ciencia: 'Ciencia loca', arcoiris: 'Primeros añitos', unicornios: 'Unicornios', construccion: 'Construcción y bomberos', chef: 'Chef y pastelería', neon: 'Fiesta neón', reino: 'Reino encantado', baby: 'Baby shower', revelacion: 'Revelación de género', bautizo: 'Bautizo', finano: 'Fin de año (salón o promoción)' };
+  const MAT_ID = { heroes: 'Superhéroes', princesas: 'Princesas', peliculas: 'Películas', personajes: 'Dibujitos y series infantiles', gamer: 'Videojuegos y series', mar: 'Fondo del mar y sirenas', dinosaurios: 'Dinosaurios', espacio: 'Espacio', futbol: 'Fútbol', piratas: 'Piratas', circo: 'Circo', safari: 'Safari', granja: 'Granja', ciencia: 'Ciencia loca', arcoiris: 'Primeros añitos', unicornios: 'Unicornios', construccion: 'Construcción y bomberos', chef: 'Chef y pastelería', neon: 'Fiesta neón', reino: 'Reino encantado', baby: 'Baby shower', revelacion: 'Revelación de género', bautizo: 'Bautizo', finano: 'Fin de año (salón o promoción)' };
   const NINA = /princesa|barbie|superhero[ií]nas|mujer maravilla|capitana|elsa|rapunzel|ariel|bella|cenicienta|aurora|blancanieves|moana|jasm[ií]n|tiana|mul[aá]n|m[eé]rida|pocahontas|sof[ií]a|gabby|hello kitty|little pony|k-pop|sirenas|sirenita|mariposas|floral/i;
   const NINO = /spider|batman|superman|avengers|iron man|capit[aá]n am|hulk|flash|liga de la justicia|cars|jurassic|jack sparrow|one piece|ben 10|dragon ball|free fire|caballeros|drag[oó]n|^construcci|^bomberos|marshall|selecci|alianza|universitario|sporting|real madrid|barcelona|messi|cristiano/i;
   const MATS = (window.PAQ_MATERIAL || { temas: [] }).temas;
@@ -112,6 +112,9 @@
     f.subs = m.pj.map(([id, , , pal], i) => [id, nombres[i], pal, {}, { para: NINA.test(nombres[i]) ? 'nina' : NINO.test(nombres[i]) ? 'nino' : f.para }])
       .concat([['otro', 'Otro a pedido', m.pj[0][3], {}, { para: f.para, todo: true }]]);
   });
+  // v15 (17/12, el dueño): para niñas, Superhéroes se llama Superheroínas
+  const nomFam = (f, para) => f.id === 'heroes' && para === 'nina' ? 'Superheroínas' : f.n;
+  window.CN_NOM_FAM = nomFam;
   const GRUPOS = [['nino', 'Niño', 'Para <em>niños</em>'], ['nina', 'Niña', 'Para <em>niñas</em>'], ['todos', 'Para todos', 'Para <em>todos</em>']];
 
   /* ---------- tallas por número de personas (MATERIAL/1 Paquetes): de 20 a 200 ---------- */
@@ -168,19 +171,25 @@
   // la miniatura cambia a su escena (si tiene) y el fondo, a sus colores. v14 (17/12, "le falta más"): cada fila trae sus
   // colores, la decoración y el show de MATERIAL/1 (deco y show de cada familia) y enlaces a su paquete y a la vista 3D.
   const ILUS_TEMA = { futbol: 'futbol', princesas: 'princesas', mar: 'mar', reino: 'reino', dinosaurios: 'dinosaurios', espacio: 'espacio', heroes: 'heroes', piratas: 'piratas', peliculas: 'peliculas', gamer: 'videojuegos', circo: 'circo', safari: 'safari', ciencia: 'ciencia', arcoiris: 'arcoiris', granja: 'granja', personajes: 'dibujitos', chef: 'chef', neon: 'neon', baby: 'baby', bautizo: 'bautizo', unicornios: 'unicornios', construccion: 'construccion', revelacion: 'revelacion', finano: 'finano', dibujitos: 'dibujitos', videojuegos: 'videojuegos' };
-  const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars-rayo-mcqueen': 'autos', 'peliculas-cars-dinoco': 'autos', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
-  const ILUS = k => `assets/img/temas3d/${k}-c.jpg`;
+  const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'heroes-iron-man': 'ironman', 'heroes-hulk': 'hulk', 'heroes-avengers': 'martillo', 'heroes-capitan-america': 'escudo', 'heroes-mujer-maravilla': 'heroinas', 'heroes-capitana-marvel': 'heroinas', 'heroes-superheroinas': 'heroinas', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars': 'autos', 'peliculas-frozen': 'elsa', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
+  const ILUS = k => `assets/img/temas3d/${k}-c.jpg`, VID = k => `assets/img/temas3d/${k}.mp4`;
   window.CN_ILUS_TEMA = ILUS_TEMA; window.CN_ILUS_SUB = ILUS_SUB;
+  const CON_VIDEO = new Set([...Object.values(ILUS_TEMA), ...Object.values(ILUS_SUB), 'heroinas']);
   const pal3 = c => (c || []).slice(0, 3).join(',');
   const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g || x.todo));
     if (!subs.some(x => !x.todo)) return '';
-    const foto = ILUS_TEMA[f.id] || '';
+    // v17 (17/12, el dueño: "pon todo"): en Niño y Niña también salen los personajes que son para todos
+    const todosLos = g === 'celebra' || g === 'todos' ? subs : PAQ.filter(x => x.fam === f && (x.para === g || x.para === 'todos') && !x.todo);
+    const foto = (f.id === 'heroes' && g === 'nina' ? 'heroinas' : ILUS_TEMA[f.id]) || '';
+    // v16 (17/12, el dueño): en vez de la lista de nombres, unos pocos íconos propios (emblemas.js); al pasar por uno
+    // la foto cambia a la escena de ese personaje (si tiene) y el fondo toma sus colores
+    const EM = window.CN_EMBLEMAS || {}, embs = todosLos.filter(x => !x.todo && EM[x.id]);
+    const iconos = embs.length ? `<p class="ti-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id] || 'pj-' + x.id}" data-c="${pal3(x.E.colores)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : '';
     return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" data-c="${pal3(subs[0].E.colores)}">
       ${foto ? `<a class="ti-foto" href="paquetes.html?p=${subs[0].id}" tabindex="-1" aria-hidden="true" style="--giro:${i % 2 ? 2.2 : -2.4}deg"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>` : '<span class="ti-foto"></span>'}
-      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${esc(f.n)}</a>
-      <div class="ti-meta"><span class="tt-ed"><span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p>
-        ${f.deco ? `<p class="tt-que"><b>Decoración</b> ${esc(f.deco)}.</p>` : ''}${f.show ? `<p class="tt-que"><b>Show</b> ${esc(f.show)}.</p>` : ''}
+      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${esc(nomFam(f, g))}</a>
+      <div class="ti-meta">${iconos || `<span class="tt-ed"><span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span>`}
         <p class="tt-ir"><a href="paquetes.html?p=${subs[0].id}">Ver el paquete</a><a href="personalizar.html?p=${subs[0].id}">Verla en 3D</a></p></div></article>`;
   };
   $$('[data-temas-paq]').forEach(el => {
@@ -194,10 +203,19 @@
     $$('.ti-lista', el).forEach(lista => {
       const aura = $('.ti-aura', lista);
       const teñir = (c, t) => { const [a1, a2, a3] = (c || '').split(','); if (!a1) return; if (t) aura.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); aura.style.setProperty('--a1', a1); aura.style.setProperty('--a2', a2 || a1); aura.style.setProperty('--a3', a3 || a2 || a1); aura.classList.add('on'); };
-      const miniatura = (t, k) => { const im = $('.ti-foto img', t); if (im && k && !im.src.endsWith(ILUS(k))) im.src = ILUS(k); };
-      $$('.tt-subs a', lista).forEach(a => {
-        a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !puntero) return; teñir(a.dataset.c, a.closest('.ti')); if (a.dataset.img) miniatura(a.closest('.ti'), a.dataset.img); });
-        a.addEventListener('pointerleave', () => { const t = a.closest('.ti'); teñir(t.dataset.c); miniatura(t, t.dataset.img); });
+      const miniatura = (t, k) => {
+        if (!k) return; const im = $('.ti-foto img', t), v = $('.ti-foto video', t);
+        if (im && !im.src.endsWith(ILUS(k))) im.src = ILUS(k);
+        // las escenas de personaje sin bucle (pj-…) se muestran fijas: el video se esconde mientras tanto
+        const fo = $('.ti-foto', t); if (fo) fo.classList.toggle('quieta', !CON_VIDEO.has(k));
+        if (v && CON_VIDEO.has(k) && v.dataset.k !== k) { v.dataset.k = k; if (v.getAttribute('src')) { v.src = VID(k); v.play().catch(() => {}); } }
+      };
+      $$('.ti-emb a', lista).forEach(a => {
+        const entra = () => { const t = a.closest('.ti'); teñir(a.dataset.c, t); miniatura(t, a.dataset.img || t.dataset.img); a.classList.add('on'); };
+        const sale = () => { const t = a.closest('.ti'); teñir(t.dataset.c); miniatura(t, t.dataset.img); a.classList.remove('on'); };
+        a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && puntero) entra(); });
+        a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && puntero) sale(); });
+        a.addEventListener('focus', entra); a.addEventListener('blur', sale);
       });
       $$('.ti', lista).forEach(t => t.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse' || !puntero) return;
@@ -210,6 +228,8 @@
       }));
       lista.addEventListener('pointerleave', () => aura.classList.remove('on'));
     });
+    // v16: cada foto trae su bucle animado de 3 s (site.js, CN.bucles); al pasar por un ícono, miniatura() le cambia el video
+    if (window.CN && CN.bucles) CN.bucles(el);
   });
   // "Y muchas más": las ideas de catalogo.js que todavía no son una temática con paquete, en una sola frase
   $$('[data-mas-ideas]').forEach(el => {
@@ -271,7 +291,7 @@
       const v = actual(E, op, plan), nom = (op.ops.find(x => x[0] === v) || [])[1], c = E.custom[op.campo] || {};
       return c[op.clave] ? `${op.n}: ${nom}${c.lineas && op.texto && op.texto(v) ? ` («${c.lineas.filter(Boolean).join(' ')}»)` : ''}` : '';
     }).filter(Boolean) : [];
-    return [`¡Hola, Casa Nube! Me interesa el paquete «${P.fam.n}», para unas ${E.talla || P.talla} personas.`,
+    return [`¡Hola, Casa Nube! Me interesa el paquete «${E.famN || P.fam.n}», para unas ${E.talla || P.talla} personas.`,
       P.fam.personajes ? `• ${P.fam.id === 'futbol' ? 'Equipo' : 'Personaje'}: ${E.pj || 'se lo digo por aquí'}` : '',
       deNinos(E.evento) && E.evento === 'cumple' ? `• Cumpleaños${E.nombreNino ? ` de ${E.nombreNino}` : ''}` : `• ${(K.eventos.find(x => x.id === E.evento) || {}).n || ''}`,
       `• Invitados: ${datos(E)}`,
@@ -326,11 +346,11 @@
     const pintarFams = () => {
       sec.dataset.para = G;
       $$('[data-g]', paraEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.g === G));
-      famsEl.innerHTML = famsDe(G).map(f => { const l = subsDe(f, G); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(f.n)}</button>`; }).join('');
+      famsEl.innerHTML = famsDe(G).map(f => { const l = subsDe(f, G); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${f.id === 'heroes' && G === 'nina' ? 'heroinas' : ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(nomFam(f, G))}</button>`; }).join('');
     };
     // la línea del personaje: título, ejemplo y sugerencias de la temática
     const pintarPj = () => {
-      const f = P.fam, l = PAQ.filter(x => x.fam === f && !x.todo), hay = !!f.personajes;
+      const f = P.fam, l = subsDe(f, G).filter(x => !x.todo), hay = !!f.personajes;
       pjEl.hidden = !hay; if (!hay) return;
       const equipo = f.id === 'futbol';
       $('[data-paq-pj-tit]', pjEl).textContent = equipo ? 'Elige tu equipo favorito' : 'Elige tu personaje';
@@ -352,21 +372,21 @@
     const mostrar = () => {
       pintarSel(); pintarPj();
       const E = conTalla(P, T), plan = PLAN_ZONAS.armar(E), pal = PLAN_FIESTA.paleta(E);
-      E.pj = PJ; if (P.todo) { E.otro = PJ; E.tema = `${P.fam.n}: ${PJ || 'otro a pedido'}`; }
+      E.pj = PJ; E.famN = nomFam(P.fam, G); if (P.todo) { E.otro = PJ; E.tema = `${E.famN}: ${PJ || 'otro a pedido'}`; }
       window.CN_PAQUETE = { E, plan, pal };
       document.dispatchEvent(new CustomEvent('cn:paquete', { detail: window.CN_PAQUETE }));
       const info = $('[data-paq-info]', raiz);
       info.classList.add('cambia');
       setTimeout(() => {
         $('[data-paq-fam-n]', raiz).textContent = 'Paquete';
-        $('[data-paq-tit]', raiz).textContent = P.fam.n;
+        $('[data-paq-tit]', raiz).textContent = E.famN;
         $('[data-paq-datos]', raiz).textContent = `Para unas ${T} personas · ${datos(E)}`;
         $('[data-paq-pal]', raiz).innerHTML = pal.map(c => `<i style="background:${c}"></i>`).join('');
         const pj = $('[data-paq-personajes]', raiz), m = P.fam.mat;
         pj.hidden = !m; pj.textContent = !m ? '' : `Juego estrella: ${m.juego.charAt(0).toLowerCase() + m.juego.slice(1)}.`;
         $('[data-paq-incluye]', raiz).innerHTML = incluye(P, E).map(x => `<li${x.foto ? '' : ' class="sin-foto"'}>${x.foto ? `<img src="${FOTO(x.foto)}" alt="" loading="lazy" width="200" height="200">` : '<i aria-hidden="true"></i>'}<div><b>${esc(x.tit)}</b><span>${esc(x.txt)}</span></div></li>`).join('');
         $('[data-paq-wa]', raiz).href = wa(mensaje(P, E, null, [`• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`]));
-        $('[data-paq-personalizar]', raiz).href = `personalizar.html?p=${P.id}&t=${T}${PJ ? '&pj=' + encodeURIComponent(PJ) : ''}`;
+        $('[data-paq-personalizar]', raiz).href = `personalizar.html?p=${P.id}&t=${T}&g=${G}${PJ ? '&pj=' + encodeURIComponent(PJ) : ''}`;
         info.classList.remove('cambia');
       }, 160);
     };
@@ -388,8 +408,8 @@
   const P = buscar(q.get('p')) || PAQ[0];
   const escena = $('.est-escena .vista3d', est);
   let E = conTalla(P, MAX[q.get('t')] ? q.get('t') : P.talla), plan = null, pal = null, elegido = null, paso = 0;
-  E.custom.mover = {}; E.pj = (q.get('pj') || '').trim().slice(0, 60);
-  if (P.todo) { E.otro = E.pj; E.tema = `${P.fam.n}: ${E.pj || 'otro a pedido'}`; }
+  E.custom.mover = {}; E.pj = (q.get('pj') || '').trim().slice(0, 60); E.famN = nomFam(P.fam, q.get('g') || P.para);
+  if (P.todo) { E.otro = E.pj; E.tema = `${E.famN}: ${E.pj || 'otro a pedido'}`; }
   const BASE = JSON.parse(JSON.stringify(E.sel));
   const nombreTipo = t => ({ mesaBaja: 'Mesas de los chicos', mesaA: 'Mesas de los papás', banca: 'Bancas para las nanas', mesatorta: 'Mesa de la torta', pista: 'Pista', toldo: 'Toldo', entrada: 'Entrada', escenario: 'Escenario del show', telon: 'Telón' }[t]);
   // v15 (17/12, el dueño): sin cotización estimada en la web; el precio se da por WhatsApp, conversando con la familia
@@ -526,11 +546,11 @@
   $('[data-est-nombre]', est).addEventListener('input', e => { clearTimeout(tNom); tNom = setTimeout(() => { E.nombreNino = e.target.value.trim().slice(0, 24); emitir(); marcar(); }, 450); });
   $$('[data-est-num]', est).forEach(inp => inp.addEventListener('change', () => { const k = inp.dataset.estNum, v = Math.max(k === 'ninos' ? 5 : 0, Math.min(200, Math.round(+inp.value || 0))); inp.value = v; E[k] = v; E.custom.mover = {}; emitir(); ficha(); }));
 
-  $('[data-est-fam]', est).textContent = P.fam.n;
-  $('[data-est-tit]', est).textContent = E.pj || P.fam.n;
+  $('[data-est-fam]', est).textContent = E.famN;
+  $('[data-est-tit]', est).textContent = E.pj || E.famN;
   $('[data-est-nombre]', est).closest('label').hidden = E.evento !== 'cumple';
   $$('[data-est-num]', est).forEach(inp => { inp.value = E[inp.dataset.estNum]; });
   $('[data-est-volver]', est).href = `paquetes.html?p=${P.id}&t=${E.talla}`;
-  document.title = `Personalizar ${P.fam.n}${E.pj ? ' · ' + E.pj : ''} · Casa Nube`;
+  document.title = `Personalizar ${E.famN}${E.pj ? ' · ' + E.pj : ''} · Casa Nube`;
   emitir(); ficha();
 })();

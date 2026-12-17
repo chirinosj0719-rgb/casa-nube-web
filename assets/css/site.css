@@ -1312,3 +1312,27 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .ti .tt-pal { margin-left: 0; }
 @media (max-width: 600px) { .paq-pj-linea input { font-size: 16px; } }
+
+/* v16 (17/12): íconos de personajes en Temáticas (en vez de la lista de nombres) y la foto animada en bucle */
+.ti-foto, .ph-foto, .cel-foto { position: relative; }
+.ti-foto video, .ph-foto video, .cel-foto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--sal), transform 1.2s var(--sal); pointer-events: none; }
+.ti-foto.vivo video, .ph-foto.vivo video, .cel-foto.vivo video { opacity: 1; }
+.ph-tarjetas a:hover .ph-foto video { transform: scale(1.05); }
+.ti-emb { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.ti-emb a { position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 6px 14px -8px rgba(19, 40, 74, .55); transition: transform .45s var(--resorte), box-shadow .3s; }
+.ti-emb svg { display: block; width: 100%; height: 100%; }
+.ti-emb a::after { content: attr(data-n); position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 4px; padding: 4px 9px; border-radius: 99px; background: var(--noche); color: #fff; font: 600 12px/1.2 var(--txt); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .3s var(--sal); z-index: 3; }
+.ti-emb a.on, .ti-emb a:focus-visible { transform: translateY(-3px) scale(1.12); box-shadow: 0 10px 20px -8px rgba(19, 40, 74, .6); }
+.ti-emb a.on::after, .ti-emb a:focus-visible::after { opacity: 1; translate: -50% 0; }
+.ti-emb a:focus-visible { outline: 2px solid var(--noche); outline-offset: 2px; }
+@media (max-width: 640px) { .ti-emb { gap: 6px; } .ti-emb a { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .ti-emb a, .ti-foto video, .ph-foto video, .cel-foto video { transition: none; } }
+/* v17: con una escena de personaje sin bucle, el video se esconde; íconos de todos los personajes */
+.ti-foto.quieta video { opacity: 0; }
+.ti-emb { gap: 7px; }
+/* v17b: íconos como botones de juguete (brillo arriba, sombra suave abajo) */
+.ti-emb { gap: 6px; }
+.ti-emb a { width: 42px; height: 42px; box-shadow: 0 8px 16px -9px rgba(19, 40, 74, .6), inset 0 -3px 0 rgba(19, 40, 74, .12); }
+.ti-emb a::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(60% 45% at 38% 22%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%); }
+@media (max-width: 640px) { .ti-emb { gap: 7px; } .ti-emb a { width: 38px; height: 38px; } }
+.ti-emb a.on, .ti-emb a:focus-visible { z-index: 3; }
