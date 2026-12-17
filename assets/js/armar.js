@@ -71,9 +71,10 @@ addEventListener('DOMContentLoaded', function () {
 
   // temáticas (temas.js) e ideas según la celebración y la edad.
   // v11 (16/12): cada temática con la foto real de Temáticas, ya no con su ilustración; las que no tienen foto muestran sus colores
-  const FOTO_T = { futbol: 'futbol', espacio: 'tema-espacio', dinosaurios: 'tema-dinos', safari: 'tema-safari', mar: 'tema-mar', circo: 'tema-circo', ciencia: 'tema-ciencia', arcoiris: 'primer-anito', gamer: 'tema-gamer', heroes: 'tema-capa', reino: 'torta-unicornio', granja: 'tema-granja', princesas: 'tema-tiaras', peliculas: 'tema-autos' };
+  // v12 (17/12): las temáticas se muestran con su ilustración 3D de juguete (05_web/ilus3d), no con fotos.
+  const FOTO_T = { futbol: 'futbol', espacio: 'espacio', dinosaurios: 'dinosaurios', safari: 'safari', mar: 'mar', circo: 'circo', ciencia: 'ciencia', arcoiris: 'arcoiris', gamer: 'videojuegos', heroes: 'heroes', reino: 'reino', granja: 'granja', princesas: 'princesas', peliculas: 'peliculas', piratas: 'piratas', chef: 'chef', neon: 'neon', personajes: 'dibujitos', unicornios: 'unicornios', construccion: 'construccion', baby: 'baby', bautizo: 'bautizo' };
   const temasOp = $('[data-temas-op]');
-  if (window.TEMAS) temasOp.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="tema-b" data-key="${k}" aria-pressed="false">${FOTO_T[k] ? `<img src="assets/img/fotos/${FOTO_T[k]}-c.jpg" alt="" loading="lazy" decoding="async">` : `<i class="tema-pal" aria-hidden="true">${t.colores.map(c => `<b style="background:${c}"></b>`).join('')}</i>`}<span>${t.nombre}</span></button>`).join('');
+  if (window.TEMAS) temasOp.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="tema-b" data-key="${k}" aria-pressed="false">${FOTO_T[k] ? `<img src="assets/img/temas3d/${FOTO_T[k]}-c.jpg" alt="" loading="lazy" decoding="async">` : `<i class="tema-pal" aria-hidden="true">${t.colores.map(c => `<b style="background:${c}"></b>`).join('')}</i>`}<span>${t.nombre}</span></button>`).join('');
   const ideasEl = $('[data-ideas-armar]');
   const esBebe = () => E.evento === 'baby' || E.evento === 'revelacion' || E.evento === 'bautizo';
   const pintarIdeas = () => {

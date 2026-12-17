@@ -248,27 +248,29 @@
     return t ? t.svg(w ? { w } : {}).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true" focusable="false"') : '';
   };
 
-  /* ---------- Temáticas (tematicas.html): un índice tipográfico con fotos reales ---------- */
-  // v11 (16/12): el dueño pidió fotos reales de fiestas de cada temática en lugar de ilustraciones, y una composición editorial
-  // como sus referencias (paulkalkbrenner.net: la foto dentro de la línea del título; coaika.co: fotos en posiciones y ángulos
-  // poco comunes junto al texto). Cada temática es una línea grande con su foto incrustada; al pasar el cursor, la foto se abre
-  // en grande e inclinada al costado. Las temáticas sin una foto buena se quedan sin foto. Fotos: FOTOS.md, tabla "v11".
-  const FOTO_TEMA = { futbol: 'futbol', princesas: 'tema-tiaras', mar: 'tema-mar', reino: 'torta-unicornio', dinosaurios: 'tema-dinos', espacio: 'tema-espacio', heroes: 'tema-capa', peliculas: 'tema-autos', gamer: 'tema-gamer', circo: 'tema-circo', safari: 'tema-safari', ciencia: 'tema-ciencia', arcoiris: 'primer-anito', granja: 'tema-granja', chef: 'tema-chef', neon: 'tema-neon', baby: 'mesa-baby', bautizo: 'tema-bautizo' };
-  window.CN_FOTO_TEMA = FOTO_TEMA;
+  /* ---------- Temáticas (tematicas.html): un índice tipográfico con ilustraciones 3D ---------- */
+  // v12 (17/12): cada temática lleva una ilustración 3D mate de juguete (estilo hotlunch.co), hecha en 05_web/ilus3d/.
+  // Las temáticas con personaje lo recuerdan por sus colores, su silueta o un emblema parecido, nunca con el logo exacto.
+  // La ilustración va dentro de la línea del título y, al pasar el cursor, se abre en grande e inclinada al costado
+  // (como paulkalkbrenner.net y coaika.co). Al pasar por un personaje que tiene su propia escena, cambia a esa escena.
+  const ILUS_TEMA = { futbol: 'futbol', princesas: 'princesas', mar: 'mar', reino: 'reino', dinosaurios: 'dinosaurios', espacio: 'espacio', heroes: 'heroes', piratas: 'piratas', peliculas: 'peliculas', gamer: 'videojuegos', circo: 'circo', safari: 'safari', ciencia: 'ciencia', arcoiris: 'arcoiris', granja: 'granja', personajes: 'dibujitos', chef: 'chef', neon: 'neon', baby: 'baby', bautizo: 'bautizo', unicornios: 'unicornios', construccion: 'construccion', revelacion: 'revelacion', finano: 'finano', dibujitos: 'dibujitos', videojuegos: 'videojuegos' };
+  const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spiderman': 'spiderman', 'princesas-elsa': 'elsa', 'princesas-ariel': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-sirenita': 'sirenita', 'peliculas-sirenita': 'sirenita', 'peliculas-rayo': 'autos', 'peliculas-dinoco': 'autos', 'gamer-minecraft': 'bloques', 'gamer-mario': 'plomero', 'videojuegos-minecraft': 'bloques', 'videojuegos-mario': 'plomero', 'personajes-patrulla': 'perritos', 'dibujitos-patrulla': 'perritos', 'baby-revelacion': 'revelacion' };
+  const ILUS = k => `assets/img/temas3d/${k}-c.jpg`;
+  window.CN_ILUS_TEMA = ILUS_TEMA; window.CN_ILUS_SUB = ILUS_SUB;
   const GIROS = [-4, 3, -2, 5, -3, 2, -5, 4];
   const conFoto = (n, foto) => {
     if (!foto) return esc(n);
-    const pill = `<span class="ti-foto" aria-hidden="true"><img src="assets/img/fotos/${foto}-c.jpg" alt="" loading="lazy" decoding="async"></span>`;
+    const pill = `<span class="ti-foto" aria-hidden="true"><img src="assets/img/temas3d/${foto}-p.jpg" alt="" loading="lazy" decoding="async"></span>`;
     const p = n.split(' ');
     return p.length > 1 ? `${esc(p[0])} ${pill} ${esc(p.slice(1).join(' '))}` : `${esc(n)} ${pill}`;
   };
   const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g));
     if (!subs.length) return '';
-    const foto = FOTO_TEMA[f.id] || '';
+    const foto = ILUS_TEMA[f.id] || '';
     return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" style="--giro:${GIROS[i % GIROS.length]}deg">
       <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${conFoto(f.n, foto)}</a>
-      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}">${esc(x.n)}</a>`).join('')}</p></div></article>`;
+      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p></div></article>`;
   };
   $$('[data-temas-paq]').forEach(el => {
     const cumple = FAM.filter(f => !f.evento), otras = FAM.filter(f => f.evento);
@@ -280,10 +282,15 @@
     const puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
     $$('.ti-lista', el).forEach(lista => {
       const flota = $('.ti-flota', lista), img = $('img', flota);
+      const mostrar = (t, k) => { img.src = ILUS(k); flota.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); };
+      $$('.tt-subs a[data-img]', lista).forEach(a => {
+        a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && puntero) { mostrar(a.closest('.ti'), a.dataset.img); flota.classList.add('on'); } });
+        a.addEventListener('pointerleave', () => { const t = a.closest('.ti'); if (t.dataset.img) img.src = ILUS(t.dataset.img); });
+      });
       $$('.ti', lista).forEach(t => t.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse' || !puntero) return;
         if (t.dataset.img) {
-          img.src = `assets/img/fotos/${t.dataset.img}-c.jpg`;
+          img.src = ILUS(t.dataset.img);
           const y = t.offsetTop + t.offsetHeight / 2;
           flota.style.setProperty('--y', y + 'px'); flota.style.setProperty('--giro', getComputedStyle(t).getPropertyValue('--giro'));
           flota.classList.add('on');
