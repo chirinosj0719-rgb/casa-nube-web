@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=d54dfcc5">
+<link rel="stylesheet" href="assets/css/site.css?v=d39e2c08">
 </head>
 <body>
 
@@ -50,8 +50,7 @@
 </header>
 
 <main id="contenido">
- <!-- Personalizar (v10, pedido del dueño del 15/12): antes era una ventana encima de Paquetes; ahora es su propia página, para que la
-      vista 3D solo cargue aquí. Cada cosa de la vista se toca y se abre sola, con sus variantes; abajo, la cotización estimada.
+ <!-- Personalizar: su propia página, para que la vista 3D solo cargue aquí. Por pasos (v12); abajo, la cotización estimada.
       En celular no se arma: la página pide abrirse en la computadora y ofrece WhatsApp (paquetes.js no arranca el estudio). -->
  <section class="estudio estudio-pagina" id="estudio" aria-labelledby="estTit">
   <div class="est-escena"><div class="vista3d" data-vista3d data-seleccion data-evento="cn:estudio" data-global="CN_ESTUDIO"><p class="vista-carga">Armando la vista previa…</p></div></div>
@@ -62,19 +61,27 @@
    <label class="est-campo est-num"><span>Niños</span><input type="number" inputmode="numeric" min="5" max="200" data-est-num="ninos"></label>
    <label class="est-campo est-num"><span>Adultos</span><input type="number" inputmode="numeric" min="0" max="200" data-est-num="adultos"></label>
   </header>
-  <aside class="est-panel vidrio" data-vidrio="30" aria-label="Personalizar">
-   <div class="est-piezas" data-est-piezas></div>
-   <div class="est-pieza" data-est-pieza hidden>
-    <div class="est-mini"><div class="vista3d" data-vista3d data-auto data-evento="cn:pieza" data-global="CN_PIEZA" data-controles="no"></div></div>
-    <h3 data-pieza-tit></h3>
-    <p class="est-nota" data-pieza-nota>Llega tal cual.</p>
-    <div class="est-ops" data-pieza-opc></div>
+  <!-- v12 (17/12): por pasos, como fichas. Una pregunta por ficha (primero el toldo); en las de juegos, show, carritos y comida
+       se agrega o se quita lo que sea; en la última se ven todas las piezas y se mueven en el plano. -->
+  <aside class="est-panel vidrio" data-vidrio="30" aria-label="Personalizar por pasos">
+   <ol class="est-pasos" data-est-pasos aria-label="Pasos"></ol>
+   <div class="est-ficha" aria-live="polite">
+    <p class="est-num-paso" data-ficha-num></p>
+    <h2 class="est-preg" data-ficha-tit></h2>
+    <p class="est-ayuda" data-ficha-txt></p>
+    <div class="est-mini" data-ficha-mini hidden><div class="vista3d" data-vista3d data-auto data-evento="cn:pieza" data-global="CN_PIEZA" data-controles="no"></div></div>
+    <div class="est-piezas" data-est-piezas hidden></div>
+    <div class="est-ops" data-ficha-ops></div>
     <div class="est-texto" data-pieza-texto hidden>
      <label><span>Saludo</span><input maxlength="28" autocomplete="off"></label>
      <label><span>Segunda línea</span><input maxlength="28" autocomplete="off"></label>
     </div>
+    <button type="button" class="est-reordenar" data-est-reordenar hidden>Volver a ordenar el plano</button>
    </div>
-   <div class="est-colores"><p>Colores</p><div class="est-ops" data-est-estilo></div></div>
+   <div class="est-nav">
+    <button type="button" class="btn btn-claro" data-est-atras>Atrás</button>
+    <button type="button" class="btn btn-tinta" data-est-sig><span>Siguiente</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+   </div>
   </aside>
   <footer class="est-pie">
    <p class="est-cifras" data-est-cifras></p>
@@ -104,20 +111,20 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module">if (!matchMedia('(max-width: 860px)').matches) import('./assets/js/vista3d.js?v=d54dfcc5');</script>
-<script src="assets/js/config.js?v=d54dfcc5"></script>
-<script src="assets/js/confeti.js?v=d54dfcc5"></script>
-<script src="assets/js/temas.js?v=d54dfcc5"></script>
-<script src="assets/js/inflables.js?v=d54dfcc5"></script>
-<script src="assets/js/catalogo.js?v=d54dfcc5"></script>
-<script src="assets/js/precios.js?v=d54dfcc5"></script>
-<script src="assets/js/plan-fiesta.js?v=d54dfcc5"></script>
-<script src="assets/js/plan-zonas.js?v=d54dfcc5"></script>
-<script src="assets/js/paquetes-material.js?v=d54dfcc5"></script>
-<script src="assets/js/paquetes.js?v=d54dfcc5"></script>
-<script src="assets/js/site.js?v=d54dfcc5"></script>
-<script src="assets/js/burbujas.js?v=d54dfcc5"></script>
-<script src="assets/js/toldo.js?v=d54dfcc5"></script>
+<script type="module">if (!matchMedia('(max-width: 860px)').matches) import('./assets/js/vista3d.js?v=d39e2c08');</script>
+<script src="assets/js/config.js?v=d39e2c08"></script>
+<script src="assets/js/confeti.js?v=d39e2c08"></script>
+<script src="assets/js/temas.js?v=d39e2c08"></script>
+<script src="assets/js/inflables.js?v=d39e2c08"></script>
+<script src="assets/js/catalogo.js?v=d39e2c08"></script>
+<script src="assets/js/precios.js?v=d39e2c08"></script>
+<script src="assets/js/plan-fiesta.js?v=d39e2c08"></script>
+<script src="assets/js/plan-zonas.js?v=d39e2c08"></script>
+<script src="assets/js/paquetes-material.js?v=d39e2c08"></script>
+<script src="assets/js/paquetes.js?v=d39e2c08"></script>
+<script src="assets/js/site.js?v=d39e2c08"></script>
+<script src="assets/js/burbujas.js?v=d39e2c08"></script>
+<script src="assets/js/toldo.js?v=d39e2c08"></script>
 </body>
 </html>
 

@@ -40,17 +40,33 @@ function iniciar(caja) {
   const DIST = 160;
   const ponerCam = () => { cam.position.set(Math.sin(AZ) * Math.cos(EL) * DIST, Math.sin(EL) * DIST, Math.cos(AZ) * Math.cos(EL) * DIST); cam.lookAt(0, 0, 0); };
   ponerCam();
-  escena.add(new THREE.HemisphereLight(0xffffff, 0xc4d2e6, 2.1));
-  const sol = new THREE.DirectionalLight(0xffffff, 1.9);
+  /* v12 (17/12, "más realista, pero 3D de juguete"): un estudio de luz como el de las ilustraciones de temáticas
+     (05_web/ilus3d/motor.js): domo con degradé y tres softbox que dan reflejos suaves al plástico, y una luz cenital
+     que deja la sombra de contacto debajo de cada pieza. */
+  {
+    const amb = new THREE.Scene(), domo = new THREE.SphereGeometry(20, 32, 16), cols = [], p = domo.attributes.position;
+    const arriba = new THREE.Color('#FFFFFF'), abajo = new THREE.Color('#C9D6E6');
+    for (let i = 0; i < p.count; i++) { const t = (p.getY(i) / 20 + 1) / 2, c = abajo.clone().lerp(arriba, Math.pow(t, .8)); cols.push(c.r, c.g, c.b); }
+    domo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    amb.add(new THREE.Mesh(domo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const sb = (x, y, z, w, h, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); amb.add(m); };
+    sb(-8, 12, 8, 10, 6, 3.2); sb(10, 6, 6, 6, 8, 1.6); sb(0, 8, -12, 12, 4, 1.4);
+    const pm = new THREE.PMREMGenerator(renderer); escena.environment = pm.fromScene(amb, .04).texture; pm.dispose();
+  }
+  escena.add(new THREE.HemisphereLight(0xffffff, 0xc4d2e6, 1.15));
+  const sol = new THREE.DirectionalLight(0xfff3e4, 2.2);
   sol.position.set(-16, 30, 20);
   sol.castShadow = true;
   sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
   sol.shadow.radius = 22; sol.shadow.blurSamples = 25;
   sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
   escena.add(sol, sol.target);
+  const cenital = new THREE.DirectionalLight(0xffffff, .45); cenital.position.set(1, 40, 2); cenital.castShadow = !movil;
+  cenital.shadow.mapSize.set(1024, 1024); cenital.shadow.radius = 26; cenital.shadow.blurSamples = 20; cenital.shadow.bias = -.0004; cenital.shadow.normalBias = .03;
+  escena.add(cenital, cenital.target);
   // luz de relleno cálida desde un costado y una luz de borde desde atrás: las formas se leen sin contornos
-  const relleno = new THREE.DirectionalLight(0xfff4e0, .7); relleno.position.set(30, 4, 24);
-  const borde = new THREE.DirectionalLight(0xffffff, .9); borde.position.set(6, 20, -40);
+  const relleno = new THREE.DirectionalLight(0xe6f0ff, .45); relleno.position.set(30, 4, 24);
+  const borde = new THREE.DirectionalLight(0xffffff, .8); borde.position.set(6, 20, -40);
   escena.add(relleno, borde);
 
   /* ---------- materiales y formas ---------- */
@@ -58,13 +74,16 @@ function iniciar(caja) {
   const B = '#FFFFFF', T = '#13284A', MADERA = '#E7BE92', METAL = '#CBD7E6', OSCURO = '#2B3A57', ROJO = '#F2665C', SOLC = '#FFC83D';
   const PIELES = ['#F1C9A5', '#D9A07A', '#A86F4C', '#E8B48F'];
   const MATS = new Map(), GEO = new Map();
-  // todo es mate: sin metal ni brillo (salvo lo transparente y lo que da luz)
+  // plástico de juguete: mate, con un barniz muy suave que toma los reflejos del estudio; lo que es tela (rugosidad alta) va sin
+  // barniz y con pelusa. En celular, material simple (más liviano).
   const mat = (c, o) => {
     const k = c + (o ? JSON.stringify(o) : '');
     if (!MATS.has(k)) {
-      const p = { color: c, roughness: .92, metalness: 0, ...o };
-      if (!p.transparent && !p.emissive) { p.metalness = 0; p.roughness = Math.max(.85, p.roughness); }
-      MATS.set(k, new THREE.MeshStandardMaterial(p));
+      const tela = o && o.roughness >= .9 && !o.transparent;
+      const p = { color: c, roughness: .6, metalness: 0, envMapIntensity: .8, ...o };
+      if (!p.transparent && !p.emissive) p.metalness = 0;
+      if (movil) MATS.set(k, new THREE.MeshStandardMaterial(p));
+      else MATS.set(k, new THREE.MeshPhysicalMaterial(tela ? { ...p, sheen: .5, sheenRoughness: .8, sheenColor: new THREE.Color(c).lerp(new THREE.Color('#FFFFFF'), .5) } : p.transparent || p.emissive ? p : { clearcoat: .25, clearcoatRoughness: .5, ...p }));
     }
     return MATS.get(k);
   };
@@ -229,12 +248,12 @@ function iniciar(caja) {
     }
     cable(g, x1, z1, x2, z2, y, caida, 99);
   }
-  /* Toldos (v9). El dueño: "no es un toldo de 4 palos y un techo recto": estacas alrededor que forman algo, telas a los costados,
-     no necesariamente cubren del sol. Referencias del dueño: telas pastel con luces (06), marco forrado de color (12),
-     cortinas blancas amarradas en cada poste con enredadera (13), telas roja y azul cruzadas con focos (14). */
-  const TOLDOS = { velo: 'Telas de colores', cortinas: 'Cortinas blancas', marco: 'Marco forrado', luces: 'Luces y banderines', velas: 'Velas de sombra', franjas: 'Toldo a rayas', circo: 'Carpa de circo' };
+  /* Toldos (v12, 17/12): los del catálogo de servicios (MATERIAL/2). Cerrado con telas a los costados en los colores de la
+     temática (el de siempre), abierto (solo techo), tipo carpa (pagoda), transparente, o sin toldo (plan-zonas no lo pone).
+     El dueño (v9): "no es un toldo de 4 palos y un techo recto": estacas alrededor que forman algo. */
+  const TOLDOS = { cerrado: 'Cerrado con telas a los costados', abierto: 'Abierto, solo techo', carpa: 'Tipo carpa', transparente: 'Transparente' };
   function toldoDe(g, o, p, w, d) {
-    const v = TOLDOS[o.var] ? o.var : 'velo', H = 3.1, BL = '#F8F5EF';
+    const v = TOLDOS[o.var] ? o.var : 'cerrado', H = 3.1, BL = '#F8F5EF';
     const pal = [p[0], p[1], p[2], p[3]].map(c => c === B ? '#FCE7A8' : c), suave = pal.map(c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * .55 + 255 * .45).toString(16).padStart(2, '0')).join(''));
     const nx = Math.max(1, Math.ceil(w / 4.2)), nz = Math.max(1, Math.ceil(d / 4.2)), xs = [], zs = [];
     for (let i = 0; i <= nx; i++) xs.push(-w / 2 + w * i / nx);
@@ -242,59 +261,50 @@ function iniciar(caja) {
     const postes = [];
     xs.forEach(x => [-1, 1].forEach(s => postes.push([x, s * d / 2])));
     zs.slice(1, -1).forEach(z => [-1, 1].forEach(s => postes.push([s * w / 2, z])));
-    const cp = v === 'marco' ? pal[0] : v === 'luces' ? MADERA : v === 'franjas' || v === 'circo' ? METAL : BL;
-    postes.forEach(([x, z]) => { cil(g, .07, .08, H, cp, x, 0, z, 10); cil(g, .17, .2, .08, cp === BL ? '#E6E1D8' : cp, x, 0, z, 12); if (v === 'marco') [.5, 1.2, 1.9, 2.6].forEach(y => aro(g, .085, .02, B, x, y, z).rotation.x = Math.PI / 2); });
+    const cp = v === 'transparente' ? METAL : BL;
+    postes.forEach(([x, z]) => { cil(g, .07, .08, H, cp, x, 0, z, 10); cil(g, .17, .2, .08, cp === BL ? '#E6E1D8' : cp, x, 0, z, 12); });
     const lados = [];   // [x1, z1, x2, z2, rotY]
     for (let i = 0; i < nx; i++) [-1, 1].forEach(s => lados.push([xs[i], s * d / 2, xs[i + 1], s * d / 2, 0]));
     for (let j = 0; j < nz; j++) [-1, 1].forEach(s => lados.push([s * w / 2, zs[j], s * w / 2, zs[j + 1], Math.PI / 2]));
     const perimetro = (c, r) => { [-1, 1].forEach(s => { vigaX(g, -w / 2, w / 2, s * d / 2, H, c, r); vigaZ(g, -d / 2, d / 2, s * w / 2, H, c, r); }); };
-    if (v === 'velo') {
-      perimetro(BL, .05);
-      lados.forEach(([x1, z1, x2, z2, ry], i) => { const L = Math.hypot(x2 - x1, z2 - z1); tela(g, (x1 + x2) / 2, H, (z1 + z2) / 2, L, ry, suave[i % 4], .55); tela(g, (x1 + x2) / 2 + (ry ? .03 : 0), H - .02, (z1 + z2) / 2 + (ry ? 0 : .03), L * .98, ry, suave[(i + 2) % 4], .32); });
-      const nb = Math.max(2, Math.round(w / 1.25));
-      for (let i = 0; i < nb; i++) banda(g, -w / 2 + w * (i + .5) / nb, H, d, w / nb * .62, .45, suave[i % 4]);
-      for (let i = 0; i <= nb; i += 2) focos(g, cable(g, -w / 2 + w * i / nb, -d / 2, -w / 2 + w * i / nb, d / 2, H - .05, .62, .5));
-    } else if (v === 'cortinas') {
-      perimetro(BL, .05);
-      lados.forEach(([x1, z1, x2, z2, ry]) => tela(g, (x1 + x2) / 2, H, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), ry, BL, .22, .96));
-      const cort = mat(BL, { roughness: .95, transparent: true, opacity: .95 });
+    if (v === 'cerrado') {
+      // techo a franjas y, en cada poste, la cortina de tela recogida con un lazo; entre poste y poste, el festón
+      techoRayado(g, w, d, H, pal[0], B);
+      lados.forEach(([x1, z1, x2, z2, ry], i) => tela(g, (x1 + x2) / 2, H - .02, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), ry, suave[i % 2], .3));
       postes.forEach(([x, z], i) => {
-        malla(g, geo('cortA', () => new THREE.CylinderGeometry(.58, .1, H - 1.25, 18, 1, true)), cort, x, 1.25 + (H - 1.25) / 2, z);
-        malla(g, geo('cortB', () => new THREE.CylinderGeometry(.1, .46, 1.25, 18, 1, true)), cort, x, .625, z);
-        aro(g, .11, .035, pal[i % 2], x, 1.25, z).rotation.x = Math.PI / 2;
+        const c = mat(i % 2 ? suave[1] : suave[0], { side: DOBLE, roughness: .95 });
+        malla(g, geo('cortA', () => new THREE.CylinderGeometry(.58, .1, H - 1.25, 18, 1, true)), c, x, 1.25 + (H - 1.25) / 2, z);
+        malla(g, geo('cortB', () => new THREE.CylinderGeometry(.1, .46, 1.25, 18, 1, true)), c, x, .625, z);
+        aro(g, .11, .035, pal[(i + 1) % 3], x, 1.25, z).rotation.x = Math.PI / 2;
       });
-      // enredadera sobre las vigas
-      const hojas = [];
-      [-1, 1].forEach(s => { for (let x = -w / 2; x <= w / 2; x += .28) hojas.push([x, H + .02 + Math.sin(x * 7) * .05, s * d / 2 + Math.cos(x * 5) * .06]); for (let z = -d / 2; z <= d / 2; z += .28) hojas.push([s * w / 2 + Math.cos(z * 5) * .06, H + .02 + Math.sin(z * 7) * .05, z]); });
-      const im = new THREE.InstancedMesh(geo('hoja', () => new THREE.SphereGeometry(.11, 7, 5)), mat('#5E9E5A'), hojas.length), m4 = new THREE.Matrix4();
-      hojas.forEach((q, i) => { m4.setPosition(q[0], q[1], q[2]); im.setMatrixAt(i, m4); }); im.castShadow = true; g.add(im);
-    } else if (v === 'marco') {
-      perimetro(pal[0], .09);
-      const nb = Math.max(1, Math.round(w / 2.6));
-      for (let i = 1; i < nb; i++) vigaZ(g, -d / 2, d / 2, -w / 2 + w * i / nb, H, pal[0], .07);
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => { const m = malla(g, geo('cola', () => new THREE.PlaneGeometry(.55, H - .2)), mat(i % 2 ? pal[1] : B, { side: DOBLE, roughness: .95 }), sx * (w / 2 - .32), H / 2 - .1 + .1, sz * d / 2); m.position.y = (H - .2) / 2 + .2; });
-    } else if (v === 'luces') {
-      const cols = [pal[0], pal[1], pal[2], SOLC, '#FF7DB0', '#3FCF9B'];
-      lados.forEach(([x1, z1, x2, z2]) => banderines(g, x1, z1, x2, z2, H, .45, cols));
-      const pts = [];
-      xs.forEach(x => pts.push(...cable(g, x, -d / 2, x, d / 2, H - .1, .7, .5)));
-      pts.push(...cable(g, -w / 2, -d / 2, w / 2, d / 2, H - .1, .8, .55), ...cable(g, w / 2, -d / 2, -w / 2, d / 2, H - .1, .8, .55));
-      focos(g, pts);
-    } else if (v === 'velas') {
-      const tri = (a, b2, c, col) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b2, ...c], 3)); ge.computeVertexNormals(); const m = new THREE.Mesh(ge, mat(col, { side: DOBLE, roughness: .9 })); m.castShadow = true; g.add(m); };
-      for (let i = 0; i < nx; i++) {
-        const xa = xs[i], xb = xs[i + 1], xm = (xa + xb) / 2;
-        tri([xa, H + .15, -d / 2], [xb, H - .35, -d / 2], [xm, H - .05, d * .15], pal[i % 4]);
-        tri([xa, H - .3, d / 2], [xb, H + .2, d / 2], [xm, H - .15, -d * .15], suave[(i + 1) % 4]);
+    } else if (v === 'abierto') {
+      perimetro(BL, .05);
+      techoRayado(g, w, d, H, pal[0], B);
+    } else if (v === 'carpa') {
+      // pagoda: un techo en punta por módulo, blanco, con su festón de color y un remate arriba
+      perimetro(BL, .05);
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+        const mw = xs[i + 1] - xs[i], md = zs[j + 1] - zs[j], cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2, alto = Math.min(mw, md) * .42;
+        // cada cara del techo por separado: dos blancas y dos del color suave de la temática, así se lee la punta
+        for (let k = 0; k < 4; k++) {
+          const te = malla(g, geo('pagoda' + k, () => { const c = new THREE.ConeGeometry(1, 1, 1, 1, true, Math.PI / 4 + k * Math.PI / 2, Math.PI / 2); return c; }), mat(k % 2 ? B : suave[0], { side: DOBLE, roughness: .9 }), cx, H + alto / 2, cz);
+          te.scale.set(mw / Math.SQRT2, alto, md / Math.SQRT2);
+        }
+        cil(g, .05, .05, .35, METAL, cx, H + alto - .05, cz, 6); esf(g, .09, pal[0], cx, H + alto + .32, cz, 10);
       }
-    } else if (v === 'circo') {
-      perimetro(METAL, .05);
-      lados.forEach(([x1, z1, x2, z2, ry], i) => tela(g, (x1 + x2) / 2, H, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), ry, i % 2 ? B : pal[0], .2));
-      const techo = grupo(g, 0, H, 0); techo.scale.set(w / 2 * 1.04, 1, d / 2 * 1.04);
-      for (let i = 0; i < 12; i++) malla(techo, geo('carpa' + i, () => new THREE.ConeGeometry(1, 1.6, 24, 1, false, i * Math.PI / 6, Math.PI / 6)), mat(i % 2 ? B : pal[0]), 0, .8, 0);
-      cil(g, .04, .04, .6, METAL, 0, H + 1.55, 0, 6); const bd = malla(g, geo('bandera', () => new THREE.PlaneGeometry(.5, .3)), mat(pal[1], { side: DOBLE }), .25, H + 2, 0); bd.castShadow = false;
+      lados.forEach(([x1, z1, x2, z2, ry], i) => tela(g, (x1 + x2) / 2, H, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), ry, i % 2 ? pal[1] : pal[0], .18));
     } else {
-      techoRayado(g, w, d, H, pal[0]);
+      // transparente: estructura de aluminio, techo de dos aguas de plástico claro y focos colgando
+      perimetro(METAL, .05);
+      const cum = H + Math.min(1.1, d * .16);
+      for (let i = 0; i <= nx; i++) { const x = xs[i]; [-1, 1].forEach(s => { const L = Math.hypot(d / 2, cum - H), m = cil(g, .04, .04, L, METAL, x, 0, s * d / 4, 6); m.rotation.x = s * Math.atan2(d / 2, cum - H); m.position.y = (H + cum) / 2; }); }
+      vigaX(g, -w / 2, w / 2, 0, cum, METAL, .045);
+      const techo = new THREE.BufferGeometry(), x1 = -w / 2, x2 = w / 2;
+      techo.setAttribute('position', new THREE.Float32BufferAttribute([x1, H, -d / 2, x2, H, -d / 2, x2, cum, 0, x1, H, -d / 2, x2, cum, 0, x1, cum, 0, x1, cum, 0, x2, cum, 0, x2, H, d / 2, x1, cum, 0, x2, H, d / 2, x1, H, d / 2], 3));
+      techo.computeVertexNormals();
+      const vid = new THREE.Mesh(techo, mat('#CFE6FF', { transparent: true, opacity: .42, roughness: .08, side: DOBLE, depthWrite: false, envMapIntensity: 1.4 })); g.add(vid);
+      const pts = []; xs.forEach(x => pts.push(...cable(g, x, -d / 2, x, d / 2, H - .05, .45, .5)));
+      focos(g, pts);
     }
   }
   // pista a la medida: rectángulo de cuadros, o anillos en círculo, medio círculo frente al escenario, o trapecio
@@ -929,6 +939,7 @@ function iniciar(caja) {
     const R = Math.max(fw, fd, W, D) * .7;
     Object.assign(sol.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 120 });
     sol.shadow.camera.updateProjectionMatrix();
+    Object.assign(cenital.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 90 }); cenital.shadow.camera.updateProjectionMatrix();
     return { fw, fd };
   }
 
@@ -986,17 +997,40 @@ function iniciar(caja) {
 
   /* ---------- arrastrar para girar; nombre al pasar el cursor ---------- */
   const lienzo = renderer.domElement;
-  let arr = null;
-  lienzo.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, r: rotObjetivo, mov: false }; });
+  const tip = document.createElement('div'); tip.className = 'vista-tip'; caja.append(tip);
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+  let arr = null, MOVER = false;
+  // v12: en el último paso de Personalizar cada pieza se arrastra sobre el piso; al soltarla avisa con cn:movido
+  caja.addEventListener('cn:modo', e => { MOVER = !!(e.detail && e.detail.mover); caja.classList.toggle('moviendo', MOVER); });
+  const PLANO = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), vp = new THREE.Vector3();
+  const sobrePiso = e => { const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(pt, cam); return ray.ray.intersectPlane(PLANO, vp) ? mundo.worldToLocal(vp.clone()) : null; };
+  lienzo.addEventListener('pointerdown', e => {
+    if (MOVER) {
+      const o = tocado(e), q = o && sobrePiso(e);
+      if (o && q) { arr = { pieza: o, dx: o.position.x - q.x, dz: o.position.z - q.z, mov: false }; lienzo.setPointerCapture && lienzo.setPointerCapture(e.pointerId); return; }
+    }
+    arr = { x: e.clientX, y: e.clientY, r: rotObjetivo, mov: false };
+  });
   addEventListener('pointermove', e => {
+    if (arr && arr.pieza) {
+      const q = sobrePiso(e); if (!q) return;
+      const o = arr.pieza, lx = medidas.fw / 2 - .3, lz = medidas.fd / 2 - .3;
+      o.position.x = Math.max(-lx, Math.min(lx, q.x + arr.dx)); o.position.z = Math.max(-lz, Math.min(lz, q.z + arr.dz));
+      delete o.userData.dest; arr.mov = true; tip.style.opacity = 0; pedir(); return;
+    }
     if (arr) { const dx = e.clientX - arr.x; if (Math.abs(dx) > 4) arr.mov = true; if (arr.mov) { rotObjetivo = arr.r + dx * .008; ultimaInteraccion = performance.now() / 1000; pedir(); } }
   });
   addEventListener('pointerup', e => {
+    if (arr && arr.pieza) {
+      const o = arr.pieza;
+      if (arr.mov) caja.dispatchEvent(new CustomEvent('cn:movido', { bubbles: true, detail: { key: o.userData.key, x: +o.position.x.toFixed(2), z: +o.position.z.toFixed(2) } }));
+      else elegir(e);
+      arr = null; return;
+    }
     if (arr && !arr.mov && e.target === lienzo) SELEC ? elegir(e) : nombrar(e, true);
     arr = null;
   });
-  const tip = document.createElement('div'); tip.className = 'vista-tip'; caja.append(tip);
-  const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+
   let tipT = 0;
   function nombrar(e, fijo) {
     const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -1010,9 +1044,9 @@ function iniciar(caja) {
   function tocado(e) {
     const r = lienzo.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pt, cam);
-    const hit = ray.intersectObjects([...vivos.values()], true).find(h => h.object.isMesh);
-    let o = hit && hit.object; while (o && !o.userData.key) o = o.parent;
-    return o;
+    const pieza = h => { let o = h.object; while (o && !o.userData.key) o = o.parent; return o; };
+    const hits = ray.intersectObjects([...vivos.values()], true).filter(h => h.object.isMesh).map(pieza).filter(Boolean);
+    return hits.find(o => o.userData.tipo !== 'toldo') || hits[0] || null;
   }
   function elegir(e) {
     const o = tocado(e);
@@ -1030,7 +1064,7 @@ function iniciar(caja) {
     g.userData.ticks.push(f); marca = { g, m, f }; pedir();
   });
   if (matchMedia('(hover: hover)').matches) {
-    lienzo.addEventListener('pointermove', e => { if (arr && arr.mov) { tip.style.opacity = 0; return; } nombrar(e, false); if (SELEC) lienzo.style.cursor = tocado(e) ? 'pointer' : 'grab'; });
+    lienzo.addEventListener('pointermove', e => { if (arr && arr.mov) { tip.style.opacity = 0; return; } nombrar(e, false); if (SELEC) lienzo.style.cursor = tocado(e) ? (MOVER ? 'move' : 'pointer') : 'grab'; });
     lienzo.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
   }
   if (!FOTOS && caja.dataset.controles !== 'no') {

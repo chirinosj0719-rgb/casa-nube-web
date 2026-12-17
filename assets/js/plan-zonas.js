@@ -172,7 +172,7 @@
     let cx1 = Math.max(pw / 2, aw / 2, esc ? esc.m[0] / 2 : 0, 2), cz1 = zP + Math.max(pd, zonaExtra + ad);
     mesasArco.forEach(([x, z]) => { cx1 = Math.max(cx1, Math.abs(x) + RA); cz1 = Math.max(cz1, z + RA); });
     // el toldo: estacas alrededor de la pista y las mesas de los papás (o de las mesas, si no hay pista)
-    if (t('toldo') && (hayPista || adCentro)) poner(obj('toldo', { var: (cu.toldo && cu.toldo.var) || 'velo', nombre: 'Toldo' }, [+(2 * cx1 + .8).toFixed(2), +(cz1 - zP + .9).toFixed(2)]), 0, +((zP + cz1) / 2 - .05).toFixed(2));
+    if (t('toldo') && (hayPista || adCentro)) poner(obj('toldo', { var: (cu.toldo && cu.toldo.var) || 'cerrado', nombre: 'Toldo' }, [+(2 * cx1 + .8).toFixed(2), +(cz1 - zP + .9).toFixed(2)]), 0, +((zP + cz1) / 2 - .05).toFixed(2));
     const centroW = 2 * cx1, centroD = cz1 - zP;
 
     /* 3. Juegos a los dos lados, repartidos por área; los más grandes al fondo y cerca del centro */
@@ -233,7 +233,7 @@
     // la entrada: columnas de globos (y arco si lo pidieron) en el borde del frente
     const zE = zFr + Math.max(frenteD, 1) + .6;
     const ve = cu.entrada && cu.entrada.var;
-    if (deco || t('arco') || ve) poner(obj('entrada', { arco: t('arco'), ...(ve ? { var: ve, lineas: lineas(cu.entrada.lineas) || (ve === 'letrero' ? ['¡Bienvenidos!', e.nombreNino ? 'a la fiesta de ' + e.nombreNino : ''].filter(Boolean) : ve === 'marco' ? saludo : null) } : {}), nombre: 'Entrada' }, [ENTRADA, MED.entrada[1]]), 0, zE);
+    if (ve !== 'sin' && (deco || t('arco') || ve)) poner(obj('entrada', { arco: t('arco'), ...(ve ? { var: ve, lineas: lineas(cu.entrada.lineas) || (ve === 'letrero' ? ['¡Bienvenidos!', e.nombreNino ? 'a la fiesta de ' + e.nombreNino : ''].filter(Boolean) : ve === 'marco' ? saludo : null) } : {}), nombre: 'Entrada' }, [ENTRADA, MED.entrada[1]]), 0, zE);
 
     /* 5. Medidas: el piso se ajusta a lo que hay, con 1 m de aire en el perímetro */
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

@@ -247,8 +247,8 @@
       if (Array.isArray(s.carritos) && s.carritos.length) add(`${s.carritos.length} carritos`, frase(lista(s.carritos.map(c => c.toLowerCase()))) + '.', 'algodon-entrega');
       add('Música', 'DJ con equipo de sonido y luces.', 'baile-nina');
       add('Decoración', `${f.deco}. Torta de ${total} porciones, ${n} cupcakes temáticos, ${n >= 80 ? '2 piñatas' : 'piñata'} y ${n} sorpresas.`, 'arco-globos');
-      add('Mobiliario', `${pl(mesasN, 'mesa', 'mesas')} con sillitas para ${n} niños, ${pl(mesasA, 'mesa', 'mesas')} para ${a} adultos y toldo de ${toldo} m².`, 'mesas-bajas');
-      const comida = ['hotdogs', 'hamburguesas', 'salchipapas', 'pizzas', 'bocaditos', 'parrilla', 'comidaadultos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
+      add('Mobiliario', `${pl(mesasN, 'mesa', 'mesas')} con sillitas para ${n} niños y ${pl(mesasA, 'mesa', 'mesas')} para ${a} adultos${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesas-bajas');
+      const comida = ['hotdogs', 'hamburguesas', 'salchipapas', 'pizzas', 'cajita', 'parrilla', 'comidaadultos', 'polloadultos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
       add('Comida y bebidas', `${comida.length ? frase(lista(comida)) + ', ' : ''}${total * 6} bocaditos salados, ${total * 4} dulces y ${Math.ceil(total * .6)} litros de bebidas. El menú final se define con la familia.`, s.hotdogs ? 'hotdogs' : 'comiendo-jardin');
       if (f.mat && f.mat.extras && f.mat.extras.length) add('De la temática', lista(f.mat.extras.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x)) + '.', '');
       add('Invitación', 'Digital, con la temática.', '');
@@ -259,7 +259,7 @@
       if (mom.length) add(E.evento === 'revelacion' ? 'La revelación' : 'Momentos', lista(mom) + '.', E.evento === 'revelacion' ? 'revelacion' : '');
       add('Dulces', 'Mesa de dulces, torta y galletas decoradas.', 'mesa-postres');
       add('Comida y bebidas', `${total * 6} bocaditos salados, ${total * 4} dulces, buffet para ${total} invitados y ${Math.ceil(total * .6)} litros de bebidas, con ${pl(mozos, 'mozo', 'mozos')}. El menú final se define con la familia.`, '');
-      add('Mobiliario', `${pl(Math.ceil(total / 10), 'mesa', 'mesas')} con sillas para ${total} invitados, sala lounge y toldo de ${toldo} m².`, 'mesa-rosa');
+      add('Mobiliario', `${pl(Math.ceil(total / 10), 'mesa', 'mesas')} con sillas para ${total} invitados y sala lounge${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesa-rosa');
     }
     return out;
   }
@@ -282,15 +282,17 @@
 
   /* ---------- lo que se puede personalizar ---------- */
   const OPC = {
-    toldo: { campo: 'toldo', clave: 'var', n: 'Toldo', ops: [['velo', 'Telas de colores'], ['cortinas', 'Cortinas blancas'], ['marco', 'Marco forrado'], ['luces', 'Luces y banderines'], ['velas', 'Velas de sombra'], ['franjas', 'Toldo a rayas'], ['circo', 'Carpa de circo']] },
+    // v12: los toldos del catálogo de servicios (MATERIAL/2); "sin" quita el toldo del paquete
+    toldo: { campo: 'toldo', clave: 'var', n: 'Toldo', ops: [['cerrado', 'Cerrado con telas a los costados'], ['abierto', 'Abierto, solo techo'], ['carpa', 'Tipo carpa'], ['transparente', 'Transparente'], ['sin', 'Sin toldo']] },
     pista: { campo: 'pista', clave: 'forma', n: 'Pista', ops: [['semi', 'Medio círculo'], ['circulo', 'Círculo'], ['trapecio', 'Trapecio'], ['rect', 'Rectángulo']] },
     mesatorta: { campo: 'mesatorta', clave: 'var', n: 'Mesa de la torta', ops: [['clasica', 'Clásica'], ['redonda', 'Panel redondo'], ['organico', 'Nube de globos'], ['flecos', 'Cortina de flecos']], texto: v => v !== 'clasica' },
-    entrada: { campo: 'entrada', clave: 'var', n: 'Entrada', ops: [['columnas', 'Columnas de globos'], ['arco', 'Arco de globos'], ['letrero', 'Letrero de bienvenida'], ['marco', 'Marco con globos']], texto: v => v === 'letrero' || v === 'marco' },
+    entrada: { campo: 'entrada', clave: 'var', n: 'Entrada', ops: [['columnas', 'Columnas de globos'], ['arco', 'Arco de globos'], ['letrero', 'Letrero de bienvenida'], ['marco', 'Marco con globos'], ['sin', 'Sin decoración en la entrada']], texto: v => v === 'letrero' || v === 'marco' },
     mesaBaja: { campo: 'mesaN', clave: 'var', n: 'Mesas de los chicos', ops: [['cojines', 'Cojines en el piso'], ['puffs', 'Puffs'], ['picnic', 'Bancas de picnic']] },
   };
   const ESTILOS = [['', 'Como la temática'], ['Pastel', 'Pastel'], ['Elegante', 'Elegante'], ['Natural', 'Natural'], ['Minimalista', 'Minimalista']];
   function actual(E, op, plan) {
     const c = E.custom[op.campo];
+    if (op.campo === 'toldo' && !E.sel.toldo) return 'sin';
     if (c && c[op.clave]) return c[op.clave];
     if (op.campo === 'pista') return plan.forma;
     if (op.campo === 'mesaN') return plan.bancas ? 'picnic' : 'cojines';
@@ -354,87 +356,154 @@
     mostrar();
   }
 
-  /* ---------- Personalizar (personalizar.html): el paquete en grande; cada cosa se toca y se abre sola ---------- */
+  /* ---------- Personalizar (personalizar.html), v12 (17/12): por pasos, como fichas ----------
+     El dueño: "una pregunta por pantalla: primero el toldo, después la siguiente; al final se ven todas las opciones juntas
+     para moverlas en el plano". Cada ficha cambia el paquete en la vista 3D al instante; en las fichas de juegos, show,
+     carritos y comida se agrega o se quita lo que sea. En la última, cada pieza se arrastra sobre el plano. */
   const est = $('#estudio');
   // en celular la página pide abrirse en la computadora (personalizar.html no carga la vista 3D): aquí no hay nada que armar
   if (!est || matchMedia('(max-width: 860px)').matches) return;
   const P = buscar(q.get('p')) || PAQ[0];
-  const escena = $('.est-escena .vista3d', est), panel = $('[data-est-pieza]', est), PR = window.CN_PRECIOS;
-  let E = conTalla(P, MAX[q.get('t')] ? q.get('t') : P.talla), plan = null, pal = null, elegido = null;
+  const escena = $('.est-escena .vista3d', est), PR = window.CN_PRECIOS;
+  let E = conTalla(P, MAX[q.get('t')] ? q.get('t') : P.talla), plan = null, pal = null, elegido = null, paso = 0;
+  E.custom.mover = {};
+  const BASE = JSON.parse(JSON.stringify(E.sel));
   const nombreTipo = t => ({ mesaBaja: 'Mesas de los chicos', mesaA: 'Mesas de los papás', banca: 'Bancas para las nanas', mesatorta: 'Mesa de la torta', pista: 'Pista', toldo: 'Toldo', entrada: 'Entrada', escenario: 'Escenario del show', telon: 'Telón' }[t]);
   const precioTxt = () => {
     if (!PR) return '';
-    const r = PR.estimar(E.sel, K);
+    const r = PR.estimar(E.sel, K, E);
     return r.n ? (r.lo === r.hi ? PR.soles(r.lo) : `${PR.soles(r.lo)} – ${PR.soles(r.hi)}`) : '';
+  };
+  const cat = id => (K.categorias.find(c => c.id === id) || { items: [] }).items;
+  const edadOk = it => !it.e || !E.edad || (+E.edad >= it.e[0] && +E.edad <= it.e[1]);
+  const lista3 = (ids, fuera = []) => ids.flatMap(c => cat(c)).filter(it => !fuera.includes(it.id) && (edadOk(it) || E.sel[it.id]));
+  // lo que se agrega o se quita: [clave, nombre]; la clave es "id" o "id:tipo" (inflables y carritos)
+  const conTipos = (id, tipos) => tipos.map(t => [id + ':' + t, t]);
+  const PASOS = [
+    { id: 'toldo', corto: 'Toldo', tit: '¿Qué <em>toldo</em> quieren?', txt: 'Cubre la pista y las mesas de los papás. Va en los colores de la temática.', tipo: 'toldo', ver: () => true },
+    { id: 'pista', corto: 'Pista', tit: '¿Qué forma tiene la <em>pista</em>?', txt: 'Crece con el número de niños: 0,6 m² por cada uno.', tipo: 'pista', ver: () => plan.pista },
+    { id: 'mesatorta', corto: 'Torta', tit: '¿Cómo es la <em>mesa de la torta</em>?', txt: 'Con el saludo que ustedes quieran.', tipo: 'mesatorta', ver: () => plan.objetos.some(o => o.tipo === 'mesatorta') },
+    { id: 'entrada', corto: 'Entrada', tit: '¿Cómo los reciben en la <em>entrada</em>?', txt: 'Lo primero que ven los invitados.', tipo: 'entrada', ver: () => true },
+    { id: 'mesaBaja', corto: 'Mesas', tit: '¿Dónde se sientan <em>los chicos</em>?', txt: 'Hay asientos para la mitad de los niños: no se sientan todos a la vez.', tipo: 'mesaBaja', ver: () => plan.objetos.some(o => o.tipo === 'mesaBaja') },
+    { id: 'juegos', corto: 'Juegos', tit: '¿Qué <em>juegos</em> quieren?', txt: 'Toca para agregar o quitar.', items: () => [...conTipos('inflable', (window.CN_INFLABLES || []).map(x => x.tipo)).map(([k, t]) => [k, (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase())]), ...lista3(['juegos'], ['inflable']).map(it => [it.id, it.n])] },
+    { id: 'show', corto: 'Show', tit: '¿Qué <em>show</em> y animación?', txt: 'Toca para agregar o quitar.', items: () => lista3(['show', 'disfraces']).map(it => [it.id, it.n]) },
+    { id: 'carritos', corto: 'Carritos', tit: '¿Qué <em>carritos</em> de antojos?', txt: 'Toca para agregar o quitar.', items: () => conTipos('carritos', K.item('carritos').tipos) },
+    { id: 'catering', corto: 'Comida', tit: '¿Qué <em>comida</em> y bebidas?', txt: 'Toca para agregar o quitar. El menú final se define con la familia.', items: () => lista3(['comida', 'dulces'], ['carritos']).map(it => [it.id, it.n]) },
+    { id: 'colores', corto: 'Colores', tit: '¿De qué <em>colores</em>?', txt: 'La temática ya trae los suyos; también puede ir en otro tono.', estilos: true },
+    { id: 'plan', corto: 'Tu plan', tit: 'Tu plan, <em>todo junto</em>', txt: 'Arrastra cualquier pieza para moverla en el plano. Tócala para cambiarla.', final: true },
+  ];
+  const tiene = k => { const [id, t] = k.split(':'); return t ? Array.isArray(E.sel[id]) && E.sel[id].includes(t) : !!E.sel[id]; };
+  const alternar = k => {
+    const [id, t] = k.split(':');
+    if (t) { const l = Array.isArray(E.sel[id]) ? E.sel[id].slice() : []; const i = l.indexOf(t); if (i < 0) l.push(t); else l.splice(i, 1); if (l.length) E.sel[id] = l; else delete E.sel[id]; }
+    else if (E.sel[id]) delete E.sel[id]; else E.sel[id] = true;
+  };
+  // lo que cambió respecto al paquete, para el mensaje de WhatsApp
+  const cambios = () => {
+    const claves = sel => Object.entries(sel).flatMap(([id, v]) => !v ? [] : Array.isArray(v) ? v.map(t => id + ':' + t) : [id]);
+    const antes = new Set(claves(BASE)), ahora = new Set(claves(E.sel));
+    const nom = k => { const [id, t] = k.split(':'); return !t ? (K.item(id) || { n: id }).n : id === 'inflable' ? (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase()) : id === 'carritos' ? 'carrito de ' + t.toLowerCase() : t; };
+    const mas = [...ahora].filter(k => !antes.has(k)).map(nom), menos = [...antes].filter(k => !ahora.has(k)).map(nom);
+    return [mas.length ? `• Agregar: ${mas.join(', ')}` : '', menos.length ? `• Quitar: ${menos.join(', ')}` : ''].filter(Boolean);
   };
   function emitir() {
     plan = PLAN_ZONAS.armar(E); pal = PLAN_FIESTA.paleta(E);
+    // las piezas que la familia movió en el plano se quedan donde las dejó
+    plan.objetos.forEach(o => { const m = E.custom.mover[o.key]; if (m) { o.x = m[0]; o.z = m[1]; } });
     window.CN_ESTUDIO = { E, plan, pal };
     document.dispatchEvent(new CustomEvent('cn:estudio', { detail: window.CN_ESTUDIO }));
-    const pr = precioTxt();
-    $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [`• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`, pr && `• Cotización estimada en la web: ${pr}`]));
+    const pr = precioTxt(), movidas = Object.keys(E.custom.mover).length;
+    $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`, pr && `• Cotización estimada en la web: ${pr}`].filter(Boolean)));
     $('[data-est-cifras]', est).textContent = `${datos(E)} · unos ${plan.area > 300 ? Math.round(plan.area / 50) * 50 : Math.round(plan.area / 10) * 10}\u00a0m²`;
     const pe = $('[data-est-precio]', est); pe.hidden = !pr; if (pr) $('b', pe).textContent = pr;
     try { localStorage.setItem('cn-fiesta-v1', JSON.stringify({ ...E, tamano: '' })); } catch (e) { /* sin almacenamiento */ }
-    piezas();
-    if (elegido) marcar();
   }
-  function piezas() {
-    const vistos = new Map();
-    plan.objetos.forEach(o => { if (!vistos.has(o.tipo)) vistos.set(o.tipo, o); });
-    const orden = [...vistos.keys()].sort((a, b) => (OPC[b] ? 1 : 0) - (OPC[a] ? 1 : 0));
-    $('[data-est-piezas]', est).innerHTML = orden.filter(t => t !== 'guirnaldas').map(t => { const o = vistos.get(t), n = nombreTipo(t) || o.nombre; return `<button type="button" class="est-ch${OPC[t] ? ' es-op' : ''}" data-tipo="${esc(t)}" aria-pressed="${elegido && elegido.tipo === t}">${esc(n)}</button>`; }).join('');
-  }
-  function objeto() { const l = plan.objetos.filter(o => o.tipo === elegido.tipo); return l[Math.min(elegido.i, l.length - 1)] || null; }
+  const visibles = () => PASOS.filter(p => p.ver ? p.ver() : true);
+  function objeto() { if (!elegido) return null; const l = plan.objetos.filter(o => o.tipo === elegido.tipo); return l[Math.min(elegido.i, l.length - 1)] || null; }
   function marcar() {
-    const o = objeto();
+    const o = objeto(), mini = $('[data-ficha-mini]', est);
     escena.dispatchEvent(new CustomEvent('cn:marcar', { detail: o ? o.key : null }));
+    mini.hidden = !o;
     if (!o) return;
     const grande = o.tipo === 'toldo', w = grande ? Math.min(o.w, 7.2) : o.w, d = grande ? Math.min(o.d, 5.6) : o.d;
     window.CN_PIEZA = { E: { lugar: '' }, pal, plan: { W: w + 1.6, H: d + 1.6, objetos: [{ ...o, w, d, x: 0, z: 0, key: 'p:' + o.key }], globales: {} } };
     document.dispatchEvent(new CustomEvent('cn:pieza', { detail: window.CN_PIEZA }));
   }
-  function elegir(tipo, i = 0) {
-    elegido = { tipo, i };
-    $$('[data-tipo]', est).forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
-    const o = objeto(); if (!o) return;
-    panel.hidden = false; est.classList.add('con-pieza');
-    $('[data-pieza-tit]', est).textContent = nombreTipo(tipo) || o.nombre;
-    const op = OPC[tipo], opc = $('[data-pieza-opc]', est), txt = $('[data-pieza-texto]', est);
-    if (op) {
-      const v = actual(E, op, plan);
-      opc.innerHTML = op.ops.map(([k, n]) => `<button type="button" class="est-op" data-op="${k}" aria-pressed="${k === v}">${esc(n)}</button>`).join('');
-      txt.hidden = !(op.texto && op.texto(v));
-      if (!txt.hidden) { const l = (E.custom[op.campo] || {}).lineas || defecto(op.campo); $$('input', txt).forEach((inp, i) => { inp.value = l[i] || ''; }); }
-    } else { opc.innerHTML = ''; txt.hidden = true; }
-    $('[data-pieza-nota]', est).hidden = !!op;
+  const defecto = campo => campo === 'entrada' ? ['¡Bienvenidos!', E.nombreNino ? 'a la fiesta de ' + E.nombreNino : ''] : E.evento === 'cumple' ? ['Feliz cumpleaños', E.nombreNino || ''] : [E.tema || ''];
+  const opsEl = $('[data-ficha-ops]', est), txtEl = $('[data-pieza-texto]', est), piezasEl = $('[data-est-piezas]', est);
+  // las opciones de una pieza (en su ficha o, en la última, la pieza tocada)
+  function pintarOps(tipo) {
+    const op = OPC[tipo];
+    if (!op) { opsEl.innerHTML = ''; txtEl.hidden = true; return; }
+    const v = actual(E, op, plan);
+    opsEl.innerHTML = op.ops.map(([k, n]) => `<button type="button" class="est-op${k === 'sin' ? ' es-sin' : ''}" data-op="${k}" aria-pressed="${k === v}">${esc(n)}</button>`).join('');
+    txtEl.hidden = !(op.texto && op.texto(v));
+    if (!txtEl.hidden) { const l = (E.custom[op.campo] || {}).lineas || defecto(op.campo); $$('input', txtEl).forEach((inp, i) => { inp.value = l[i] || ''; }); }
+  }
+  function ficha() {
+    const pasos = visibles(); paso = Math.max(0, Math.min(paso, pasos.length - 1));
+    const p = pasos[paso], ult = paso === pasos.length - 1;
+    est.dataset.paso = p.id;
+    $('[data-est-pasos]', est).innerHTML = pasos.map((x, i) => `<li><button type="button" data-ir="${i}" title="${x.corto}" aria-current="${i === paso ? 'step' : 'false'}"${i < paso ? ' class="hecho"' : ''}><b>${i + 1}</b><span>${x.corto}</span></button></li>`).join('');
+    const fi = $('.est-ficha', est); if (fi.dataset.paso !== p.id) { fi.dataset.paso = p.id; fi.classList.remove('entra'); void fi.offsetWidth; fi.classList.add('entra'); }
+    $('[data-ficha-num]', est).textContent = ult ? `Último paso` : `Paso ${paso + 1} de ${pasos.length}`;
+    $('[data-ficha-tit]', est).innerHTML = p.tit;
+    $('[data-ficha-txt]', est).textContent = p.txt;
+    $('[data-est-atras]', est).hidden = paso === 0;
+    $('[data-est-sig]', est).hidden = ult;
+    $('[data-est-sig] span', est).textContent = paso === pasos.length - 2 ? 'Ver mi plan' : 'Siguiente';
+    piezasEl.hidden = !p.final; $('[data-est-reordenar]', est).hidden = !p.final || !Object.keys(E.custom.mover).length;
+    escena.dispatchEvent(new CustomEvent('cn:modo', { detail: { mover: !!p.final } }));
+    opsEl.classList.toggle('es-lista', !!(p.items || p.estilos));
+    if (p.tipo) { elegido = { tipo: p.tipo, i: 0 }; pintarOps(p.tipo); }
+    else if (p.items) { elegido = null; txtEl.hidden = true; opsEl.innerHTML = p.items().map(([k, n]) => `<button type="button" class="est-tog" data-tog="${esc(k)}" aria-pressed="${tiene(k)}">${esc(n)}</button>`).join(''); }
+    else if (p.estilos) { elegido = null; txtEl.hidden = true; opsEl.innerHTML = ESTILOS.map(([k, n]) => `<button type="button" class="est-op" data-estilo="${k}" aria-pressed="${k === E.estilo}">${n}</button>`).join(''); }
+    else { piezas(); if (elegido) pintarOps(elegido.tipo); else { opsEl.innerHTML = ''; txtEl.hidden = true; } }
     marcar();
   }
-  const defecto = campo => campo === 'entrada' ? ['¡Bienvenidos!', E.nombreNino ? 'a la fiesta de ' + E.nombreNino : ''] : E.evento === 'cumple' ? ['Feliz cumpleaños', E.nombreNino || ''] : [E.tema || ''];
-  $('[data-pieza-opc]', est).addEventListener('click', e => {
-    const b = e.target.closest('[data-op]'); if (!b || !elegido) return;
-    const op = OPC[elegido.tipo];
-    E.custom[op.campo] = { ...(E.custom[op.campo] || {}), [op.clave]: b.dataset.op };
-    if (op.campo === 'mesatorta' || op.campo === 'entrada') E.custom[op.campo].lineas = E.custom[op.campo].lineas || defecto(op.campo);
-    emitir(); elegir(elegido.tipo, elegido.i);
-    if (window.CNConfeti && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const r = b.getBoundingClientRect(); CNConfeti.lanzar(r.left + r.width / 2, r.top, { n: 18, fuerza: .45 }); }
+  function piezas() {
+    const vistos = new Map();
+    plan.objetos.forEach(o => { if (!vistos.has(o.tipo)) vistos.set(o.tipo, o); });
+    const orden = [...vistos.keys()].sort((a, b) => (OPC[b] ? 1 : 0) - (OPC[a] ? 1 : 0));
+    piezasEl.innerHTML = orden.filter(t => t !== 'guirnaldas').map(t => { const o = vistos.get(t), n = nombreTipo(t) || o.nombre; return `<button type="button" class="est-ch${OPC[t] ? ' es-op' : ''}" data-tipo="${esc(t)}" aria-pressed="${!!elegido && elegido.tipo === t}">${esc(n)}</button>`; }).join('');
+  }
+  const confeti = b => { if (window.CNConfeti && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const r = b.getBoundingClientRect(); CNConfeti.lanzar(r.left + r.width / 2, r.top, { n: 14, fuerza: .4 }); } };
+  opsEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.op && elegido) {
+      const op = OPC[elegido.tipo], v = b.dataset.op;
+      if (op.campo === 'toldo') { if (v === 'sin') delete E.sel.toldo; else { E.sel.toldo = true; E.custom.toldo = { var: v }; } }
+      else {
+        E.custom[op.campo] = { ...(E.custom[op.campo] || {}), [op.clave]: v };
+        if ((op.campo === 'mesatorta' || op.campo === 'entrada') && v !== 'sin') E.custom[op.campo].lineas = E.custom[op.campo].lineas || defecto(op.campo);
+      }
+      emitir(); if (est.dataset.paso === 'plan') { piezas(); pintarOps(elegido.tipo); marcar(); } else ficha();
+    } else if (b.dataset.tog) { alternar(b.dataset.tog); b.setAttribute('aria-pressed', tiene(b.dataset.tog)); emitir(); }
+    else if (b.dataset.estilo !== undefined) { E.estilo = b.dataset.estilo; $$('[data-estilo]', opsEl).forEach(x => x.setAttribute('aria-pressed', x === b)); emitir(); }
+    else return;
+    if (b.getAttribute('aria-pressed') === 'true') confeti(b);
   });
   let tTexto = 0;
-  $('[data-pieza-texto]', est).addEventListener('input', () => {
+  txtEl.addEventListener('input', () => {
     clearTimeout(tTexto);
-    tTexto = setTimeout(() => { const op = OPC[elegido.tipo]; E.custom[op.campo] = { ...(E.custom[op.campo] || {}), lineas: $$('[data-pieza-texto] input', est).map(i => i.value.trim().slice(0, 28)) }; emitir(); }, 450);
+    tTexto = setTimeout(() => { if (!elegido) return; const op = OPC[elegido.tipo]; E.custom[op.campo] = { ...(E.custom[op.campo] || {}), lineas: $$('input', txtEl).map(i => i.value.trim().slice(0, 28)) }; emitir(); elegido = { ...elegido }; marcar(); }, 450);
   });
-  $('[data-est-piezas]', est).addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) elegir(b.dataset.tipo); });
+  piezasEl.addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b) return; elegido = { tipo: b.dataset.tipo, i: 0 }; piezas(); pintarOps(elegido.tipo); marcar(); });
   escena.addEventListener('cn:elegir', e => {
     if (!e.detail) return;
-    const l = plan.objetos.filter(o => o.tipo === e.detail.tipo);
-    elegir(e.detail.tipo, Math.max(0, l.findIndex(o => o.key === e.detail.key)));
+    const l = plan.objetos.filter(o => o.tipo === e.detail.tipo), i = Math.max(0, l.findIndex(o => o.key === e.detail.key));
+    if (est.dataset.paso !== 'plan') { const k = visibles().findIndex(p => p.tipo === e.detail.tipo); if (k < 0) { paso = visibles().length - 1; } else paso = k; }
+    elegido = { tipo: e.detail.tipo, i }; ficha();
+    if (est.dataset.paso === 'plan') { elegido = { tipo: e.detail.tipo, i }; piezas(); pintarOps(elegido.tipo); marcar(); }
   });
-  $('[data-est-estilo]', est).innerHTML = ESTILOS.map(([k, n]) => `<button type="button" class="chip chip-s" data-estilo="${k}" aria-pressed="${k === E.estilo}">${n}</button>`).join('');
-  $('[data-est-estilo]', est).addEventListener('click', e => { const b = e.target.closest('[data-estilo]'); if (!b) return; E.estilo = b.dataset.estilo; $$('[data-estilo]', est).forEach(x => x.setAttribute('aria-pressed', x === b)); emitir(); if (elegido) elegir(elegido.tipo, elegido.i); });
+  escena.addEventListener('cn:movido', e => { E.custom.mover[e.detail.key] = [e.detail.x, e.detail.z]; emitir(); $('[data-est-reordenar]', est).hidden = false; });
+  $('[data-est-reordenar]', est).addEventListener('click', e => { E.custom.mover = {}; e.currentTarget.hidden = true; emitir(); });
+  $('[data-est-pasos]', est).addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; paso = +b.dataset.ir; elegido = null; ficha(); });
+  $('[data-est-sig]', est).addEventListener('click', () => { paso++; elegido = null; ficha(); $('.est-ficha', est).scrollTop = 0; });
+  $('[data-est-atras]', est).addEventListener('click', () => { paso--; elegido = null; ficha(); });
   let tNom = 0;
-  $('[data-est-nombre]', est).addEventListener('input', e => { clearTimeout(tNom); tNom = setTimeout(() => { E.nombreNino = e.target.value.trim().slice(0, 24); emitir(); if (elegido) elegir(elegido.tipo, elegido.i); }, 450); });
-  $$('[data-est-num]', est).forEach(inp => inp.addEventListener('change', () => { const k = inp.dataset.estNum, v = Math.max(k === 'ninos' ? 5 : 0, Math.min(200, Math.round(+inp.value || 0))); inp.value = v; E[k] = v; emitir(); }));
+  $('[data-est-nombre]', est).addEventListener('input', e => { clearTimeout(tNom); tNom = setTimeout(() => { E.nombreNino = e.target.value.trim().slice(0, 24); emitir(); marcar(); }, 450); });
+  $$('[data-est-num]', est).forEach(inp => inp.addEventListener('change', () => { const k = inp.dataset.estNum, v = Math.max(k === 'ninos' ? 5 : 0, Math.min(200, Math.round(+inp.value || 0))); inp.value = v; E[k] = v; E.custom.mover = {}; emitir(); ficha(); }));
 
   $('[data-est-fam]', est).textContent = P.fam.n;
   $('[data-est-tit]', est).textContent = P.n;
@@ -442,5 +511,5 @@
   $$('[data-est-num]', est).forEach(inp => { inp.value = E[inp.dataset.estNum]; });
   $('[data-est-volver]', est).href = `paquetes.html?p=${P.id}&t=${E.talla}`;
   document.title = `Personalizar ${P.fam.n === P.n ? P.n : P.fam.n + ' · ' + P.n} · Casa Nube`;
-  emitir(); elegir('toldo');
+  emitir(); ficha();
 })();
