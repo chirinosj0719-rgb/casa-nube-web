@@ -161,7 +161,8 @@
   // Las temáticas con personaje lo recuerdan por sus colores, su silueta o un emblema parecido, nunca con el logo exacto.
   // La ilustración va dentro de la línea del título. v13 (17/12, el dueño): ya no se abre en grande al costado; al pasar
   // el cursor, el fondo de la lista toma los colores de la temática y el título crece un poco. Al pasar por un personaje,
-  // la miniatura cambia a su escena (si tiene) y el fondo, a sus colores.
+  // la miniatura cambia a su escena (si tiene) y el fondo, a sus colores. v14 (17/12, "le falta más"): cada fila trae sus
+  // colores, la decoración y el show de MATERIAL/1 (deco y show de cada familia) y enlaces a su paquete y a la vista 3D.
   const ILUS_TEMA = { futbol: 'futbol', princesas: 'princesas', mar: 'mar', reino: 'reino', dinosaurios: 'dinosaurios', espacio: 'espacio', heroes: 'heroes', piratas: 'piratas', peliculas: 'peliculas', gamer: 'videojuegos', circo: 'circo', safari: 'safari', ciencia: 'ciencia', arcoiris: 'arcoiris', granja: 'granja', personajes: 'dibujitos', chef: 'chef', neon: 'neon', baby: 'baby', bautizo: 'bautizo', unicornios: 'unicornios', construccion: 'construccion', revelacion: 'revelacion', finano: 'finano', dibujitos: 'dibujitos', videojuegos: 'videojuegos' };
   const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars-rayo-mcqueen': 'autos', 'peliculas-cars-dinoco': 'autos', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
   const ILUS = k => `assets/img/temas3d/${k}-c.jpg`;
@@ -179,7 +180,9 @@
     const foto = ILUS_TEMA[f.id] || '';
     return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" data-c="${pal3(subs[0].E.colores)}">
       <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${conFoto(f.n, foto)}</a>
-      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p></div></article>`;
+      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}<span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p>
+        ${f.deco ? `<p class="tt-que"><b>Decoración</b> ${esc(f.deco)}.</p>` : ''}${f.show ? `<p class="tt-que"><b>Show</b> ${esc(f.show)}.</p>` : ''}
+        <p class="tt-ir"><a href="paquetes.html?p=${subs[0].id}">Ver el paquete</a><a href="personalizar.html?p=${subs[0].id}">Verla en 3D</a></p></div></article>`;
   };
   $$('[data-temas-paq]').forEach(el => {
     const cumple = FAM.filter(f => !f.evento || f.evento === 'promo'), otras = FAM.filter(f => f.evento && f.evento !== 'promo');

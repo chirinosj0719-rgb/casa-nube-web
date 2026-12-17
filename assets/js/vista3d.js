@@ -320,6 +320,38 @@ function iniciar(caja) {
     }
     cable(g, x1, z1, x2, z2, y, caida, 99);
   }
+  /* v14 (17/12, el dueño: "cómo se vería en verdad un toldo"): los toldos de fiesta en Lima son de lona blanca a dos aguas
+     sobre estructura de aluminio, con la cenefa (el borde) y las telas de adentro en los colores del evento, y cortinas
+     blancas recogidas en cada parante. La lona se tensa en cada cercha y cede un poco entre una y otra. */
+  function techoLona(g, w, d, H, xs, cCenefa, cTelas) {
+    const vu = .3, D2 = d / 2 + vu, sube = Math.min(1.7, d * .17), nx = xs.length - 1;
+    const yDe = az => H + sube * (1 - az / (d / 2));   // altura de la lona según la distancia a la cumbrera
+    const ge = geo(`lona${r2(w)},${r2(d)}`, () => {
+      const b = new THREE.PlaneGeometry(w + .02, 2 * D2, nx * 10, 24); b.rotateX(-Math.PI / 2);
+      const pos = b.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), z = pos.getZ(i), az = Math.abs(z), u = ((x + w / 2) / (w / nx)) % 1;
+        const cede = Math.min(1, az / (d / 2)) * (1 - Math.min(1, az / (d / 2))) * 4;   // más al medio de cada falda
+        pos.setY(i, yDe(az) - Math.sin(Math.PI * u) * .16 * cede);
+      }
+      b.computeVertexNormals(); return b;
+    });
+    malla(g, ge, mat('#FBFBF8', { side: DOBLE, roughness: .92 }), 0, 0, 0);
+    // los hastiales (los triángulos de las puntas)
+    [-1, 1].forEach(sx => {
+      const ht = geo(`hast${r2(d)}`, () => { const t = new THREE.Shape(); t.moveTo(-d / 2, 0); t.lineTo(d / 2, 0); t.lineTo(0, sube); t.lineTo(-d / 2, 0); const e = new THREE.ShapeGeometry(t); e.rotateY(Math.PI / 2); return e; });
+      malla(g, ht, mat('#F3F2EE', { side: DOBLE, roughness: .92 }), sx * w / 2, H, 0);
+    });
+    // cerchas de aluminio (se ven cuando el toldo se vuelve transparente) y la cumbrera
+    xs.forEach(x => [-1, 1].forEach(sz => { const L = Math.hypot(d / 2, sube), m = cil(g, .045, .045, L, METAL, x, 0, sz * d / 4, 6); m.rotation.x = -sz * Math.atan2(d / 2, sube); m.position.y = H + sube / 2; }));
+    vigaX(g, -w / 2, w / 2, 0, H + sube - .04, METAL, .05);
+    // cenefa: la tela con ondas que cuelga alrededor del borde
+    const yb = yDe(D2) - .02;
+    for (let i = 0; i < nx; i++) [-1, 1].forEach(sz => tela(g, (xs[i] + xs[i + 1]) / 2, yb, sz * D2, xs[i + 1] - xs[i], 0, cCenefa[i % cCenefa.length], .16));
+    [-1, 1].forEach(sx => tela(g, sx * (w / 2 + .01), H, 0, d, Math.PI / 2, cCenefa[0], .16));
+    // telas por dentro: paños que cruzan de lado a lado con su caída, alternando los colores suaves de la temática
+    if (cTelas) for (let i = 0; i < nx; i++) { const x = (xs[i] + xs[i + 1]) / 2; banda(g, x, H - .04, d * .9, Math.min(1.1, (xs[i + 1] - xs[i]) * .4), .5, cTelas[i % cTelas.length]); }
+  }
   /* Toldos (v12, 17/12): los del catálogo de servicios (MATERIAL/2). Cerrado con telas a los costados en los colores de la
      temática (el de siempre), abierto (solo techo), tipo carpa (pagoda), transparente, o sin toldo (plan-zonas no lo pone).
      El dueño (v9): "no es un toldo de 4 palos y un techo recto": estacas alrededor que forman algo. */
@@ -340,18 +372,19 @@ function iniciar(caja) {
     for (let j = 0; j < nz; j++) [-1, 1].forEach(s => lados.push([s * w / 2, zs[j], s * w / 2, zs[j + 1], Math.PI / 2]));
     const perimetro = (c, r) => { [-1, 1].forEach(s => { vigaX(g, -w / 2, w / 2, s * d / 2, H, c, r); vigaZ(g, -d / 2, d / 2, s * w / 2, H, c, r); }); };
     if (v === 'cerrado') {
-      // techo a franjas y, en cada poste, la cortina de tela recogida con un lazo; entre poste y poste, el festón
-      techoRayado(g, w, d, H, pal[0], B);
-      lados.forEach(([x1, z1, x2, z2, ry], i) => tela(g, (x1 + x2) / 2, H - .02, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), ry, suave[i % 2], .3));
+      // v14: lona blanca a dos aguas, cenefa y telas de la temática, y en cada parante la cortina blanca recogida con un lazo
+      perimetro(BL, .05);
+      techoLona(g, w, d, H, xs, [pal[0], suave[1]], [suave[0], suave[1], suave[2]]);
       postes.forEach(([x, z], i) => {
-        const c = mat(i % 2 ? suave[1] : suave[0], { side: DOBLE, roughness: .95 });
-        malla(g, geo('cortA', () => new THREE.CylinderGeometry(.58, .1, H - 1.25, 18, 1, true)), c, x, 1.25 + (H - 1.25) / 2, z);
-        malla(g, geo('cortB', () => new THREE.CylinderGeometry(.1, .46, 1.25, 18, 1, true)), c, x, .625, z);
-        aro(g, .11, .035, pal[(i + 1) % 3], x, 1.25, z).rotation.x = Math.PI / 2;
+        const c = mat('#FFFFFF', { side: DOBLE, roughness: .95 });
+        malla(g, geo('cortA2', () => new THREE.CylinderGeometry(.42, .08, H - 1.2, 18, 1, true)), c, x, 1.2 + (H - 1.2) / 2, z);
+        malla(g, geo('cortB2', () => new THREE.CylinderGeometry(.08, .32, 1.2, 18, 1, true)), c, x, .6, z);
+        aro(g, .09, .03, pal[i % 2], x, 1.2, z).rotation.x = Math.PI / 2;
       });
+      const pts = []; xs.forEach(x => pts.push(...cable(g, x, -d / 2, x, d / 2, H - .05, .4, .55))); focos(g, pts);
     } else if (v === 'abierto') {
       perimetro(BL, .05);
-      techoRayado(g, w, d, H, pal[0], B);
+      techoLona(g, w, d, H, xs, [pal[0], suave[1]], null);
     } else if (v === 'carpa') {
       // pagoda: un techo en punta por módulo, blanco, con su festón de color y un remate arriba
       perimetro(BL, .05);
@@ -359,7 +392,7 @@ function iniciar(caja) {
         const mw = xs[i + 1] - xs[i], md = zs[j + 1] - zs[j], cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2, alto = Math.min(mw, md) * .42;
         // cada cara del techo por separado: dos blancas y dos del color suave de la temática, así se lee la punta
         for (let k = 0; k < 4; k++) {
-          const te = malla(g, geo('pagoda' + k, () => { const c = new THREE.ConeGeometry(1, 1, 1, 1, true, Math.PI / 4 + k * Math.PI / 2, Math.PI / 2); return c; }), mat(k % 2 ? B : suave[0], { side: DOBLE, roughness: .9 }), cx, H + alto / 2, cz);
+          const te = malla(g, geo('pagoda' + k, () => { const c = new THREE.ConeGeometry(1, 1, 1, 1, true, Math.PI / 4 + k * Math.PI / 2, Math.PI / 2); return c; }), mat(k % 2 ? '#FBFBF8' : '#F1F0EC', { side: DOBLE, roughness: .92 }), cx, H + alto / 2, cz);
           te.scale.set(mw / Math.SQRT2, alto, md / Math.SQRT2);
         }
         cil(g, .05, .05, .35, METAL, cx, H + alto - .05, cz, 6); esf(g, .09, pal[0], cx, H + alto + .32, cz, 10);
@@ -369,7 +402,7 @@ function iniciar(caja) {
       // transparente: estructura de aluminio, techo de dos aguas de plástico claro y focos colgando
       perimetro(METAL, .05);
       const cum = H + Math.min(1.1, d * .16);
-      for (let i = 0; i <= nx; i++) { const x = xs[i]; [-1, 1].forEach(s => { const L = Math.hypot(d / 2, cum - H), m = cil(g, .04, .04, L, METAL, x, 0, s * d / 4, 6); m.rotation.x = s * Math.atan2(d / 2, cum - H); m.position.y = (H + cum) / 2; }); }
+      for (let i = 0; i <= nx; i++) { const x = xs[i]; [-1, 1].forEach(s => { const L = Math.hypot(d / 2, cum - H), m = cil(g, .04, .04, L, METAL, x, 0, s * d / 4, 6); m.rotation.x = -s * Math.atan2(d / 2, cum - H); m.position.y = (H + cum) / 2; }); }
       vigaX(g, -w / 2, w / 2, 0, cum, METAL, .045);
       const techo = new THREE.BufferGeometry(), x1 = -w / 2, x2 = w / 2;
       techo.setAttribute('position', new THREE.Float32BufferAttribute([x1, H, -d / 2, x2, H, -d / 2, x2, cum, 0, x1, H, -d / 2, x2, cum, 0, x1, cum, 0, x1, cum, 0, x2, cum, 0, x2, H, d / 2, x1, cum, 0, x2, H, d / 2, x1, H, d / 2], 3));
@@ -430,6 +463,19 @@ function iniciar(caja) {
   /* Entrada (v9): columnas, arco de globos, letrero de bienvenida en su caballete o marco con globos (referencia del dueño 27) */
   const ENTRADAS = { columnas: 'Columnas de globos', arco: 'Arco de globos', letrero: 'Letrero de bienvenida', marco: 'Marco con globos' };
 
+  /* v14: la malla de red de los inflables (las ventanas por donde los papás ven a los niños) */
+  let texRed = null;
+  function red(g, ancho, alto, x, y, z, rotY = 0) {
+    if (!texRed) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d');
+      c.strokeStyle = '#4B5566'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(64, 64); c.moveTo(64, 0); c.lineTo(0, 64); c.stroke();
+      texRed = new THREE.CanvasTexture(cv); texRed.wrapS = texRed.wrapT = THREE.RepeatWrapping; texRed.colorSpace = THREE.SRGBColorSpace;
+    }
+    const ge = geo(`red${r2(ancho)},${r2(alto)}`, () => { const b = new THREE.PlaneGeometry(ancho, alto); const uv = b.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ancho / .16, uv.getY(i) * alto / .16); return b; });
+    if (!red.m) red.m = new THREE.MeshStandardMaterial({ map: texRed, transparent: true, opacity: .8, side: DOBLE, depthWrite: false, roughness: .9 });
+    const m = new THREE.Mesh(ge, red.m);
+    m.position.set(x, y + alto / 2, z); m.rotation.y = rotY; g.add(m); return m;
+  }
   /* ---------- objetos (origen en el centro de su lugar, sobre el piso) ---------- */
   const OBJ = {
     inflable(g, o, p, w, d, tipo) {
@@ -438,7 +484,7 @@ function iniciar(caja) {
       const costillas = (x, y0, alto, ancho, z0, prof, n) => { for (let k = 1; k < n; k++) [-1, 1].forEach(sz => { const c = cil(g, .05, .05, ancho * .96, LIN, 0, 0, 0, 8); c.rotation.z = Math.PI / 2; c.position.set(x, y0 + k * alto / n, z0 + sz * (prof / 2 + .02)); }); };
       const globos = (cx, cy, cz, R, n, eje = 'z') => { for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, c = [p[0], B, p[1], p[2], SOLC][i % 5]; const dx = Math.cos(a) * R, dy = Math.sin(a) * R; esf(g, i % 2 ? .2 : .26, c, eje === 'z' ? cx : cx + dx, cy + dy, eje === 'z' ? cz + dx : cz, 12); } };
       if (tipo === 'Tobogán') {
-        const tw = w * .3, H = 3.3, run = w * .2, dd = d * .82, x0 = -w / 2 + tw / 2;
+        const tw = w * .3, H = 3.7, run = w * .2, dd = d * .82, x0 = -w / 2 + tw / 2;
         caja3(g, tw, H, dd, BL, x0, 0, 0, .35);
         costillas(x0, 0, H, tw, 0, dd, 4);
         [-1, 1].forEach(sz => { cil(g, .3, .34, 1.1, BL, x0 - tw * .3, H, sz * (dd / 2 - .3), 20); cono(g, .34, .6, p[0], x0 - tw * .3, H + 1.1, sz * (dd / 2 - .3), 16); });
@@ -453,11 +499,20 @@ function iniciar(caja) {
           const r = cil(rampa, .17, .17, L, BL, 0, 0, 0, 14); r.rotation.z = Math.PI / 2; r.position.set(0, .8, sz * (dd / 2 - .13));
         });
         const div = cil(rampa, .12, .12, L, BL, 0, 0, 0, 12); div.rotation.z = Math.PI / 2; div.position.set(0, .12, 0);
+        // v14 (fotos de proveedores): los costados del tobogán son tubos inflados apilados que bajan en escalera con la rampa
+        const nT = 6, rT = .3, xb = x0 - tw / 2 + .05;
+        for (let k = 0; k < nT; k++) {
+          const y = .3 + k * (H - .1) / nT, xk = Math.min(w / 2 - .25, x1 + (y1 + .7 - (y + rT)) / (y1 - y2) * (x2 - x1)), Lk = xk - xb;
+          if (Lk < .4) continue;
+          [-1, 1].forEach(sz => { const t = cil(g, rT, rT, Lk, k % 2 ? '#F6F7FA' : BL, 0, 0, 0, 14); t.rotation.z = Math.PI / 2; t.position.set(xb + Lk / 2, y + rT, sz * (dd / 2 + .05)); });
+        }
         // la llegada y el vinilo con el emblema de la temática
         caja3(g, run + .4, .45, dd, BL, w / 2 - run / 2 - .2, 0, 0, .2);
         [-1, 1].forEach(sz => caja3(g, run + .4, .95, .26, BL, w / 2 - run / 2 - .2, 0, sz * (dd / 2 - .13), .12));
-        caja3(g, w * .44, .62, .05, p[0] === B ? p[1] : p[0], w * .1, .2, dd / 2 + .03, .04, false);
-        emblema(g, EMB_ACT, p, .26, w * .1, .52, dd / 2 + .1, false);
+        // el vinilo con el emblema va pegado a los tubos del costado, como el cartel con el nombre en las fotos
+        const zv = dd / 2 + .05 + .3 + .02, xv = x0 + tw * .55;
+        caja3(g, w * .3, .78, .05, p[0] === B ? p[1] : p[0], xv, .62, zv, .04, false);
+        emblema(g, EMB_ACT, p, .28, xv, 1.01, zv + .06, false);
         return;
       }
       if (tipo === 'Con obstáculos') {
@@ -480,9 +535,15 @@ function iniciar(caja) {
       const s = tipo === 'Gigante' ? 1.25 : tipo === 'Para bebés' ? .62 : 1, bw = w * .84, bd = d * .84;
       caja3(g, bw, .55 * s, bd, BL, 0, 0, 0, .55 * s);
       caja3(g, bw * .9, .06, bd * .9, '#F1F3F8', 0, .55 * s, 0, .3, false);
-      caja3(g, bw, 1.5 * s, .34, BL, 0, .55 * s, -bd / 2 + .17, .15);
-      [-1, 1].forEach(sx => caja3(g, .34, 1.5 * s, bd, BL, sx * (bw / 2 - .17), .55 * s, 0, .15));
-      costillas(0, .55 * s, 1.5 * s, bw, -bd / 2 + .17, .34, 3);
+      // v14 (como los de verdad): un zócalo inflado, la malla de red para ver adentro y un tubo grueso arriba
+      const hz = .45 * s, hr = 1.05 * s, yT = .55 * s + hz + hr;
+      caja3(g, bw, hz, .34, BL, 0, .55 * s, -bd / 2 + .17, .12);
+      [-1, 1].forEach(sx => caja3(g, .34, hz, bd, BL, sx * (bw / 2 - .17), .55 * s, 0, .12));
+      red(g, bw - .9 * s, hr, 0, .55 * s + hz, -bd / 2 + .17);
+      [-1, 1].forEach(sx => red(g, bd - .9 * s, hr, sx * (bw / 2 - .17), .55 * s + hz, 0, Math.PI / 2));
+      const tb = cil(g, .2 * s, .2 * s, bw - .6 * s, BL, 0, 0, 0, 14); tb.rotation.z = Math.PI / 2; tb.position.set(0, yT, -bd / 2 + .17);
+      [-1, 1].forEach(sx => { const t = cil(g, .2 * s, .2 * s, bd - .6 * s, BL, 0, 0, 0, 14); t.rotation.x = Math.PI / 2; t.position.set(sx * (bw / 2 - .17), yT, 0); });
+      [[-1, 0], [1, 0]].forEach(([sx]) => { for (let k = 1; k < 4; k++) cil(g, .09 * s, .09 * s, hr, BL, -bw / 2 + .45 * s + k * (bw - .9 * s) / 4, .55 * s + hz, -bd / 2 + .17, 10); });
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {
         const tx = sx * (bw / 2 - .1), tz = sz * (bd / 2 - .1);
         cil(g, .46 * s, .52 * s, 2.5 * s, BL, tx, 0, tz, 20, true);
