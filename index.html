@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=d39e2c08">
+<link rel="stylesheet" href="assets/css/site.css?v=59037ea5">
 </head>
 <body>
 
@@ -69,12 +69,99 @@
   </div>
  </section>
 
+
+ <!-- Paquetes de frente (v12, pedido del dueño del 17/12): "más información de lo que se vende en la página principal".
+      Las tarjetas llevan la ilustración 3D de cada temática y van a su paquete; lo que incluye sale de las reglas de
+      MATERIAL/1 Paquetes (paquetes.js, incluye()). Sin precios. Temáticas y Arma tu fiesta quedan más abajo. -->
+ <section class="sec paq-home" id="paquetes">
+  <div class="c">
+   <div class="ph-cab">
+    <h2 class="reveal">Paquetes completos, <em>listos para celebrar.</em></h2>
+    <p class="lead reveal" style="--d:1">Cada paquete trae la fiesta entera. Ustedes eligen la temática, el personaje y cuántos invitados vienen; nosotros nos encargamos del resto.</p>
+   </div>
+   <ul class="ph-cifras reveal" style="--d:1">
+    <li><b>24</b><span>temáticas</span></li>
+    <li><b>+120</b><span>personajes y estilos</span></li>
+    <li><b>20 a 200</b><span>invitados</span></li>
+   </ul>
+   <ul class="ph-tarjetas">
+    <li style="--giro:-3deg"><a href="paquetes.html?p=heroes"><span class="ph-foto"><img src="assets/img/temas3d/heroes-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">3 a 10 años</span><b>Superhéroes</b><span class="ph-pj">Spider-Man, Batman, Superman, Avengers y más</span></a></li>
+    <li style="--giro:2deg"><a href="paquetes.html?p=princesas"><span class="ph-foto"><img src="assets/img/temas3d/princesas-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">Hasta 9 años</span><b>Princesas</b><span class="ph-pj">Elsa y Anna, Rapunzel, Ariel, Bella y más</span></a></li>
+    <li style="--giro:-1.5deg"><a href="paquetes.html?p=dinosaurios"><span class="ph-foto"><img src="assets/img/temas3d/dinosaurios-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">3 a 9 años</span><b>Dinosaurios</b><span class="ph-pj">Dinosaurios o Jurassic World</span></a></li>
+    <li style="--giro:3deg"><a href="paquetes.html?p=futbol"><span class="ph-foto"><img src="assets/img/temas3d/futbol-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">4 a 12 años</span><b>Fútbol</b><span class="ph-pj">Con los colores de su equipo</span></a></li>
+    <li style="--giro:-2.5deg"><a href="paquetes.html?p=gamer"><span class="ph-foto"><img src="assets/img/temas3d/videojuegos-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">8 a 12 años</span><b>Videojuegos y series</b><span class="ph-pj">Minecraft, Roblox, Fortnite, Mario Bros y más</span></a></li>
+    <li style="--giro:1.5deg"><a href="paquetes.html?p=baby"><span class="ph-foto"><img src="assets/img/temas3d/baby-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><span class="ph-ed">Para la familia</span><b>Baby shower</b><span class="ph-pj">Ositos, nubes y estrellas o floral</span></a></li>
+   </ul>
+   <div class="ph-incluye">
+    <h3>Lo que trae <em>cada paquete</em></h3>
+    <ol>
+     <li><b>Coordinación</b><span>Un coordinador responde por toda la fiesta, con personal de apoyo y mozos.</span></li>
+     <li><b>Show y animación</b><span>Animadoras por tres horas, hora loca y el show de la temática.</span></li>
+     <li><b>Juegos</b><span>Inflables y juegos según la edad y la temática.</span></li>
+     <li><b>Carritos de antojos</b><span>De dos a cuatro carritos, según el número de invitados.</span></li>
+     <li><b>Decoración</b><span>Decoración temática, torta, cupcakes, piñata y sorpresas.</span></li>
+     <li><b>Música</b><span>DJ con equipo de sonido y luces.</span></li>
+     <li><b>Mobiliario</b><span>Mesas y sillas para niños y adultos, y toldo.</span></li>
+     <li><b>Comida y bebidas</b><span>Bocaditos salados y dulces, comida y bebidas para todos.</span></li>
+    </ol>
+    <p class="ph-nota">En baby shower, revelación de género y bautizo cambia: mesa de dulces, buffet para los invitados y sala lounge.</p>
+   </div>
+   <div class="acciones">
+    <a class="btn btn-tinta btn-xl" href="paquetes.html">Ver los 24 paquetes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    <a class="enlace-flecha" href="cotiza.html">O arma tu fiesta desde cero <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   </div>
+  </div>
+ </section>
+
  <!-- Manifiesto: la frase grande con fotos dentro de burbujas -->
  <section class="sec manifiesto">
   <div class="c">
    <h2 class="gigante reveal">Producimos fiestas infantiles <span class="foto-bur"><img src="assets/img/fotos/corneta-c.jpg" width="1000" height="667" decoding="async" alt=""></span> de principio a fin. <span class="tenue">Cada detalle tiene <span class="foto-bur"><img src="assets/img/fotos/vela-cupcake-c.jpg" width="1000" height="667" decoding="async" alt=""></span> un responsable.</span></h2>
    <div class="acciones reveal" style="--d:1"><a class="enlace-flecha" href="como-trabajamos.html">Cómo trabajamos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
   </div>
+ </section>
+
+ <!-- Momentos: fotos de fiestas de verdad -->
+ <section class="sec momentos-sec">
+  <div class="c">
+   <div class="sec-cab"><h2>Cada detalle, coordinado.</h2><a class="enlace-flecha" href="paquetes.html">Ver paquetes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+   <!-- Mosaico (v12): fotos estiradas a propósito (panorámica y franjas altas), cada una con su luz detrás; se quitó la hebra
+        delgada, que solo mostraba una vela cortada. -->
+   <div class="mosaico" data-aura>
+    <figure class="mo-pano"><img src="assets/img/fotos/mesas-bajas.jpg" srcset="assets/img/fotos/mesas-bajas-c.jpg 1000w, assets/img/fotos/mesas-bajas.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 85vw, 62vw" alt="Mesas bajas con manteles fucsia, cojines y flores en una fiesta en el jardín" loading="lazy" style="object-position: 50% 60%"></figure>
+    <figure class="mo-cuad"><img src="assets/img/fotos/gorritos.jpg" srcset="assets/img/fotos/gorritos-c.jpg 1000w, assets/img/fotos/gorritos.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 32vw" alt="Dos niñas con gorros de cumpleaños inflando un globo" loading="lazy" style="object-position: 50% 40%"></figure>
+    <figure class="mo-tira"><img src="assets/img/fotos/burbujas-jardin.jpg" srcset="assets/img/fotos/burbujas-jardin-c.jpg 800w, assets/img/fotos/burbujas-jardin.jpg 1300w" width="1300" height="2009" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niños persiguiendo burbujas en el jardín" loading="lazy" style="object-position: 42% 50%"></figure>
+    <figure class="mo-ancha"><img src="assets/img/fotos/baile-mama.jpg" srcset="assets/img/fotos/baile-mama-c.jpg 1000w, assets/img/fotos/baile-mama.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 85vw, 48vw" alt="Una niña bailando con su mamá en la pista de la fiesta" loading="lazy" style="object-position: 50% 26%"></figure>
+    <figure class="mo-alta1"><img src="assets/img/fotos/cartel-arbol.jpg" srcset="assets/img/fotos/cartel-arbol-c.jpg 800w, assets/img/fotos/cartel-arbol.jpg 1300w" width="1300" height="1733" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Una bebé junto al cartel de feliz cumpleaños colgado entre los árboles" loading="lazy" style="object-position: 40% 50%"></figure>
+    <figure class="mo-alta2"><img src="assets/img/fotos/lentes-cumple.jpg" srcset="assets/img/fotos/lentes-cumple-c.jpg 1000w, assets/img/fotos/lentes-cumple.jpg 2000w" width="2000" height="1554" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con lentes dorados de cumpleaños" loading="lazy" style="object-position: 68% 50%"></figure>
+    <figure class="mo-media"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 24vw" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
+    <figure class="mo-alta3"><img src="assets/img/fotos/cumple-jardin.jpg" srcset="assets/img/fotos/cumple-jardin-c.jpg 1000w, assets/img/fotos/cumple-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con una escarapela de cumpleaños jugando en el jardín" loading="lazy" style="object-position: 72% 50%"></figure>
+   </div>
+  </div>
+ </section>
+
+ <!-- Paso a paso (v12, pedido del dueño): los números van en nubes, con una explicación formal por paso -->
+ <section class="sec pasos-sec">
+  <div class="c">
+   <div class="sec-cab"><h2>Así de simple.</h2><a class="enlace-flecha" href="como-trabajamos.html">Cómo trabajamos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+   <ol class="pasos-nubes">
+    <li style="--i:0"><span class="nube-num" aria-hidden="true"><span>1</span></span><h3><span class="solo-lector">Paso 1: </span>Elige tu estilo</h3><p>Cada familia elige el estilo de su fiesta: una de nuestras temáticas, un paquete listo o una idea propia. Todo se puede personalizar, pieza por pieza.</p></li>
+    <li style="--i:1"><span class="nube-num" aria-hidden="true"><span>2</span></span><h3><span class="solo-lector">Paso 2: </span>Conversa con nosotros</h3><p>Un coordinador conversa con la familia por WhatsApp o por teléfono: la fecha, el lugar, el número de invitados y lo que no puede faltar.</p></li>
+    <li style="--i:2"><span class="nube-num" aria-hidden="true"><span>3</span></span><h3><span class="solo-lector">Paso 3: </span>Cotización</h3><p>Casa Nube envía una propuesta con todo lo conversado y su precio final. La fecha se separa con el 50 % del costo total.</p></li>
+    <li style="--i:3"><span class="nube-num" aria-hidden="true"><span>4</span></span><h3><span class="solo-lector">Paso 4: </span>Producción</h3><p>Nuestro equipo prepara cada parte de la fiesta: show, juegos, decoración, comida y mobiliario. La familia recibe el cronograma.</p></li>
+    <li style="--i:4"><span class="nube-num" aria-hidden="true"><span>5</span></span><h3><span class="solo-lector">Paso 5: </span>Celebración</h3><p>El coordinador llega antes del montaje, dirige cada momento según el cronograma y se queda hasta el cierre. La familia solo celebra.</p></li>
+   </ol>
+  </div>
+ </section>
+
+ <!-- Tranquilidad: tres promesas, tres fotos a sangre -->
+ <section class="promesas oscuro">
+  <div class="c"><h2 class="reveal">En cada fiesta, tu tranquilidad es <span class="tenue">lo esencial.</span></h2></div>
+  <ul class="promesas-fotos">
+   <li><img src="assets/img/fotos/animadoras.jpg" srcset="assets/img/fotos/animadoras-c.jpg 1000w, assets/img/fotos/animadoras.jpg 1700w" width="1700" height="1133" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy" style="object-position: 46% 50%"><p>Un coordinador en el evento</p></li>
+   <li><img src="assets/img/fotos/carita-corona.jpg" srcset="assets/img/fotos/carita-corona-c.jpg 1000w, assets/img/fotos/carita-corona.jpg 2000w" width="2000" height="1560" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy" style="object-position: 74% 50%"><p>Respaldo en cada servicio</p></li>
+   <li><img src="assets/img/fotos/baile-papa.jpg" srcset="assets/img/fotos/baile-papa-c.jpg 800w, assets/img/fotos/baile-papa.jpg 1300w" width="1300" height="1949" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy"><p>Cronograma compartido</p></li>
+  </ul>
  </section>
 
  <!-- ¿Qué no puede faltar?: lista grande; cada categoría muestra su foto y lo que se puede sumar al armador -->
@@ -96,49 +183,6 @@
    <!-- v10: la lista de celebraciones pasó a la portada; aquí se repetía -->
    <div class="servicios-pie"><a class="btn btn-tinta btn-l" href="cotiza.html">Arma tu fiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
   </div>
- </section>
-
- <!-- Momentos: fotos de fiestas de verdad -->
- <section class="sec momentos-sec">
-  <div class="c">
-   <div class="sec-cab"><h2>Cada detalle, coordinado.</h2><a class="enlace-flecha" href="paquetes.html">Ver paquetes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
-   <!-- Mosaico (v9): fotos estiradas a propósito (panorámica, franjas altas y una hebra delgada), cada una con su luz detrás -->
-   <div class="mosaico" data-aura>
-    <figure class="mo-pano"><img src="assets/img/fotos/mesas-bajas.jpg" srcset="assets/img/fotos/mesas-bajas-c.jpg 1000w, assets/img/fotos/mesas-bajas.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 85vw, 62vw" alt="Mesas bajas con manteles fucsia, cojines y flores en una fiesta en el jardín" loading="lazy" style="object-position: 50% 60%"></figure>
-    <figure class="mo-cuad"><img src="assets/img/fotos/gorritos.jpg" srcset="assets/img/fotos/gorritos-c.jpg 1000w, assets/img/fotos/gorritos.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 32vw" alt="Dos niñas con gorros de cumpleaños inflando un globo" loading="lazy" style="object-position: 50% 40%"></figure>
-    <figure class="mo-tira"><img src="assets/img/fotos/burbujas-jardin.jpg" srcset="assets/img/fotos/burbujas-jardin-c.jpg 800w, assets/img/fotos/burbujas-jardin.jpg 1300w" width="1300" height="2009" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niños persiguiendo burbujas en el jardín" loading="lazy" style="object-position: 42% 50%"></figure>
-    <figure class="mo-ancha"><img src="assets/img/fotos/baile-mama.jpg" srcset="assets/img/fotos/baile-mama-c.jpg 1000w, assets/img/fotos/baile-mama.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 85vw, 48vw" alt="Una niña bailando con su mamá en la pista de la fiesta" loading="lazy" style="object-position: 50% 26%"></figure>
-    <figure class="mo-alta1"><img src="assets/img/fotos/cartel-arbol.jpg" srcset="assets/img/fotos/cartel-arbol-c.jpg 800w, assets/img/fotos/cartel-arbol.jpg 1300w" width="1300" height="1733" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Una bebé junto al cartel de feliz cumpleaños colgado entre los árboles" loading="lazy" style="object-position: 40% 50%"></figure>
-    <figure class="mo-alta2"><img src="assets/img/fotos/lentes-cumple.jpg" srcset="assets/img/fotos/lentes-cumple-c.jpg 1000w, assets/img/fotos/lentes-cumple.jpg 2000w" width="2000" height="1554" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con lentes dorados de cumpleaños" loading="lazy" style="object-position: 68% 50%"></figure>
-    <figure class="mo-hilo"><img src="assets/img/fotos/torta-velas.jpg" srcset="assets/img/fotos/torta-velas-c.jpg 1000w, assets/img/fotos/torta-velas.jpg 2000w" width="2000" height="1401" decoding="async" sizes="(max-width: 860px) 50vw, 8vw" alt="Torta de cumpleaños con velas de colores" loading="lazy"></figure>
-    <figure class="mo-media"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 24vw" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
-    <figure class="mo-alta3"><img src="assets/img/fotos/cumple-jardin.jpg" srcset="assets/img/fotos/cumple-jardin-c.jpg 1000w, assets/img/fotos/cumple-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con una escarapela de cumpleaños jugando en el jardín" loading="lazy" style="object-position: 72% 50%"></figure>
-   </div>
-  </div>
- </section>
-
- <!-- Paso a paso: los números viven en burbujas -->
- <section class="sec pasos-sec">
-  <div class="c">
-   <div class="sec-cab"><h2>Así de simple.</h2><a class="enlace-flecha" href="como-trabajamos.html">Cómo trabajamos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
-   <ol class="pasos-burbujas">
-    <li><span class="bur bur-num" style="--i:0" aria-hidden="true">1</span><h3><span class="solo-lector">Paso 1: </span>Elige tu estilo</h3></li>
-    <li><span class="bur bur-num" style="--i:1" aria-hidden="true">2</span><h3><span class="solo-lector">Paso 2: </span>Conversa con nosotros</h3></li>
-    <li><span class="bur bur-num" style="--i:2" aria-hidden="true">3</span><h3><span class="solo-lector">Paso 3: </span>Cotización</h3></li>
-    <li><span class="bur bur-num" style="--i:3" aria-hidden="true">4</span><h3><span class="solo-lector">Paso 4: </span>Producción</h3></li>
-    <li><span class="bur bur-num" style="--i:4" aria-hidden="true">5</span><h3><span class="solo-lector">Paso 5: </span>Celebración</h3></li>
-   </ol>
-  </div>
- </section>
-
- <!-- Tranquilidad: tres promesas, tres fotos a sangre -->
- <section class="promesas oscuro">
-  <div class="c"><h2 class="reveal">En cada fiesta, tu tranquilidad es <span class="tenue">lo esencial.</span></h2></div>
-  <ul class="promesas-fotos">
-   <li><img src="assets/img/fotos/animadoras.jpg" srcset="assets/img/fotos/animadoras-c.jpg 1000w, assets/img/fotos/animadoras.jpg 1700w" width="1700" height="1133" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy" style="object-position: 46% 50%"><p>Un coordinador en el evento</p></li>
-   <li><img src="assets/img/fotos/carita-corona.jpg" srcset="assets/img/fotos/carita-corona-c.jpg 1000w, assets/img/fotos/carita-corona.jpg 2000w" width="2000" height="1560" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy" style="object-position: 74% 50%"><p>Respaldo en cada servicio</p></li>
-   <li><img src="assets/img/fotos/baile-papa.jpg" srcset="assets/img/fotos/baile-papa-c.jpg 800w, assets/img/fotos/baile-papa.jpg 1300w" width="1300" height="1949" decoding="async" sizes="(max-width: 860px) 85vw, 33vw" alt="" loading="lazy"><p>Cronograma compartido</p></li>
-  </ul>
  </section>
 
  <!-- Temáticas: la eligen ellos -->
@@ -182,11 +226,11 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=d39e2c08"></script>
-<script src="assets/js/confeti.js?v=d39e2c08"></script>
-<script src="assets/js/site.js?v=d39e2c08"></script>
-<script src="assets/js/burbujas.js?v=d39e2c08"></script>
-<script src="assets/js/toldo.js?v=d39e2c08"></script>
+<script src="assets/js/config.js?v=59037ea5"></script>
+<script src="assets/js/confeti.js?v=59037ea5"></script>
+<script src="assets/js/site.js?v=59037ea5"></script>
+<script src="assets/js/burbujas.js?v=59037ea5"></script>
+<script src="assets/js/toldo.js?v=59037ea5"></script>
 </body>
 </html>
 
