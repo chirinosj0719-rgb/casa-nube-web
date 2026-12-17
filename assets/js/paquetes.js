@@ -118,6 +118,9 @@
   const TALLAS = ((window.PAQ_MATERIAL || {}).tallas || [20, 30, 40, 50, 60, 80, 100, 125, 150, 200]).map(n => [String(n), n]);
   const MAX = Object.fromEntries(TALLAS);
   const tallaDe = total => (TALLAS.find(([, m]) => total <= m) || TALLAS[TALLAS.length - 1])[0];
+  // v15 (17/12, el dueño): en la web, tres tamaños aproximados en vez de diez; MATERIAL/1 sigue con todas las tallas
+  const TRES = [['40', 'Chica'], ['80', 'Mediana'], ['150', 'Grande']].filter(([t]) => MAX[t]);
+  const TRES_DE = t => { const n = +t || 0; return n <= 55 ? '40' : n <= 110 ? '80' : '150'; };
   const deNinos = ev => ev === 'cumple' || ev === 'promo';
   const CARRITOS = ['Canchita', 'Algodón de azúcar', 'Raspadilla', 'Helados', 'Churros', 'Mini donuts'];
   // El paquete en una talla (reglas de MATERIAL): niños y adultos en la proporción de la temática; carritos: 2, 3 desde 46 niños
@@ -159,7 +162,8 @@
   /* ---------- Temáticas (tematicas.html): un índice tipográfico con ilustraciones 3D ---------- */
   // v12 (17/12): cada temática lleva una ilustración 3D mate de juguete (estilo hotlunch.co), hecha en 05_web/ilus3d/.
   // Las temáticas con personaje lo recuerdan por sus colores, su silueta o un emblema parecido, nunca con el logo exacto.
-  // La ilustración va dentro de la línea del título. v13 (17/12, el dueño): ya no se abre en grande al costado; al pasar
+  // v15 (17/12, el dueño: "que la foto aparezca de otra manera" y ordenar los espacios): la ilustración ya no va dentro
+  // del título; cada fila tiene su foto en una columna propia, un poco girada, que se endereza al pasar. v13: al pasar
   // el cursor, el fondo de la lista toma los colores de la temática y el título crece un poco. Al pasar por un personaje,
   // la miniatura cambia a su escena (si tiene) y el fondo, a sus colores. v14 (17/12, "le falta más"): cada fila trae sus
   // colores, la decoración y el show de MATERIAL/1 (deco y show de cada familia) y enlaces a su paquete y a la vista 3D.
@@ -167,20 +171,15 @@
   const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars-rayo-mcqueen': 'autos', 'peliculas-cars-dinoco': 'autos', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
   const ILUS = k => `assets/img/temas3d/${k}-c.jpg`;
   window.CN_ILUS_TEMA = ILUS_TEMA; window.CN_ILUS_SUB = ILUS_SUB;
-  const conFoto = (n, foto) => {
-    if (!foto) return esc(n);
-    const pill = `<span class="ti-foto" aria-hidden="true"><img src="assets/img/temas3d/${foto}-p.jpg" alt="" loading="lazy" decoding="async"></span>`;
-    const p = n.split(' ');
-    return p.length > 1 ? `${esc(p[0])} ${pill} ${esc(p.slice(1).join(' '))}` : `${esc(n)} ${pill}`;
-  };
   const pal3 = c => (c || []).slice(0, 3).join(',');
   const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g || x.todo));
     if (!subs.some(x => !x.todo)) return '';
     const foto = ILUS_TEMA[f.id] || '';
     return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" data-c="${pal3(subs[0].E.colores)}">
-      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${conFoto(f.n, foto)}</a>
-      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}<span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p>
+      ${foto ? `<a class="ti-foto" href="paquetes.html?p=${subs[0].id}" tabindex="-1" aria-hidden="true" style="--giro:${i % 2 ? 2.2 : -2.4}deg"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>` : '<span class="ti-foto"></span>'}
+      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${esc(f.n)}</a>
+      <div class="ti-meta"><span class="tt-ed"><span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p>
         ${f.deco ? `<p class="tt-que"><b>Decoración</b> ${esc(f.deco)}.</p>` : ''}${f.show ? `<p class="tt-que"><b>Show</b> ${esc(f.show)}.</p>` : ''}
         <p class="tt-ir"><a href="paquetes.html?p=${subs[0].id}">Ver el paquete</a><a href="personalizar.html?p=${subs[0].id}">Verla en 3D</a></p></div></article>`;
   };
@@ -195,7 +194,7 @@
     $$('.ti-lista', el).forEach(lista => {
       const aura = $('.ti-aura', lista);
       const teñir = (c, t) => { const [a1, a2, a3] = (c || '').split(','); if (!a1) return; if (t) aura.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); aura.style.setProperty('--a1', a1); aura.style.setProperty('--a2', a2 || a1); aura.style.setProperty('--a3', a3 || a2 || a1); aura.classList.add('on'); };
-      const miniatura = (t, k) => { const im = $('.ti-foto img', t); if (im && k) im.src = `assets/img/temas3d/${k}-p.jpg`; };
+      const miniatura = (t, k) => { const im = $('.ti-foto img', t); if (im && k && !im.src.endsWith(ILUS(k))) im.src = ILUS(k); };
       $$('.tt-subs a', lista).forEach(a => {
         a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !puntero) return; teñir(a.dataset.c, a.closest('.ti')); if (a.dataset.img) miniatura(a.closest('.ti'), a.dataset.img); });
         a.addEventListener('pointerleave', () => { const t = a.closest('.ti'); teñir(t.dataset.c); miniatura(t, t.dataset.img); });
@@ -229,7 +228,7 @@
   const FOTO = n => !n ? '' : n.startsWith('assets/') ? n : `assets/img/fotos/${n}-c.jpg`;
   const frase = t => t.charAt(0).toUpperCase() + t.slice(1);
   const lista = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] || '';
-  const nomTipo = (id, v) => { const it = K.item(id); return !it ? '' : Array.isArray(v) && v.length ? `${it.n.replace(/ \(.*\)$/, '')}: ${v.join(', ').toLowerCase()}` : it.n; };
+  const nomTipo = (id, v) => { const it = K.item(id); return !it ? '' : Array.isArray(v) && v.length ? `${it.n}: ${v.join(', ').toLowerCase()}` : it.n; };
   function incluye(P, E) {
     const f = P.fam, s = E.sel, out = [], n = E.ninos, a = E.adultos, total = n + a;
     const add = (tit, txt, foto) => out.push({ tit, txt, foto });
@@ -241,7 +240,9 @@
       const shows = ['mago', 'payaso', 'showprincesas', 'heroesvivo', 'munecos', 'titeres', 'burbujas', 'ciencia', 'globoflexia', 'pintacaritas', 'granja', 'freestyle'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
       add('Show y animación', `${anim === 1 ? 'Una animadora' : pl(anim, '', 'animadoras')} por 3 horas y hora loca${shows.length ? `; además, ${lista(shows)}` : ''}. ${f.show ? f.show + '.' : ''}`, s.payaso ? 'payaso' : 'animadoras');
       const juegos = [];
-      if (Array.isArray(s.inflable)) s.inflable.forEach(t => juegos.push(((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable'));
+      // v15 (17/12, el dueño): cada inflable con su medida (la de inflables.js, aproximada hasta cotizar el modelo)
+      const m2 = v => String(v).replace('.', ',');
+      if (Array.isArray(s.inflable)) s.inflable.forEach(t => { const x = (window.CN_INFLABLES || []).find(y => y.tipo === t) || {}; juegos.push(`${x.n || 'Inflable'}${x.medida ? ` de ${m2(x.medida[0])} × ${m2(x.medida[1])} m aprox.` : ''}`); });
       ['futbol', 'circuito', 'circuitoautos', 'tesoro', 'feria', 'softplay', 'bebes', 'gamer', 'vr', 'karaoke', 'talleres', 'tradicionales', 'concursos'].forEach(k => { if (s[k]) juegos.push(nomTipo(k, s[k])); });
       if (juegos.length) add('Juegos', frase(lista(juegos.map(x => x.toLowerCase()))) + '.', s.futbol ? 'futbol' : s.gamer ? 'consola-amigos' : s.softplay ? 'bebe-burbujas' : 'tobogan');
       if (Array.isArray(s.carritos) && s.carritos.length) add('Carritos opcionales', `${frase(lista(s.carritos.map(c => c.toLowerCase())))}, si los quieren. Se cambian o se quitan en Personalizar.`, 'algodon-entrega');
@@ -270,8 +271,9 @@
       const v = actual(E, op, plan), nom = (op.ops.find(x => x[0] === v) || [])[1], c = E.custom[op.campo] || {};
       return c[op.clave] ? `${op.n}: ${nom}${c.lineas && op.texto && op.texto(v) ? ` («${c.lineas.filter(Boolean).join(' ')}»)` : ''}` : '';
     }).filter(Boolean) : [];
-    return [`¡Hola, Casa Nube! Me interesa el paquete «${P.todo ? P.fam.n + (E.otro ? ' · ' + E.otro : ', con otro personaje') : P.fam.n === P.n ? P.n : P.fam.n + ' · ' + P.n}», para ${E.talla || P.talla} personas.`,
-      deNinos(E.evento) && E.evento === 'cumple' ? `• Cumpleaños${E.nombreNino ? ` de ${E.nombreNino}` : ''}${E.edad ? `, ${+E.edad >= 13 ? '13 años a más' : `${E.edad} ${E.edad === '1' ? 'año' : 'años'}`}` : ''}` : `• ${(K.eventos.find(x => x.id === E.evento) || {}).n || ''}`,
+    return [`¡Hola, Casa Nube! Me interesa el paquete «${P.fam.n}», para unas ${E.talla || P.talla} personas.`,
+      P.fam.personajes ? `• ${P.fam.id === 'futbol' ? 'Equipo' : 'Personaje'}: ${E.pj || 'se lo digo por aquí'}` : '',
+      deNinos(E.evento) && E.evento === 'cumple' ? `• Cumpleaños${E.nombreNino ? ` de ${E.nombreNino}` : ''}` : `• ${(K.eventos.find(x => x.id === E.evento) || {}).n || ''}`,
       `• Invitados: ${datos(E)}`,
       E.estilo ? `• Colores: ${E.estilo.toLowerCase()}` : '',
       pers.length ? `• Así lo quiero: ${pers.join(' · ')}` : '',
@@ -307,57 +309,72 @@
   if (raiz) {
     // v13 (17/12, el dueño): Niño, Niña, Para todos y Eventos extra. Baby shower, revelación y fin de año solo van en
     // Eventos extra; el bautizo también sale en Niño y en Niña.
+    // v15 (17/12, el dueño): sin edades; el personaje ya no es una fila de botones en medio de la página: es una sola
+    // línea para escribir ("Elige tu personaje"; en fútbol, "tu equipo favorito"), con sugerencias. Si lo escrito se
+    // parece a un personaje de la lista, la vista 3D toma sus colores. Tres tamaños en vez de diez.
     const GRUPOS_V = [...GRUPOS, ['extra', 'Eventos extra']];
     const esExtra = f => !!f.evento;
     const subsDe = (f, g) => PAQ.filter(x => x.fam === f && (g === 'extra' || esExtra(f) ? true : g === 'todos' ? x.para === 'todos' || x.todo : x.para === g || x.para === 'todos' || x.todo));
     const famsDe = g => FAM.filter(f => (g === 'extra' ? esExtra(f) : !esExtra(f) || (f.id === 'bautizo' && g !== 'todos')) && subsDe(f, g).some(x => !x.todo));
     const primero = (g, f) => subsDe(f || famsDe(g)[0], g).find(x => !x.todo);
-    let G = 'todos', P = primero(G), T = P.talla;
-    const famsEl = $('[data-paq-fams]', raiz), subsEl = $('[data-paq-subs]', raiz), paraEl = $('[data-paq-para]', raiz), tallasEl = $('[data-paq-tallas]', raiz), sec = raiz.closest('.paq-sec') || raiz;
-    if (q.get('p') && buscar(q.get('p'))) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = MAX[q.get('t')] ? q.get('t') : P.talla; }
-    const delGrupo = f => subsDe(f, G);
-    const otroEl = $('[data-paq-otro]', raiz), otroIn = otroEl && $('input', otroEl);
+    let G = 'todos', P = primero(G), T = TRES_DE(P.talla), PJ = '';
+    const famsEl = $('[data-paq-fams]', raiz), paraEl = $('[data-paq-para]', raiz), tallasEl = $('[data-paq-tallas]', raiz), sec = raiz.closest('.paq-sec') || raiz;
+    const pjEl = $('[data-paq-pj]', raiz), pjIn = $('[data-paq-pj-in]', raiz), pjLista = $('[data-paq-pj-lista]', raiz);
+    if (q.get('p') && buscar(q.get('p'))) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = TRES_DE(q.get('t') || P.talla); }
     paraEl.innerHTML = GRUPOS_V.map(([g, n]) => `<button type="button" class="paq-g" data-g="${g}" aria-pressed="false"><i class="bur" aria-hidden="true"></i>${n}</button>`).join('');
-    tallasEl.innerHTML = TALLAS.map(([t, m]) => `<button type="button" class="paq-talla" data-t="${t}" aria-pressed="false"><b>${t}</b><span>personas</span></button>`).join('');
+    tallasEl.innerHTML = TRES.map(([t, nom]) => `<button type="button" class="paq-talla" data-t="${t}" aria-pressed="false"><small>${nom}</small><b>${t}</b><span>personas aprox.</span></button>`).join('');
     const pintarFams = () => {
       sec.dataset.para = G;
       $$('[data-g]', paraEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.g === G));
-      famsEl.innerHTML = famsDe(G).map(f => { const l = delGrupo(f); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(f.n)}${f.edades ? `<small>${f.edades}</small>` : ''}</button>`; }).join('');
+      famsEl.innerHTML = famsDe(G).map(f => { const l = subsDe(f, G); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(f.n)}</button>`; }).join('');
     };
-    const pintarSubs = () => {
-      $('[data-paq-subs-tit]', raiz).textContent = P.fam.personajes ? 'Elige el personaje' : 'Elige el estilo';
-      if (otroEl) otroEl.hidden = !P.todo;
-      subsEl.innerHTML = delGrupo(P.fam).map(x => `<button type="button" class="chip paq-pj" data-sub="${x.id}" aria-pressed="${P.id === x.id}">${x.todo ? '<i class="paq-pj-mas" aria-hidden="true">+</i>' : `<span class="paq-pj-pal" aria-hidden="true">${(x.E.colores || []).slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(x.n)}</button>`).join('');
+    // la línea del personaje: título, ejemplo y sugerencias de la temática
+    const pintarPj = () => {
+      const f = P.fam, l = PAQ.filter(x => x.fam === f && !x.todo), hay = !!f.personajes;
+      pjEl.hidden = !hay; if (!hay) return;
+      const equipo = f.id === 'futbol';
+      $('[data-paq-pj-tit]', pjEl).textContent = equipo ? 'Elige tu equipo favorito' : 'Elige tu personaje';
+      pjIn.placeholder = `Por ejemplo: ${(l[0] || { n: '' }).n.replace(/ \(.*\)$/, '')}`;
+      pjLista.innerHTML = l.map(x => `<option value="${esc(x.n)}">`).join('');
+      if (pjIn.value.trim() !== PJ) pjIn.value = PJ;
+    };
+    const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    // lo escrito elige el personaje de la lista que más se le parece (para los colores de la vista 3D)
+    const deEscrito = (f, txt) => {
+      const t = norm(txt); if (t.length < 3) return null;
+      return PAQ.find(x => x.fam === f && !x.todo && (norm(x.n).includes(t) || t.includes(norm(x.n).split(/[ :(]/)[0]))) || PAQ.find(x => x.fam === f && x.todo);
+    };
+    const pintarSel = () => {
       $$('[data-fam]', famsEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === P.fam.id));
       $$('[data-t]', tallasEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === T));
     };
     pintarFams();
     const mostrar = () => {
-      pintarSubs();
+      pintarSel(); pintarPj();
       const E = conTalla(P, T), plan = PLAN_ZONAS.armar(E), pal = PLAN_FIESTA.paleta(E);
-      if (P.todo) { E.otro = otroIn ? otroIn.value.trim() : ''; E.tema = `${P.fam.n}: ${E.otro || 'otro a pedido'}`; }
+      E.pj = PJ; if (P.todo) { E.otro = PJ; E.tema = `${P.fam.n}: ${PJ || 'otro a pedido'}`; }
       window.CN_PAQUETE = { E, plan, pal };
       document.dispatchEvent(new CustomEvent('cn:paquete', { detail: window.CN_PAQUETE }));
       const info = $('[data-paq-info]', raiz);
       info.classList.add('cambia');
       setTimeout(() => {
-        $('[data-paq-fam-n]', raiz).textContent = P.fam.n;
-        $('[data-paq-tit]', raiz).textContent = P.todo ? (E.otro || 'Otro a pedido') : P.n;
-        $('[data-paq-datos]', raiz).textContent = `Para ${T} personas · ${datos(E)}`;
+        $('[data-paq-fam-n]', raiz).textContent = 'Paquete';
+        $('[data-paq-tit]', raiz).textContent = P.fam.n;
+        $('[data-paq-datos]', raiz).textContent = `Para unas ${T} personas · ${datos(E)}`;
         $('[data-paq-pal]', raiz).innerHTML = pal.map(c => `<i style="background:${c}"></i>`).join('');
         const pj = $('[data-paq-personajes]', raiz), m = P.fam.mat;
-        pj.hidden = !m; pj.textContent = !m ? '' : P.todo ? 'Escríbenos el personaje o la idea que tienen en mente y armamos la decoración con sus colores.' : `Juego estrella: ${m.juego.charAt(0).toLowerCase() + m.juego.slice(1)}.`;
+        pj.hidden = !m; pj.textContent = !m ? '' : `Juego estrella: ${m.juego.charAt(0).toLowerCase() + m.juego.slice(1)}.`;
         $('[data-paq-incluye]', raiz).innerHTML = incluye(P, E).map(x => `<li${x.foto ? '' : ' class="sin-foto"'}>${x.foto ? `<img src="${FOTO(x.foto)}" alt="" loading="lazy" width="200" height="200">` : '<i aria-hidden="true"></i>'}<div><b>${esc(x.tit)}</b><span>${esc(x.txt)}</span></div></li>`).join('');
         $('[data-paq-wa]', raiz).href = wa(mensaje(P, E, null, [`• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`]));
-        $('[data-paq-personalizar]', raiz).href = `personalizar.html?p=${P.id}&t=${T}`;
+        $('[data-paq-personalizar]', raiz).href = `personalizar.html?p=${P.id}&t=${T}${PJ ? '&pj=' + encodeURIComponent(PJ) : ''}`;
         info.classList.remove('cambia');
       }, 160);
     };
-    paraEl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return; G = b.dataset.g; P = primero(G); T = P.talla; pintarFams(); mostrar(); });
-    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = primero(G, FAM.find(f => f.id === b.dataset.fam)); T = P.talla; mostrar(); });
-    subsEl.addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; P = PAQ.find(x => x.id === b.dataset.sub); mostrar(); });
+    paraEl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return; G = b.dataset.g; P = primero(G); PJ = ''; pintarFams(); mostrar(); });
+    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = primero(G, FAM.find(f => f.id === b.dataset.fam)); PJ = ''; mostrar(); });
     tallasEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; T = b.dataset.t; mostrar(); });
-    if (otroIn) { let espera; otroIn.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(mostrar, 500); }); }
+    let espera;
+    pjIn.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { PJ = pjIn.value.trim().slice(0, 60); P = (PJ && deEscrito(P.fam, PJ)) || primero(G, P.fam); mostrar(); }, 450); });
     mostrar();
   }
 
@@ -369,25 +386,16 @@
   // en celular la página pide abrirse en la computadora (personalizar.html no carga la vista 3D): aquí no hay nada que armar
   if (!est || matchMedia('(max-width: 860px)').matches) return;
   const P = buscar(q.get('p')) || PAQ[0];
-  const escena = $('.est-escena .vista3d', est), PR = window.CN_PRECIOS;
+  const escena = $('.est-escena .vista3d', est);
   let E = conTalla(P, MAX[q.get('t')] ? q.get('t') : P.talla), plan = null, pal = null, elegido = null, paso = 0;
-  E.custom.mover = {};
+  E.custom.mover = {}; E.pj = (q.get('pj') || '').trim().slice(0, 60);
+  if (P.todo) { E.otro = E.pj; E.tema = `${P.fam.n}: ${E.pj || 'otro a pedido'}`; }
   const BASE = JSON.parse(JSON.stringify(E.sel));
   const nombreTipo = t => ({ mesaBaja: 'Mesas de los chicos', mesaA: 'Mesas de los papás', banca: 'Bancas para las nanas', mesatorta: 'Mesa de la torta', pista: 'Pista', toldo: 'Toldo', entrada: 'Entrada', escenario: 'Escenario del show', telon: 'Telón' }[t]);
-  const precioTxt = () => {
-    if (!PR) return '';
-    const r = PR.estimar(E.sel, K, E);
-    return r.n ? (r.lo === r.hi ? PR.soles(r.lo) : `${PR.soles(r.lo)} – ${PR.soles(r.hi)}`) : '';
-  };
-  // v13 (17/12, el dueño): solo "Cotización estimada" y el rango, sin el texto largo
-  const precioHTML = () => {
-    const r = PR && PR.estimar(E.sel, K, E); if (!r || !r.n) return '';
-    const n = v => PR.soles(v).replace(/^S\/\s*/, '');
-    return `<small>S/</small>${n(r.lo)}${r.lo === r.hi ? '' : `<i>–</i>${n(r.hi)}`}`;
-  };
+  // v15 (17/12, el dueño): sin cotización estimada en la web; el precio se da por WhatsApp, conversando con la familia
   const cat = id => (K.categorias.find(c => c.id === id) || { items: [] }).items;
-  const edadOk = it => !it.e || !E.edad || (+E.edad >= it.e[0] && +E.edad <= it.e[1]);
-  const lista3 = (ids, fuera = []) => ids.flatMap(c => cat(c)).filter(it => !fuera.includes(it.id) && (edadOk(it) || E.sel[it.id]));
+  // v15 (17/12, el dueño): no se limita por edad; se ve todo el catálogo
+  const lista3 = (ids, fuera = []) => ids.flatMap(c => cat(c)).filter(it => !fuera.includes(it.id));
   // lo que se agrega o se quita: [clave, nombre]; la clave es "id" o "id:tipo" (inflables y carritos)
   const conTipos = (id, tipos) => tipos.map(t => [id + ':' + t, t]);
   const PASOS = [
@@ -396,7 +404,7 @@
     { id: 'mesatorta', corto: 'Torta', tit: '¿Cómo es la <em>mesa de la torta</em>?', txt: 'El rincón de las fotos. Escriban el saludo y lo ponemos sobre la mesa.', tipo: 'mesatorta', ver: () => plan.objetos.some(o => o.tipo === 'mesatorta') },
     { id: 'entrada', corto: 'Entrada', tit: '¿Cómo los reciben en la <em>entrada</em>?', txt: 'La primera foto de la fiesta: así reciben a cada invitado.', tipo: 'entrada', ver: () => true },
     { id: 'mesaBaja', corto: 'Mesas', tit: '¿Dónde se sientan <em>los chicos</em>?', txt: 'Entre juego y juego nunca se sientan todos a la vez: ponemos asientos para la mitad de los niños.', tipo: 'mesaBaja', ver: () => plan.objetos.some(o => o.tipo === 'mesaBaja') },
-    { id: 'juegos', corto: 'Juegos', tit: '¿Qué <em>juegos</em> quieren?', txt: 'Toquen para sumar o quitar. Ya les sugerimos los que van con la edad.', items: () => [...conTipos('inflable', (window.CN_INFLABLES || []).map(x => x.tipo)).map(([k, t]) => [k, (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase())]), ...lista3(['juegos'], ['inflable']).map(it => [it.id, it.n])] },
+    { id: 'juegos', corto: 'Juegos', tit: '¿Qué <em>juegos</em> quieren?', txt: 'Toquen para sumar o quitar. Ya vienen marcados los del paquete.', items: () => [...conTipos('inflable', (window.CN_INFLABLES || []).map(x => x.tipo)).map(([k, t]) => [k, (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase())]), ...lista3(['juegos'], ['inflable']).map(it => [it.id, it.n])] },
     { id: 'show', corto: 'Show', tit: '¿Qué <em>show</em> y animación?', txt: 'El momento en que todos miran al centro. Elijan uno o varios.', items: () => lista3(['show', 'disfraces']).map(it => [it.id, it.n]) },
     { id: 'carritos', corto: 'Carritos', tit: '¿Quieren <em>carritos</em> de antojos?', txt: 'Son opcionales: elijan los que se les antojen, o ninguno.', items: () => conTipos('carritos', K.item('carritos').tipos) },
     { id: 'catering', corto: 'Comida', tit: '¿Qué <em>comida</em> y bebidas?', txt: 'Marquen lo que les provoca; el menú final lo cerramos juntos.', items: () => lista3(['comida', 'dulces'], ['carritos']).map(it => [it.id, it.n]) },
@@ -423,14 +431,12 @@
     plan.objetos.forEach(o => { const m = E.custom.mover[o.key]; if (m) { o.x = m[0]; o.z = m[1]; } });
     window.CN_ESTUDIO = { E, plan, pal };
     document.dispatchEvent(new CustomEvent('cn:estudio', { detail: window.CN_ESTUDIO }));
-    const pr = precioTxt(), movidas = Object.keys(E.custom.mover).length;
-    $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`, pr && `• Cotización estimada en la web: ${pr}`].filter(Boolean)));
+    const movidas = Object.keys(E.custom.mover).length;
+    $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`].filter(Boolean)));
     $('[data-est-cifras]', est).textContent = `${datos(E)} · unos ${plan.area > 300 ? Math.round(plan.area / 50) * 50 : Math.round(plan.area / 10) * 10}\u00a0m²`;
-    const pe = $('[data-est-precio]', est); pe.hidden = !pr;
-    if (pr) { $('b', pe).innerHTML = precioHTML(); pe.title = `Para ${E.ninos + E.adultos} invitados, con la comida y el mobiliario por persona. El precio final va en la propuesta.`; }
     // v13: la vista previa recuerda al personaje con sus colores y un emblema; se explica una vez, sin prometer el logo
     const nota = $('[data-est-nota]', est);
-    if (nota) { const quien = P.todo ? (E.otro || '') : P.fam.personajes && P.n !== P.fam.n ? P.n : ''; nota.hidden = !quien; if (quien) nota.textContent = `La vista previa de ${quien} usa sus colores y un emblema que lo recuerda. En la fiesta, la decoración va con el personaje.`; }
+    if (nota) { const quien = P.fam.personajes ? E.pj : ''; nota.hidden = !quien; if (quien) nota.textContent = `La vista previa de ${quien} usa sus colores y un emblema que lo recuerda. En la fiesta, la decoración va con el personaje.`; }
     try { localStorage.setItem('cn-fiesta-v1', JSON.stringify({ ...E, tamano: '' })); } catch (e) { /* sin almacenamiento */ }
   }
   const visibles = () => PASOS.filter(p => p.ver ? p.ver() : true);
@@ -521,10 +527,10 @@
   $$('[data-est-num]', est).forEach(inp => inp.addEventListener('change', () => { const k = inp.dataset.estNum, v = Math.max(k === 'ninos' ? 5 : 0, Math.min(200, Math.round(+inp.value || 0))); inp.value = v; E[k] = v; E.custom.mover = {}; emitir(); ficha(); }));
 
   $('[data-est-fam]', est).textContent = P.fam.n;
-  $('[data-est-tit]', est).textContent = P.n;
+  $('[data-est-tit]', est).textContent = E.pj || P.fam.n;
   $('[data-est-nombre]', est).closest('label').hidden = E.evento !== 'cumple';
   $$('[data-est-num]', est).forEach(inp => { inp.value = E[inp.dataset.estNum]; });
   $('[data-est-volver]', est).href = `paquetes.html?p=${P.id}&t=${E.talla}`;
-  document.title = `Personalizar ${P.fam.n === P.n ? P.n : P.fam.n + ' · ' + P.n} · Casa Nube`;
+  document.title = `Personalizar ${P.fam.n}${E.pj ? ' · ' + E.pj : ''} · Casa Nube`;
   emitir(); ficha();
 })();

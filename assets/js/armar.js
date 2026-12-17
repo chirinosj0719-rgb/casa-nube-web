@@ -1,7 +1,7 @@
 /* Casa Nube · "Arma tu fiesta" (cotiza.html)
    La familia elige la celebración, la temática (lo principal), los invitados, el lugar y todo lo que quiera.
    Cada cambio arma el plan (plan-fiesta.js) y avisa a la vista previa 3D (vista3d.js) con el evento "cn:fiesta".
-   Al final se envía por WhatsApp o se llama. Sin precios: la cotización llega con la propuesta.
+   Al final se envía por WhatsApp o se llama (el celular es obligatorio). Sin precios: el precio se da por WhatsApp.
    El avance se guarda en el navegador (localStorage) para no perderlo.
    Dirección: ?ej=futbol carga una fiesta de ejemplo entera (ejemplos.js) · ?tema= · ?evento= · ?add=mago,inflable:Castillo
    Corre en DOMContentLoaded: necesita window.CN, que site.js define después. */
@@ -110,9 +110,9 @@ addEventListener('DOMContentLoaded', function () {
     if (navCats) navCats.innerHTML = lista.map(c => `<a href="#cat-${c.id}" style="--cc:${colorCat(c.id)}">${c.n}</a>`).join('');
     marcarItems();
   };
-  // con la edad del cumpleaños se ocultan las opciones que no son para esa edad (lo ya elegido siempre se ve)
+  // v15 (17/12, el dueño): no se limita por edad; se ve todo el catálogo para cualquier edad
   const filtrarEdad = () => {
-    const edad = E.evento === 'cumple' && E.edad ? +E.edad : 0;
+    const edad = 0;
     filtro.hidden = !edad;
     let ocultos = 0;
     $$('.it[data-e]', cats).forEach(b => {
@@ -135,8 +135,7 @@ addEventListener('DOMContentLoaded', function () {
   const sugElegida = s => { const [id, tp] = s.split(':'), v = E.sel[id]; return tp ? Array.isArray(v) && v.includes(tp) : !!v; };
   const pintarSugeridas = () => {
     if (!sugBox || !K.sugerencias) return;
-    const edad = E.evento === 'cumple' && E.edad ? +E.edad : 0;
-    const l = K.sugerencias(E).filter(s => { const it = K.item(s.split(':')[0]); return !edad || !it.e || (edad >= it.e[0] && edad <= it.e[1]); });
+    const l = K.sugerencias(E);
     sugBox.hidden = l.length < 3;
     if (sugBox.hidden) return;
     const ART = { baby: 'el <b>baby shower</b>', revelacion: 'la <b>revelación de género</b>', bautizo: 'el <b>bautizo</b>', promo: 'la <b>promoción</b>' };
@@ -176,23 +175,9 @@ addEventListener('DOMContentLoaded', function () {
   const tit = $('#vistaTit'), sub = $('#vistaSub'), datos = $('#vistaDatos'), lista = $('#vistaLista'), nEl = $('#vistaN'), barra = $('#barraVista');
   /* v8: medidor de espacio (reemplaza al aviso de colores "¡Te estás pasando!"). Una barra en escala logarítmica de
      30 a 3.500 m², una marca en el tamaño que eligió la familia, el número que cuenta y una sola línea tranquila. */
-  datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div><div class="vista-precio" hidden><p><b></b><span>Cotización estimada</span></p><small></small></div>';
+  datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div><p class="vista-precio-wa">El precio te lo damos por WhatsApp, según lo que elijas.</p>';
   const med = $('.medidor', datos), medNum = $('.medidor-cab b', datos), medMarca = $('.medidor-barra em', datos), medTxt = $('.medidor p', datos), cifras = [...datos.querySelectorAll('.vista-cifras > div')];
-  /* v10 (pedido del dueño, 15/12): rango de precio ESTIMADO de lo elegido. Sale de precios.js, que ya trae los rangos
-     de venta calculados (sin costos internos). Lo que no tiene precio publicado se cotiza en la propuesta. */
-  const precioEl = $('.vista-precio', datos), PR = window.CN_PRECIOS;
-  let estimado = null;
-  const pintarPrecio = () => {
-    estimado = PR ? PR.estimar(E.sel, K, E) : null;
-    precioEl.hidden = !estimado || !estimado.n;
-    if (precioEl.hidden) return;
-    const num = v => PR.soles(v).replace(/^S\/\s*/, '');
-    $('b', precioEl).innerHTML = `<small>S/</small>${num(estimado.lo)}${estimado.lo === estimado.hi ? '' : `<i>–</i>${num(estimado.hi)}`}`;
-    const aparte = estimado.cotizar.length ? ` ${estimado.cotizar.length === 1 ? 'Se cotiza aparte' : 'Se cotizan aparte'}: ${estimado.cotizar.slice(0, 4).map(x => x.toLowerCase()).join(', ')}${estimado.cotizar.length > 4 ? ' y más' : ''}.` : '';
-    // v12: el catering, los carritos y el mobiliario se calculan por invitado (precios.js)
-    const inv = (+E.ninos || 0) + (+E.adultos || 0);
-    $(':scope > small', precioEl).textContent = `Para ${inv} invitados. El precio final va en la propuesta.${aparte}`;
-  };
+  // v15 (17/12, el dueño): sin cotización estimada; el precio se da por WhatsApp, conversando con la familia
   const posM2 = a => Math.max(.02, Math.min(1, Math.log(Math.max(a, 30) / 30) / Math.log(3500 / 30)));
   let m2Antes = 0, m2Raf = 0;
   const contar = (a, b) => {
@@ -233,7 +218,6 @@ addEventListener('DOMContentLoaded', function () {
     medTxt.innerHTML = `<span class="solo-lector">La fiesta necesita unos ${area} m². </span>${linea}`;
     cifras[0].querySelector('b').textContent = plan.mesasN + plan.mesasP + bancas; cifras[0].querySelector('span').textContent = mesasTxt;
     cifras[1].querySelector('b').textContent = plan.staff;
-    pintarPrecio();
     // lista de lo elegido
     const el = elegidos();
     nEl.textContent = el.length;
@@ -252,19 +236,29 @@ addEventListener('DOMContentLoaded', function () {
       `• Lugar: ${[lugar && lugar.n, tam && tam.id !== 'nose' && `espacio ${tam.n.toLowerCase()} (${tam.d})`].filter(Boolean).join(' · ') || 'por definir'}`,
       ...porCat,
       `• Vista previa: la fiesta necesita unos ${area} m² (~${Math.round(plan.W)} × ${Math.round(plan.H)} m)${[plan.mesasN && `${plan.mesasN} mesas para niños`, bancas && `${bancas} bancas de picnic`, plan.mesasP && `${plan.mesasP} mesas para adultos`].filter(Boolean).map((x, i, l) => (i ? (i === l.length - 1 ? ' y ' : ', ') : ', ') + x).join('')}`,
-      estimado && estimado.n && `• Cotización estimada en la web: ${estimado.lo === estimado.hi ? PR.soles(estimado.lo) : `${PR.soles(estimado.lo)} – ${PR.soles(estimado.hi)}`} (lo que tiene precio publicado; el resto se cotiza en la propuesta)`,
-      `• Contacto: ${E.contacto === 'Llamada' ? `prefiero que me llamen${E.telefono ? ` al ${E.telefono}` : ''}` : 'por WhatsApp'}${E.horario ? `, en la ${E.horario.toLowerCase()}` : ''}`,
+      `• Contacto: ${E.contacto === 'Llamada' ? 'prefiero que me llamen' : 'por WhatsApp'}${E.telefono ? `, celular ${E.telefono}` : ''}${E.horario ? `, en la ${E.horario.toLowerCase()}` : ''}`,
       E.notas && `• Notas: ${E.notas}`,
     ].filter(Boolean);
     const msg = `${E.nombre ? `Hola, soy ${E.nombre}.` : 'Hola.'} Armé una fiesta en la web de Casa Nube:\n${filas.join('\n')}`;
     const href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
     $$('#enviar, [data-enviar]').forEach(a => { a.href = href; });
+    const tel = form.elements.telefono; if (tel) tel.setCustomValidity(celularOk() ? '' : 'Escribe tu celular para poder contactarte.');
     $$('[data-solo="cumple"]', form).forEach(d => { d.hidden = E.evento !== 'cumple'; });
     // aviso a la vista previa
     window.CN_FIESTA = { E: JSON.parse(JSON.stringify(E)), plan, pal };
     document.dispatchEvent(new CustomEvent('cn:fiesta', { detail: window.CN_FIESTA }));
     if (guardar) { clearTimeout(actualizar.t); actualizar.t = setTimeout(() => { try { localStorage.setItem(GUARDA, JSON.stringify(E)); } catch (e) { /* sin almacenamiento */ } }, 300); }
   }
+
+  // v15 (17/12, el dueño): el celular es obligatorio; sin él, el botón de enviar lleva al campo
+  function celularOk() { return (E.telefono || '').replace(/\D/g, '').length >= 9; }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('#enviar, [data-enviar]'); if (!a || celularOk()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const tel = form.elements.telefono; if (!tel) return;
+    tel.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => { tel.focus({ preventScroll: true }); tel.reportValidity(); }, quieto ? 0 : 450);
+  }, true);
 
   /* ---------- eventos ---------- */
   const chispas = (x, y, color) => {
