@@ -159,57 +159,54 @@
   /* ---------- Temáticas (tematicas.html): un índice tipográfico con ilustraciones 3D ---------- */
   // v12 (17/12): cada temática lleva una ilustración 3D mate de juguete (estilo hotlunch.co), hecha en 05_web/ilus3d/.
   // Las temáticas con personaje lo recuerdan por sus colores, su silueta o un emblema parecido, nunca con el logo exacto.
-  // La ilustración va dentro de la línea del título y, al pasar el cursor, se abre en grande e inclinada al costado
-  // (como paulkalkbrenner.net y coaika.co). Al pasar por un personaje que tiene su propia escena, cambia a esa escena.
+  // La ilustración va dentro de la línea del título. v13 (17/12, el dueño): ya no se abre en grande al costado; al pasar
+  // el cursor, el fondo de la lista toma los colores de la temática y el título crece un poco. Al pasar por un personaje,
+  // la miniatura cambia a su escena (si tiene) y el fondo, a sus colores.
   const ILUS_TEMA = { futbol: 'futbol', princesas: 'princesas', mar: 'mar', reino: 'reino', dinosaurios: 'dinosaurios', espacio: 'espacio', heroes: 'heroes', piratas: 'piratas', peliculas: 'peliculas', gamer: 'videojuegos', circo: 'circo', safari: 'safari', ciencia: 'ciencia', arcoiris: 'arcoiris', granja: 'granja', personajes: 'dibujitos', chef: 'chef', neon: 'neon', baby: 'baby', bautizo: 'bautizo', unicornios: 'unicornios', construccion: 'construccion', revelacion: 'revelacion', finano: 'finano', dibujitos: 'dibujitos', videojuegos: 'videojuegos' };
   const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars-rayo-mcqueen': 'autos', 'peliculas-cars-dinoco': 'autos', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
   const ILUS = k => `assets/img/temas3d/${k}-c.jpg`;
   window.CN_ILUS_TEMA = ILUS_TEMA; window.CN_ILUS_SUB = ILUS_SUB;
-  const GIROS = [-4, 3, -2, 5, -3, 2, -5, 4];
   const conFoto = (n, foto) => {
     if (!foto) return esc(n);
     const pill = `<span class="ti-foto" aria-hidden="true"><img src="assets/img/temas3d/${foto}-p.jpg" alt="" loading="lazy" decoding="async"></span>`;
     const p = n.split(' ');
     return p.length > 1 ? `${esc(p[0])} ${pill} ${esc(p.slice(1).join(' '))}` : `${esc(n)} ${pill}`;
   };
+  const pal3 = c => (c || []).slice(0, 3).join(',');
   const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g || x.todo));
     if (!subs.some(x => !x.todo)) return '';
     const foto = ILUS_TEMA[f.id] || '';
-    return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" style="--giro:${GIROS[i % GIROS.length]}deg">
+    return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" data-c="${pal3(subs[0].E.colores)}">
       <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${conFoto(f.n, foto)}</a>
-      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p></div></article>`;
+      <div class="ti-meta"><span class="tt-ed">${f.edades || 'Para toda la familia'}</span><p class="tt-subs">${subs.map(x => `<a href="paquetes.html?p=${x.id}" data-c="${pal3(x.E.colores)}"${ILUS_SUB[x.id] ? ` data-img="${ILUS_SUB[x.id]}"` : ''}>${esc(x.n)}</a>`).join('')}</p></div></article>`;
   };
   $$('[data-temas-paq]').forEach(el => {
     const cumple = FAM.filter(f => !f.evento || f.evento === 'promo'), otras = FAM.filter(f => f.evento && f.evento !== 'promo');
     const grupo = (g, tit, lista) => `<div class="tem-grupo" data-para="${g}" id="para-${g}">
       <h3 class="tem-para">${tit}</h3>
-      <div class="ti-lista">${lista.map((f, i) => fila(f, g, i)).join('')}<figure class="ti-flota" aria-hidden="true"><img alt=""></figure></div></div>`;
+      <div class="ti-lista"><div class="ti-aura" aria-hidden="true"></div>${lista.map((f, i) => fila(f, g, i)).join('')}</div></div>`;
     el.innerHTML = GRUPOS.map(([g, , tit]) => grupo(g, tit, cumple)).join('') + grupo('celebra', 'Baby shower, revelación <em>y bautizo</em>', otras);
     const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
     $$('.ti-lista', el).forEach(lista => {
-      const flota = $('.ti-flota', lista), img = $('img', flota);
-      const mostrar = (t, k) => { img.src = ILUS(k); flota.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); };
-      $$('.tt-subs a[data-img]', lista).forEach(a => {
-        a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && puntero) { mostrar(a.closest('.ti'), a.dataset.img); flota.classList.add('on'); } });
-        a.addEventListener('pointerleave', () => { const t = a.closest('.ti'); if (t.dataset.img) img.src = ILUS(t.dataset.img); });
+      const aura = $('.ti-aura', lista);
+      const teñir = (c, t) => { const [a1, a2, a3] = (c || '').split(','); if (!a1) return; if (t) aura.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); aura.style.setProperty('--a1', a1); aura.style.setProperty('--a2', a2 || a1); aura.style.setProperty('--a3', a3 || a2 || a1); aura.classList.add('on'); };
+      const miniatura = (t, k) => { const im = $('.ti-foto img', t); if (im && k) im.src = `assets/img/temas3d/${k}-p.jpg`; };
+      $$('.tt-subs a', lista).forEach(a => {
+        a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !puntero) return; teñir(a.dataset.c, a.closest('.ti')); if (a.dataset.img) miniatura(a.closest('.ti'), a.dataset.img); });
+        a.addEventListener('pointerleave', () => { const t = a.closest('.ti'); teñir(t.dataset.c); miniatura(t, t.dataset.img); });
       });
       $$('.ti', lista).forEach(t => t.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse' || !puntero) return;
-        if (t.dataset.img) {
-          img.src = ILUS(t.dataset.img);
-          const y = t.offsetTop + t.offsetHeight / 2;
-          flota.style.setProperty('--y', y + 'px'); flota.style.setProperty('--giro', getComputedStyle(t).getPropertyValue('--giro'));
-          flota.classList.add('on');
-        } else flota.classList.remove('on');
+        teñir(t.dataset.c, t);
         // la primera vez que el cursor llega a una temática suelta un poco de confeti
         if (quieto || t.dataset.reventada || !window.CNConfeti) return;
         t.dataset.reventada = '1';
         const f = $('.ti-foto', t) || $('.ti-nom', t), r = f.getBoundingClientRect();
         CNConfeti.lanzar(r.left + r.width * .7, r.top + r.height * .3, { n: 12, fuerza: .28, abre: Math.PI * 2 });
       }));
-      lista.addEventListener('pointerleave', () => flota.classList.remove('on'));
+      lista.addEventListener('pointerleave', () => aura.classList.remove('on'));
     });
   });
   // "Y muchas más": las ideas de catalogo.js que todavía no son una temática con paquete, en una sola frase
@@ -226,7 +223,7 @@
   const CFG = window.CN_CONFIG || {}, K = window.CATALOGO;
 
   /* ---------- lo que incluye cada paquete, de verdad, con fotos reales donde hay ---------- */
-  const FOTO = n => n ? `assets/img/fotos/${n}-c.jpg` : '';
+  const FOTO = n => !n ? '' : n.startsWith('assets/') ? n : `assets/img/fotos/${n}-c.jpg`;
   const frase = t => t.charAt(0).toUpperCase() + t.slice(1);
   const lista = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] || '';
   const nomTipo = (id, v) => { const it = K.item(id); return !it ? '' : Array.isArray(v) && v.length ? `${it.n.replace(/ \(.*\)$/, '')}: ${v.join(', ').toLowerCase()}` : it.n; };
@@ -237,28 +234,28 @@
     const anim = 1 + (n >= 60) + (n >= 120), apoyo = Math.ceil(n / 20), mozos = Math.max(1, Math.ceil(total / 30));
     const mesasN = Math.ceil(n / 8), mesasA = Math.ceil(a / 10), toldo = Math.max(25, Math.ceil(total * 1.2 / 5) * 5);
     if (deNinos(E.evento)) {
-      add('Coordinación', `Un coordinador que responde por toda la fiesta${total >= 100 ? ', con un asistente' : ''}, ${pl(apoyo, 'persona', 'personas')} de apoyo con los niños y ${pl(mozos, 'mozo', 'mozos')}.`, '');
+      add('Coordinación', `Un coordinador que responde por toda la fiesta${total >= 100 ? ', con un asistente' : ''}, ${pl(apoyo, 'persona', 'personas')} de apoyo con los niños y ${pl(mozos, 'mozo', 'mozos')}.`, 'fiesta-montaje');
       const shows = ['mago', 'payaso', 'showprincesas', 'heroesvivo', 'munecos', 'titeres', 'burbujas', 'ciencia', 'globoflexia', 'pintacaritas', 'granja', 'freestyle'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
       add('Show y animación', `${anim === 1 ? 'Una animadora' : pl(anim, '', 'animadoras')} por 3 horas y hora loca${shows.length ? `; además, ${lista(shows)}` : ''}. ${f.show ? f.show + '.' : ''}`, s.payaso ? 'payaso' : 'animadoras');
       const juegos = [];
       if (Array.isArray(s.inflable)) s.inflable.forEach(t => juegos.push(((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable'));
       ['futbol', 'circuito', 'circuitoautos', 'tesoro', 'feria', 'softplay', 'bebes', 'gamer', 'vr', 'karaoke', 'talleres', 'tradicionales', 'concursos'].forEach(k => { if (s[k]) juegos.push(nomTipo(k, s[k])); });
       if (juegos.length) add('Juegos', frase(lista(juegos.map(x => x.toLowerCase()))) + '.', s.futbol ? 'futbol' : s.gamer ? 'consola-amigos' : s.softplay ? 'bebe-burbujas' : 'tobogan');
-      if (Array.isArray(s.carritos) && s.carritos.length) add(`${s.carritos.length} carritos`, frase(lista(s.carritos.map(c => c.toLowerCase()))) + '.', 'algodon-entrega');
+      if (Array.isArray(s.carritos) && s.carritos.length) add('Carritos, si los quieren', `Opcionales: ${lista(s.carritos.map(c => c.toLowerCase()))}. Se cambian o se quitan en Personalizar.`, 'algodon-entrega');
       add('Música', 'DJ con equipo de sonido y luces.', 'baile-nina');
       add('Decoración', `${f.deco}. Torta de ${total} porciones, ${n} cupcakes temáticos, ${n >= 80 ? '2 piñatas' : 'piñata'} y ${n} sorpresas.`, 'arco-globos');
       add('Mobiliario', `${pl(mesasN, 'mesa', 'mesas')} con sillitas para ${n} niños y ${pl(mesasA, 'mesa', 'mesas')} para ${a} adultos${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesas-bajas');
       const comida = ['hotdogs', 'hamburguesas', 'salchipapas', 'pizzas', 'cajita', 'parrilla', 'comidaadultos', 'polloadultos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
       add('Comida y bebidas', `${comida.length ? frase(lista(comida)) + ', ' : ''}${total * 6} bocaditos salados, ${total * 4} dulces y ${Math.ceil(total * .6)} litros de bebidas. El menú final se define con la familia.`, s.hotdogs ? 'hotdogs' : 'comiendo-jardin');
-      if (f.mat && f.mat.extras && f.mat.extras.length) add('De la temática', lista(f.mat.extras.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x)) + '.', '');
-      add('Invitación', 'Digital, con la temática.', '');
+      if (f.mat && f.mat.extras && f.mat.extras.length) add('De la temática', lista(f.mat.extras.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x)) + '.', ILUS_TEMA[f.id] ? `assets/img/temas3d/${ILUS_SUB[P.id] || ILUS_TEMA[f.id]}-c.jpg` : 'gorros-fiesta');
+      add('Invitación', 'Digital, con la temática.', 'cartel-arbol');
     } else {
-      add('Coordinación', 'Un coordinador que responde por toda la celebración.', '');
+      add('Coordinación', 'Un coordinador que responde por toda la celebración.', 'fiesta-montaje');
       add('Decoración', `${f.deco}.`, E.evento === 'bautizo' ? 'mesa-baby' : 'baby');
       const mom = ['juegosbaby', 'mesaregalos', 'globorevelacion', 'humo', 'confeti', 'fotocabina', 'fotografo', 'recuerdos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
-      if (mom.length) add(E.evento === 'revelacion' ? 'La revelación' : 'Momentos', lista(mom) + '.', E.evento === 'revelacion' ? 'revelacion' : '');
+      if (mom.length) add(E.evento === 'revelacion' ? 'La revelación' : 'Momentos', frase(lista(mom)) + '.', E.evento === 'revelacion' ? 'revelacion' : 'globos');
       add('Dulces', 'Mesa de dulces, torta y galletas decoradas.', 'mesa-postres');
-      add('Comida y bebidas', `${total * 6} bocaditos salados, ${total * 4} dulces, buffet para ${total} invitados y ${Math.ceil(total * .6)} litros de bebidas, con ${pl(mozos, 'mozo', 'mozos')}. El menú final se define con la familia.`, '');
+      add('Comida y bebidas', `${total * 6} bocaditos salados, ${total * 4} dulces, buffet para ${total} invitados y ${Math.ceil(total * .6)} litros de bebidas, con ${pl(mozos, 'mozo', 'mozos')}. El menú final se define con la familia.`, 'mesa-familia');
       add('Mobiliario', `${pl(Math.ceil(total / 10), 'mesa', 'mesas')} con sillas para ${total} invitados y sala lounge${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesa-rosa');
     }
     return out;
@@ -305,24 +302,29 @@
   /* ---------- la vitrina (paquetes.html): para quién, la temática, el personaje, la talla y la vista previa ---------- */
   const raiz = $('[data-paquetes]');
   if (raiz) {
-    const primero = g => PAQ.find(x => x.para === g && !x.todo);
+    // v13 (17/12, el dueño): Niño, Niña, Para todos y Eventos extra. Baby shower, revelación y fin de año solo van en
+    // Eventos extra; el bautizo también sale en Niño y en Niña.
+    const GRUPOS_V = [...GRUPOS, ['extra', 'Eventos extra']];
+    const esExtra = f => !!f.evento;
+    const subsDe = (f, g) => PAQ.filter(x => x.fam === f && (g === 'extra' || esExtra(f) ? true : g === 'todos' ? x.para === 'todos' || x.todo : x.para === g || x.para === 'todos' || x.todo));
+    const famsDe = g => FAM.filter(f => (g === 'extra' ? esExtra(f) : !esExtra(f) || (f.id === 'bautizo' && g !== 'todos')) && subsDe(f, g).some(x => !x.todo));
+    const primero = (g, f) => subsDe(f || famsDe(g)[0], g).find(x => !x.todo);
     let G = 'todos', P = primero(G), T = P.talla;
     const famsEl = $('[data-paq-fams]', raiz), subsEl = $('[data-paq-subs]', raiz), paraEl = $('[data-paq-para]', raiz), tallasEl = $('[data-paq-tallas]', raiz), sec = raiz.closest('.paq-sec') || raiz;
-    if (q.get('p') && buscar(q.get('p'))) { P = buscar(q.get('p')); G = P.para; T = MAX[q.get('t')] ? q.get('t') : P.talla; }
-    // "Niño" y "Niña" muestran también las temáticas para todos; "Para todos", solo esas
-    const delGrupo = f => PAQ.filter(x => x.fam === f && (x.para === G || x.para === 'todos' || x.todo));
+    if (q.get('p') && buscar(q.get('p'))) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = MAX[q.get('t')] ? q.get('t') : P.talla; }
+    const delGrupo = f => subsDe(f, G);
     const otroEl = $('[data-paq-otro]', raiz), otroIn = otroEl && $('input', otroEl);
-    paraEl.innerHTML = GRUPOS.map(([g, n]) => `<button type="button" class="paq-g" data-g="${g}" aria-pressed="false"><i class="bur" aria-hidden="true"></i>${n}</button>`).join('');
+    paraEl.innerHTML = GRUPOS_V.map(([g, n]) => `<button type="button" class="paq-g" data-g="${g}" aria-pressed="false"><i class="bur" aria-hidden="true"></i>${n}</button>`).join('');
     tallasEl.innerHTML = TALLAS.map(([t, m]) => `<button type="button" class="paq-talla" data-t="${t}" aria-pressed="false"><b>${t}</b><span>personas</span></button>`).join('');
     const pintarFams = () => {
       sec.dataset.para = G;
       $$('[data-g]', paraEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.g === G));
-      famsEl.innerHTML = FAM.filter(f => delGrupo(f).some(x => !x.todo)).map(f => { const l = delGrupo(f); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(f.n)}${f.edades ? `<small>${f.edades}</small>` : ''}</button>`; }).join('');
+      famsEl.innerHTML = famsDe(G).map(f => { const l = delGrupo(f); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(f.n)}${f.edades ? `<small>${f.edades}</small>` : ''}</button>`; }).join('');
     };
     const pintarSubs = () => {
       $('[data-paq-subs-tit]', raiz).textContent = P.fam.personajes ? 'Elige el personaje' : 'Elige el estilo';
       if (otroEl) otroEl.hidden = !P.todo;
-      subsEl.innerHTML = delGrupo(P.fam).map(x => `<button type="button" class="chip" data-sub="${x.id}" aria-pressed="${P.id === x.id}">${esc(x.n)}</button>`).join('');
+      subsEl.innerHTML = delGrupo(P.fam).map(x => `<button type="button" class="chip paq-pj" data-sub="${x.id}" aria-pressed="${P.id === x.id}">${x.todo ? '<i class="paq-pj-mas" aria-hidden="true">+</i>' : `<span class="paq-pj-pal" aria-hidden="true">${(x.E.colores || []).slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(x.n)}</button>`).join('');
       $$('[data-fam]', famsEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === P.fam.id));
       $$('[data-t]', tallasEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === T));
     };
@@ -349,7 +351,7 @@
       }, 160);
     };
     paraEl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return; G = b.dataset.g; P = primero(G); T = P.talla; pintarFams(); mostrar(); });
-    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = PAQ.find(x => x.fam.id === b.dataset.fam && x.para === G && !x.todo); T = P.talla; mostrar(); });
+    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = primero(G, FAM.find(f => f.id === b.dataset.fam)); T = P.talla; mostrar(); });
     subsEl.addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; P = PAQ.find(x => x.id === b.dataset.sub); mostrar(); });
     tallasEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; T = b.dataset.t; mostrar(); });
     if (otroIn) { let espera; otroIn.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(mostrar, 500); }); }
