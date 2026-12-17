@@ -246,7 +246,7 @@
       add('Decoración', `${f.deco}. Torta de ${total} porciones, ${n} cupcakes temáticos, ${n >= 80 ? '2 piñatas' : 'piñata'} y ${n} sorpresas.`, 'arco-globos');
       add('Mobiliario', `${pl(mesasN, 'mesa', 'mesas')} con sillitas para ${n} niños y ${pl(mesasA, 'mesa', 'mesas')} para ${a} adultos${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesas-bajas');
       const comida = ['hotdogs', 'hamburguesas', 'salchipapas', 'pizzas', 'cajita', 'parrilla', 'comidaadultos', 'polloadultos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
-      add('Comida y bebidas', `${comida.length ? frase(lista(comida)) + ', ' : ''}${total * 6} bocaditos salados, ${total * 4} dulces y ${Math.ceil(total * .6)} litros de bebidas. El menú final se define con la familia.`, s.hotdogs ? 'hotdogs' : 'comiendo-jardin');
+      add('Comida y bebidas', `${comida.length ? frase(lista(comida)) + ', ' : ''}${Math.ceil((n * 5 + a * 7) * 1.1)} bocaditos salados, ${Math.ceil(total * 3 * 1.1)} dulces y ${Math.ceil(total * .6)} litros de bebidas. El menú final se define con la familia.`, s.hotdogs ? 'hotdogs' : 'comiendo-jardin');
       if (f.mat && f.mat.extras && f.mat.extras.length) add('De la temática', lista(f.mat.extras.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x)) + '.', ILUS_TEMA[f.id] ? `assets/img/temas3d/${ILUS_SUB[P.id] || ILUS_TEMA[f.id]}-c.jpg` : 'gorros-fiesta');
       add('Invitación', 'Digital, con la temática.', 'cartel-arbol');
     } else {
@@ -255,7 +255,7 @@
       const mom = ['juegosbaby', 'mesaregalos', 'globorevelacion', 'humo', 'confeti', 'fotocabina', 'fotografo', 'recuerdos'].filter(k => s[k]).map(k => K.item(k).n.toLowerCase());
       if (mom.length) add(E.evento === 'revelacion' ? 'La revelación' : 'Momentos', frase(lista(mom)) + '.', E.evento === 'revelacion' ? 'revelacion' : 'globos');
       add('Dulces', 'Mesa de dulces, torta y galletas decoradas.', 'mesa-postres');
-      add('Comida y bebidas', `${total * 6} bocaditos salados, ${total * 4} dulces, buffet para ${total} invitados y ${Math.ceil(total * .6)} litros de bebidas, con ${pl(mozos, 'mozo', 'mozos')}. El menú final se define con la familia.`, 'mesa-familia');
+      add('Comida y bebidas', `${Math.ceil((n * 5 + a * 7) * 1.1)} bocaditos salados, ${Math.ceil(total * 3 * 1.1)} dulces, buffet para ${total} invitados y ${Math.ceil(total * .6)} litros de bebidas, con ${pl(mozos, 'mozo', 'mozos')}. El menú final se define con la familia.`, 'mesa-familia');
       add('Mobiliario', `${pl(Math.ceil(total / 10), 'mesa', 'mesas')} con sillas para ${total} invitados y sala lounge${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesa-rosa');
     }
     return out;
