@@ -1,5 +1,5 @@
 /* Casa Nube · Catálogo de todo lo que puede tener una fiesta (sin precios).
-   Fuente: los tipos de servicio que ofrecen los proveedores de Lima (00_fuentes/analisis_proveedores.md).
+   Fuente: los tipos de servicio de las fiestas infantiles en Lima.
    Lo usan "Arma tu fiesta" (cotiza.html) y la vista previa 3D (vista3d.js).
    item: { id, n: nombre, o: objeto 3D (opcional), tipos: [...] (opcional, se eligen varios), e: [edad mínima, edad máxima] (opcional) }
    La edad filtra lo que se muestra en el armador cuando es un cumpleaños y ya se eligió la edad (se puede ver todo). */

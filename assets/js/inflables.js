@@ -2,7 +2,7 @@
    ─────────────────────────────────────────────────────────────────────────────
    ESTE ES EL ARCHIVO PARA EDITAR LOS INFLABLES DE LA WEB.
    El dueño pidió tener la lista de inflables en un solo lugar fácil de cambiar. Por ahora son TIPOS GENÉRICOS
-   (por tamaño y edad), no modelos de un proveedor: cuando el dueño pase los inflables que consigan, se reemplazan aquí.
+   (por tamaño y edad), no modelos exactos: cuando el dueño pase los inflables que consigan, se reemplazan aquí.
 
    Cada inflable lleva:
    - tipo:   el nombre corto que se ve en el armador ("¿De qué tipo?") y en el mensaje de WhatsApp.

@@ -6,7 +6,7 @@
      Rapunzel, caballeros; superhéroes: Batman, Superman; piratas: Jack Sparrow, Tinker Bell…) y temáticas nuevas: princesas,
      películas y videojuegos y caricaturas. Bautizo aparte del baby shower.
    - Cada temática con su paquete predeterminado según el número de personas: tallas S (hasta 40), M (70), L (100) y XL (150).
-     Sin precios: solo la estructura (03_servicios_y_precios/paquetes_tematicos.md).
+     Sin precios: solo la estructura (paquetes completos: MATERIAL/1 Paquetes, de 03_servicios_y_precios/_scripts/material.py).
    - "Agrega cosas reales, no simplemente arcoíris y nubes o gamer": cada paquete muestra lo que trae de verdad (juego, show,
      carritos, decoración, mobiliario), con fotos reales donde las hay.
    - Personalizar se abre en su propia página (personalizar.html), con la cotización estimada; en celular pide abrirse en la computadora.
@@ -175,7 +175,7 @@
       ['pocoyo', 'Pocoyó', ['#4FC3F7', '#FFC93C', '#FF7DB0', '#FFFFFF'], { edad: 2 }],
       ['patrulla', 'Patrulla Canina', ['#2E6BA8', '#E5484D', '#FFC93C', '#FFFFFF'], {}, { para: 'nino' }],
     ] },
-    // v11 (16/12): Chef y pastelería y Fiesta neón, como en paquetes_tematicos.md (antes solo eran ideas sueltas)
+    // v11 (16/12): Chef y pastelería y Fiesta neón, como en los paquetes de MATERIAL (antes solo eran ideas sueltas)
     { id: 'chef', edades: '6 a 12 años', n: 'Chef y pastelería', para: 'todos', edad: 8, ninos: 30, adultos: 20, lugar: 'local',
       deco: 'Delantales, mesa de trabajo y utensilios', show: 'Taller de decorar cupcakes, con gorro y delantal para cada niño',
       sel: { talleres: ['Decorar cupcakes'], accesorios: true, cupcakes: true, carritos: ['Mini donuts', 'Algodón de azúcar'], pizzas: true }, subs: [
@@ -208,7 +208,7 @@
   ];
   const GRUPOS = [['nino', 'Niño', 'Para <em>niños</em>'], ['nina', 'Niña', 'Para <em>niñas</em>'], ['todos', 'Para todos', 'Para <em>todos</em>']];
 
-  /* ---------- tallas por número de personas (paquetes_tematicos.md) ---------- */
+  /* ---------- tallas por número de personas (MATERIAL/1 Paquetes) ---------- */
   const TALLAS = [['S', 40], ['M', 70], ['L', 100], ['XL', 150]];
   const MAX = Object.fromEntries(TALLAS);
   const tallaDe = total => (TALLAS.find(([, m]) => total <= m) || TALLAS[3])[0];

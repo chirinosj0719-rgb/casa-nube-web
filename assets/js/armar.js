@@ -178,7 +178,7 @@ addEventListener('DOMContentLoaded', function () {
   datos.innerHTML = '<div class="medidor"><div class="medidor-cab"><b>~0 m²</b><span>necesita la fiesta</span></div><div class="medidor-barra" aria-hidden="true"><i></i><em hidden></em></div><p aria-live="polite"></p></div><div class="vista-cifras"><div><b></b><span></span></div><div><b></b><span>del equipo</span></div></div><div class="vista-precio" hidden><p><b></b><span>Cotización estimada</span></p><small></small></div>';
   const med = $('.medidor', datos), medNum = $('.medidor-cab b', datos), medMarca = $('.medidor-barra em', datos), medTxt = $('.medidor p', datos), cifras = [...datos.querySelectorAll('.vista-cifras > div')];
   /* v10 (pedido del dueño, 15/12): rango de precio ESTIMADO de lo elegido. Sale de precios.js, que ya trae los rangos
-     de venta calculados (sin proveedores ni costos). Lo que no tiene precio publicado se cotiza en la propuesta. */
+     de venta calculados (sin costos internos). Lo que no tiene precio publicado se cotiza en la propuesta. */
   const precioEl = $('.vista-precio', datos), PR = window.CN_PRECIOS;
   let estimado = null;
   const pintarPrecio = () => {

@@ -2,7 +2,7 @@
    Aprobado por el dueño el 11/12/2026 ("apruebo totalmente… aprueba todo"), con estos ajustes: más niños, pista más grande;
    más papás, más mesas y pegadas a la pista; sin mesas para los chiquitos; bancas de picnic en las fiestas de fútbol.
    PLAN_ZONAS.armar(estado) → { W, H, area, objetos, globales, mesasN, mesasP, bancas, staff, espacio, entra, ... } para vista3d.js.
-   PLAN_ZONAS.MED → medidas en metros (ancho × fondo), estimadas: se confirman con cada proveedor.
+   PLAN_ZONAS.MED → medidas en metros (ancho × fondo), estimadas: se confirman en la visita.
    Zonas:
    - Fondo: torta y momentos a un lado, ESCENARIO al centro, música al otro lado. Detrás del escenario, el telón temático.
    - Delante del escenario: la PISTA (0,42 m² por niño, mínimo 16 m²). Detrás, las mesas de los niños (desde los 4 años;
