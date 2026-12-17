@@ -179,6 +179,78 @@ function iniciar(caja) {
     return geo(`st${R},${r},${h}`, () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; i ? s.lineTo(Math.cos(a) * q, -Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, -Math.sin(a) * q); } const ge = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); ge.translate(0, 0, -h / 2); return ge; });
   }
 
+  /* ---------- v13 (17/12, el dueño): un emblema que recuerde al personaje o a la temática ----------
+     "No solo los colores de Spider-Man: que se vea una araña o algo, para que se note". Son figuras genéricas (una araña,
+     un murciélago, un escudo sin letra, un rayo, una corona…), nunca el logo exacto. Van en el medallón del telón y en el
+     aro del escenario. */
+  const EMBLEMAS = [
+    [/spid/i, 'arana'], [/batman/i, 'murcielago'], [/superman|liga de la justicia/i, 'escudo'], [/flash|cars|rayo/i, 'rayo'],
+    [/capit[aá]n am|avengers/i, 'escudoRedondo'], [/iron man/i, 'reactor'], [/hulk/i, 'puno'],
+    [/elsa|frozen|invierno|navidad/i, 'copo'], [/sirena|ariel|bob esponja|moana|fondo del mar|^mar\b/i, 'concha'],
+    [/unicornio|pony/i, 'cuerno'], [/princesa|reino|rapunzel|cenicienta|bella|aurora|blancanieves|sof[ií]a|barbie|encanto/i, 'corona'],
+    [/dino|jurassic/i, 'huellaDino'], [/espacio|astronaut|planeta|cohete/i, 'planeta'],
+    [/f[uú]tbol|selecci|alianza|universitario|sporting|real madrid|barcelona|messi|cristiano/i, 'pelota'],
+    [/pirata|jack sparrow|one piece/i, 'timon'], [/minecraft|bloques/i, 'bloque'], [/mario/i, 'hongo'],
+    [/paw|patrulla|perrit|marshall|bluey|safari|selva|granja|animal/i, 'huella'],
+    [/gamer|videojuego|free fire|fortnite|roblox|ben 10|dragon ball|among|pok[eé]mon|sonic/i, 'control'],
+    [/ciencia/i, 'atomo'], [/arco[ií]ris|primeros|nube/i, 'arcoiris'], [/chef|pasteler/i, 'gorro'], [/construcci|bombero/i, 'cono'],
+    [/baby|bautizo|revelaci/i, 'corazon'], [/fin de a|promo|gradu/i, 'birrete'],
+  ];
+  const emblemaDe = E => { const t = `${(E && E.tema) || ''} ${(E && E.temaKey) || ''}`; const m = EMBLEMAS.find(([re]) => re.test(t)); return m ? m[1] : 'estrella'; };
+  let EMB_ACT = 'estrella';
+  // figura plana con volumen (los emblemas son de juguete, con el borde redondeado)
+  const plano = (g, k, dibujar, c, z = 0, prof = .1) => malla(g, geo('em' + k, () => { const s = new THREE.Shape(); dibujar(s); const e = new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 18 }); e.translate(0, 0, -prof / 2); return e; }), typeof c === 'string' ? mat(c) : c, 0, 0, z);
+  const poli = pts => s => pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y));
+  const espejo = der => [...der, ...der.slice().reverse().map(([x, y]) => [-x, y])];
+  const palo = (g, x1, y1, x2, y2, gr, c, z = 0) => { const m = malla(g, geo('palo' + r2(gr), () => new THREE.CylinderGeometry(gr, gr, 1, 8)), typeof c === 'string' ? mat(c) : c, (x1 + x2) / 2, (y1 + y2) / 2, z); m.scale.y = Math.hypot(x2 - x1, y2 - y1); m.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; return m; };
+  const chato = (g, r, c, x, y, z, sx = 1, sy = 1) => { const e = esf(g, r, c, x, y, z, 18); e.scale.set(sx, sy, .45); return e; };
+  // cada emblema cabe en un círculo de radio 1 y mira hacia +z; devuelve el color del disco de fondo
+  const EMB = {
+    arana(g, p) {
+      const o = OSCURO, red = '#F4F6FA';
+      // la telaraña detrás: anillos y radios finos
+      [.42, .7, .96].forEach(r => aro(g, r, .016, red, 0, 0, -.02));
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; palo(g, 0, 0, Math.cos(a) * .98, Math.sin(a) * .98, .016, red, -.02); }
+      chato(g, .25, o, 0, -.12, .08, 1, 1.45); chato(g, .17, o, 0, .3, .08);
+      [-1, 1].forEach(s => [[.12, .2, .5, .55, .72, .86], [.12, .06, .6, .2, .9, .32], [.12, -.1, .58, -.12, .88, -.44], [.12, -.24, .46, -.42, .62, -.9]].forEach(([ax, ay, kx, ky, fx, fy]) => { palo(g, s * ax, ay, s * kx, ky, .055, o, .08); esf(g, .06, o, s * kx, ky, .08, 8); palo(g, s * kx, ky, s * fx, fy, .045, o, .08); }));
+      return p[0] === B ? ROJO : p[0];
+    },
+    murcielago(g) { plano(g, 'bat', poli(espejo([[0, .12], [.05, .14], [.1, .32], [.14, .12], [.3, .18], [.66, .36], [1, .2], [.88, -.04], [.76, .04], [.6, -.14], [.48, -.04], [.3, -.22], [.16, -.12], [0, -.38]].reverse()).reverse()), OSCURO, .04); return SOLC; },
+    escudo(g, p) { plano(g, 'esc1', poli([[-.8, .55], [.8, .55], [1, .28], [0, -.78], [-1, .28]]), SOLC, .02); plano(g, 'esc2', poli([[-.62, .42], [.62, .42], [.78, .25], [0, -.56], [-.78, .25]]), p[0] === '#FFFFFF' ? ROJO : p[0], .1); return p[1] || B; },
+    rayo(g) { plano(g, 'rayo', poli([[.22, .95], [-.42, -.02], [-.04, -.02], [-.26, -.95], [.46, .14], [.06, .14], [.3, .95]]), SOLC, .04); return '#E63946'; },
+    escudoRedondo(g) { [[.95, '#D7263D'], [.74, B], [.54, '#D7263D'], [.36, '#2B4C9B']].forEach(([r, c], i) => { const d = cil(g, r, r, .06, c, 0, 0, i * .04, 40); d.rotation.x = Math.PI / 2; }); const e = malla(g, estrellaGeo(.32, .13, .06), mat(B), 0, 0, .2); e.castShadow = false; return null; },
+    reactor(g) { const d = cil(g, .5, .5, .08, brillo('#9BEFFF'), 0, 0, .04, 32); d.rotation.x = Math.PI / 2; aro(g, .62, .08, METAL, 0, 0, .06); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; palo(g, Math.cos(a) * .7, Math.sin(a) * .7, Math.cos(a) * .86, Math.sin(a) * .86, .05, METAL, .04); } return '#B3202A'; },
+    puno(g) { chato(g, .5, '#4CAF50', 0, .05, .05, 1.2, 1); for (let i = 0; i < 4; i++) chato(g, .17, '#43A047', -.36 + i * .24, .44, .12); return '#6A3FA0'; },
+    copo(g) { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s2 = Math.sin(a); palo(g, 0, 0, c * .9, s2 * .9, .05, '#E8F6FF', .05); [.45, .68].forEach(u => [-1, 1].forEach(k => { const b = a + k * .7; palo(g, c * u, s2 * u, c * u + Math.cos(b) * .2, s2 * u + Math.sin(b) * .2, .035, '#E8F6FF', .05); })); } esf(g, .1, B, 0, 0, .06, 12); return '#7EC8F2'; },
+    concha(g, p) { plano(g, 'concha', s => { s.moveTo(-.16, -.7); for (let i = 0; i <= 60; i++) { const a = Math.PI * (1 - i / 60) * .9 + Math.PI * .05, r = .82 + .07 * Math.cos(i / 60 * Math.PI * 14); s.lineTo(Math.cos(a) * r, Math.sin(a) * r - .2); } s.lineTo(.16, -.7); }, '#FFB3C7', .04); for (let i = 0; i < 7; i++) { const a = Math.PI * (.12 + .76 * i / 6); palo(g, 0, -.55, Math.cos(a) * .72, Math.sin(a) * .72 - .2, .025, '#F28CA8', .1); } return p[0]; },
+    cuerno(g) { const c = cono(g, .26, 1.4, SOLC, 0, -.7, .05, 24); for (let i = 0; i < 4; i++) { const t = aro(g, .2 - i * .045, .025, '#FFE29A', 0, -.45 + i * .3, .05); t.rotation.x = Math.PI / 2; } return '#C8A2F0'; },
+    corona(g, p) { plano(g, 'corona', poli([[-.75, -.4], [.75, -.4], [.82, .38], [.42, .04], [0, .5], [-.42, .04], [-.82, .38]]), SOLC, .04); [[-.82, .38], [0, .5], [.82, .38]].forEach(([x, y]) => esf(g, .09, SOLC, x, y + .08, .05, 12)); [-.38, 0, .38].forEach((x, i) => esf(g, .08, [p[0], '#3FCF9B', p[1]][i], x, -.18, .12, 12)); return p[0] === B ? '#FFC8DD' : null; },
+    huellaDino(g) { chato(g, .32, '#2E7D4F', 0, -.3, .05, 1.1, .9); [-.5, 0, .5].forEach((a, i) => { const t = chato(g, .14, '#2E7D4F', Math.sin(a) * .52, .2 + Math.cos(a) * .22, .05, 1, 2.3); t.rotation.z = -a; }); return '#C7E7B0'; },
+    planeta(g, p) { esf(g, .45, p[0], 0, 0, .05, 24); const r = aro(g, .74, .06, SOLC, 0, 0, .05); r.rotation.x = 1.15; r.rotation.y = .35; esf(g, .08, B, .6, .55, .1, 10); esf(g, .06, B, -.66, -.5, .1, 10); return '#1E2A5A'; },
+    pelota(g) { esf(g, .66, B, 0, 0, 0, 24); [[0, 0], [.42, .26], [-.42, .26], [.28, -.44], [-.28, -.44]].forEach(([x, y]) => chato(g, .14, OSCURO, x, y, .58 - Math.hypot(x, y) * .32)); return '#3FAE5A'; },
+    timon(g) { const r = aro(g, .6, .08, '#A0612D', 0, 0, .05); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; palo(g, 0, 0, Math.cos(a) * .9, Math.sin(a) * .9, .045, '#A0612D', .05); esf(g, .08, '#A0612D', Math.cos(a) * .92, Math.sin(a) * .92, .05, 10); } const c = cil(g, .16, .16, .12, SOLC, 0, 0, .02, 20); c.rotation.x = Math.PI / 2; return '#F4E3C3'; },
+    bloque(g) { caja3(g, 1.1, .82, .5, '#8B5A2B', 0, -.6, 0, .02); caja3(g, 1.1, .3, .52, '#5DBB4C', 0, .22, 0, .02); [[-.3, .05], [.2, -.2], [-.1, -.4], [.35, .1]].forEach(([x, y]) => caja3(g, .16, .16, .04, '#6E4220', x, y - .1, .26, 0)); return '#9AD3F5'; },
+    hongo(g) { const t = malla(g, geo('hongo', () => new THREE.SphereGeometry(.7, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)), mat('#E53935'), 0, -.05, 0); t.scale.z = .55; [[0, .45], [-.42, .2], [.42, .2]].forEach(([x, y]) => chato(g, .13, B, x, y, .32)); caja3(g, .6, .55, .3, '#F7E6C4', 0, -.62, 0, .1); return '#FFFFFF'; },
+    huella(g, p) { chato(g, .32, p[0] === B ? T : p[0], 0, -.25, .05, 1.15, .95); [[-.45, .12], [-.16, .38], [.16, .38], [.45, .12]].forEach(([x, y]) => chato(g, .15, p[0] === B ? T : p[0], x, y, .05, 1, 1.2)); return B; },
+    control(g, p) { caja3(g, 1.5, .78, .3, OSCURO, 0, -.39, 0, .3); palo(g, -.55, 0, -.25, 0, .05, B, .2); palo(g, -.4, -.15, -.4, .15, .05, B, .2); [[.35, 0, '#3FCF9B'], [.55, .14, ROJO], [.55, -.14, SOLC], [.75, 0, '#4A9BEA']].forEach(([x, y, c]) => chato(g, .08, c, x, y, .2)); return p[0]; },
+    atomo(g) { esf(g, .16, ROJO, 0, 0, .08, 14); [0, Math.PI / 3, -Math.PI / 3].forEach(a => { const r = aro(g, .8, .04, '#4A9BEA', 0, 0, .05); r.scale.y = .38; r.rotation.z = a; }); return '#E8F4FF'; },
+    arcoiris(g) { ['#F2665C', '#FFC83D', '#3FCF9B', '#4A9BEA'].forEach((c, i) => aro(g, .82 - i * .15, .075, c, 0, -.28, .05, Math.PI)); [-1, 1].forEach(s => { chato(g, .2, B, s * .66, -.32, .14); chato(g, .15, B, s * .9, -.3, .12); }); return '#BFE3FF'; },
+    gorro(g) { caja3(g, .8, .34, .3, B, 0, -.62, 0, .06); [-.32, 0, .32].forEach((x, i) => esf(g, i === 1 ? .38 : .3, B, x, i === 1 ? .1 : -.05, 0, 18)); return '#F2A65A'; },
+    cono(g) { cono(g, .5, 1.3, '#FF8A3D', 0, -.62, 0, 24); [-.15, .2].forEach((y, i) => { const r = aro(g, .32 - i * .1, .05, B, 0, y, 0); r.rotation.x = Math.PI / 2; }); caja3(g, 1.15, .12, .5, '#FF8A3D', 0, -.72, 0, .05); return '#2B3A57'; },
+    corazon(g, p) { plano(g, 'corazon', s => { s.moveTo(0, -.75); s.bezierCurveTo(-.25, -.5, -.95, -.15, -.85, .3); s.bezierCurveTo(-.75, .75, -.2, .8, 0, .4); s.bezierCurveTo(.2, .8, .75, .75, .85, .3); s.bezierCurveTo(.95, -.15, .25, -.5, 0, -.75); }, p[0] === B ? '#FF7DB0' : p[0], .04); return B; },
+    birrete(g) { const t = caja3(g, 1.3, .08, 1.3, T, 0, .1, 0, .02); t.rotation.set(.5, Math.PI / 4, 0); cil(g, .42, .48, .35, T, 0, -.4, 0, 24); palo(g, .05, .18, .62, -.35, .03, SOLC, .3); esf(g, .08, SOLC, .62, -.4, .3, 10); return '#FFE7A3'; },
+    estrella(g) { const e = malla(g, estrellaGeo(.9, .4, .16), mat(SOLC), 0, 0, 0); e.castShadow = false; return null; },
+  };
+  // el emblema en un grupo de radio r; con disco, va sobre un disco de color
+  function emblema(g, k, p, r, x, y, z, disco = true) {
+    const e = grupo(g, x, y, z); const f = EMB[k] || EMB.estrella;
+    const fondo = f(e, p);
+    e.scale.setScalar(r);
+    if (disco && fondo) { const d = cil(g, r * 1.12, r * 1.12, .1, fondo, x, y, z - .1, 40); d.rotation.x = Math.PI / 2; d.position.set(x, y, z - .1); }
+    if (!quieto) animar(e, t => { e.rotation.z = Math.sin(t * .9) * .06; e.rotation.y = Math.sin(t * .6) * .18; });
+    return e;
+  }
+
   const luzC = h => { const v = parseInt(h.slice(1), 16); return (((v >> 16) & 255) * .299 + ((v >> 8) & 255) * .587 + (v & 255) * .114) / 255; };
   const DOBLE = THREE.DoubleSide;
   // letreros: el texto se pinta en un lienzo y se usa como textura (la última línea, más grande y en cursiva)
@@ -599,6 +671,7 @@ function iniciar(caja) {
       caja3(g, w * .96, .3, .04, p[2], 0, .06, d * .41, 0, false);
       caja3(g, w * .95, 2.6, .18, p[0], 0, .42, -d * .38, .06);
       aro(g, .8, .08, p[1], 0, 1.9, -d * .28);
+      emblema(g, EMB_ACT, p, .72, 0, 1.9, -d * .25);
       [-1, 1].forEach(s => { esf(g, .2, p[1], s * w * .36, 2.7, -d * .3, 12); esf(g, .16, p[2], s * w * .4, 2.45, -d * .28, 12); });
       const figs = (o.figuras || []).slice(0, 4), paso = w * .8 / Math.max(1, figs.length);
       figs.forEach((k, i) => FIG[k] ? FIG[k](g, -w * .4 + paso * (i + .5), .1, p) : FIG.figura(g, -w * .4 + paso * (i + .5), .1, p));
@@ -607,9 +680,8 @@ function iniciar(caja) {
     telon(g, o, p, w, d) {
       const h = 3.2, n = Math.max(4, Math.round(w / .7));
       for (let i = 0; i < n; i++) caja3(g, w / n + .002, h, .16, i % 2 ? p[0] : p[1], -w / 2 + (w / n) * (i + .5), 0, 0, 0, false);
-      cil(g, 1.05, 1.05, .12, B, 0, 1.7, .14, 32).rotation.x = Math.PI / 2;
-      const est = malla(g, estrellaGeo(.62, .28, .12), mat(SOLC), 0, 1.7, .26); est.castShadow = false;
-      if (!quieto) animar(est, t => { est.rotation.z = Math.sin(t * .9) * .18; });
+      const med = cil(g, 1.18, 1.18, .12, B, 0, 0, 0, 40); med.rotation.x = Math.PI / 2; med.position.set(0, 1.75, .14);
+      emblema(g, EMB_ACT, p, .92, 0, 1.75, .36);
       const cols = [p[0], p[1], p[2], B, SOLC];
       for (let i = 0; i <= 26; i++) { const u = i / 26, x = -w / 2 + w * u, y = h + .1 + Math.sin(u * Math.PI) * .25 - (i % 3 === 0 ? .14 : 0); esf(g, i % 2 ? .26 : .32, cols[i % cols.length], x, y, .2 + (i % 2) * .12, 12); }
       [-1, 1].forEach(sx => { for (let i = 0; i < 6; i++) esf(g, i % 2 ? .24 : .3, cols[(i + 2) % cols.length], sx * (w / 2 + .05), .3 + i * .5, .22, 12); });
@@ -945,6 +1017,11 @@ function iniciar(caja) {
 
   /* ---------- aplicar el plan: lo nuevo aparece, lo que se quitó se encoge ---------- */
   const vivos = new Map();
+  /* v13 (17/12, el dueño): el toldo se ve unos segundos y luego queda medio transparente, para ver las mesas y la pista
+     que cubre; al pasar el mouse por la vista, también. */
+  const velo = { hasta: 0, v: 1, mouse: false };
+  caja.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { velo.mouse = true; pedir(); } });
+  caja.addEventListener('pointerleave', () => { velo.mouse = false; });
   let firmaPal = '', medidas = { fw: 10, fd: 8, alto: 3 }, objetivo = 12, zoom = 12, rotar = 0, rotObjetivo = 0, ultimaInteraccion = -10;
   function crear(o, pal) {
     const g = new THREE.Group();
@@ -958,7 +1035,9 @@ function iniciar(caja) {
   }
   function aplicar(det) {
     if (!det || !det.plan) return;
-    const { plan, pal, E } = det, firma = pal.join();
+    const { plan, pal, E } = det;
+    EMB_ACT = emblemaDe(E);
+    const firma = pal.join() + EMB_ACT;
     const t0 = performance.now() / 1000;
     if (firma !== firmaPal) { vivos.forEach(g => { g.userData.muere = t0; }); vivos.clear(); firmaPal = firma; }
     const nuevas = new Set(plan.objetos.map(o => o.key));
@@ -971,6 +1050,7 @@ function iniciar(caja) {
       n.userData.nace = t0 + (quieto ? 0 : Math.min(i++, 14) * .045);
       n.scale.setScalar(quieto ? 1 : .001);
       mundo.add(n); vivos.set(o.key, n);
+      if (o.tipo === 'toldo') { velo.hasta = t0 + 3.5; velo.v = 1; n.traverse(c => { if (c.isMesh) { c.material = c.material.clone(); c.material.transparent = true; c.userData.op0 = c.material.opacity; } }); }
     });
     const m = armarPiso(plan, E, pal);
     medidas = { fw: Math.max(m.fw, plan.W), fd: Math.max(m.fd, plan.H), alto: 3.4 };
@@ -1098,6 +1178,12 @@ function iniciar(caja) {
       if (u.dest) { g.position.x += (u.dest[0] - g.position.x) * .14; g.position.z += (u.dest[1] - g.position.z) * .14; if (Math.abs(u.dest[0] - g.position.x) + Math.abs(u.dest[1] - g.position.z) < .005) delete u.dest; mover = true; }
       if (!quieto && u.ticks && u.ticks.length) { u.ticks.forEach(f => f(t)); mover = true; }
     });
+    const veloQ = velo.mouse || t > velo.hasta ? .22 : 1;
+    if (Math.abs(veloQ - velo.v) > .004) {
+      velo.v += (veloQ - velo.v) * (quieto ? 1 : .07);
+      vivos.forEach(g => { if (g.userData.tipo === 'toldo') g.traverse(c => { if (c.isMesh) { c.material.opacity = c.userData.op0 * velo.v; c.material.depthWrite = velo.v > .95; c.castShadow = velo.v > .6; } }); });
+      mover = true;
+    }
     if (decoGlobal && !quieto) decoGlobal.traverse(c => { if (c.userData.ticks) { c.userData.ticks.forEach(f => f(t)); mover = true; } });
     // giro suave cuando nadie toca; zoom hacia el encuadre
     if (AUTO && !quieto && t - ultimaInteraccion > 2.5) { rotObjetivo += .004; mover = true; }

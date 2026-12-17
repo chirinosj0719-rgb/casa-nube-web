@@ -241,7 +241,7 @@
       if (Array.isArray(s.inflable)) s.inflable.forEach(t => juegos.push(((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable'));
       ['futbol', 'circuito', 'circuitoautos', 'tesoro', 'feria', 'softplay', 'bebes', 'gamer', 'vr', 'karaoke', 'talleres', 'tradicionales', 'concursos'].forEach(k => { if (s[k]) juegos.push(nomTipo(k, s[k])); });
       if (juegos.length) add('Juegos', frase(lista(juegos.map(x => x.toLowerCase()))) + '.', s.futbol ? 'futbol' : s.gamer ? 'consola-amigos' : s.softplay ? 'bebe-burbujas' : 'tobogan');
-      if (Array.isArray(s.carritos) && s.carritos.length) add('Carritos, si los quieren', `Opcionales: ${lista(s.carritos.map(c => c.toLowerCase()))}. Se cambian o se quitan en Personalizar.`, 'algodon-entrega');
+      if (Array.isArray(s.carritos) && s.carritos.length) add('Carritos opcionales', `${frase(lista(s.carritos.map(c => c.toLowerCase())))}, si los quieren. Se cambian o se quitan en Personalizar.`, 'algodon-entrega');
       add('Música', 'DJ con equipo de sonido y luces.', 'baile-nina');
       add('Decoración', `${f.deco}. Torta de ${total} porciones, ${n} cupcakes temáticos, ${n >= 80 ? '2 piñatas' : 'piñata'} y ${n} sorpresas.`, 'arco-globos');
       add('Mobiliario', `${pl(mesasN, 'mesa', 'mesas')} con sillitas para ${n} niños y ${pl(mesasA, 'mesa', 'mesas')} para ${a} adultos${s.toldo ? `, y toldo de ${toldo} m²` : ''}.`, 'mesas-bajas');
@@ -376,23 +376,29 @@
     const r = PR.estimar(E.sel, K, E);
     return r.n ? (r.lo === r.hi ? PR.soles(r.lo) : `${PR.soles(r.lo)} – ${PR.soles(r.hi)}`) : '';
   };
+  // v13 (17/12, el dueño): solo "Cotización estimada" y el rango, sin el texto largo
+  const precioHTML = () => {
+    const r = PR && PR.estimar(E.sel, K, E); if (!r || !r.n) return '';
+    const n = v => PR.soles(v).replace(/^S\/\s*/, '');
+    return `<small>S/</small>${n(r.lo)}${r.lo === r.hi ? '' : `<i>–</i>${n(r.hi)}`}`;
+  };
   const cat = id => (K.categorias.find(c => c.id === id) || { items: [] }).items;
   const edadOk = it => !it.e || !E.edad || (+E.edad >= it.e[0] && +E.edad <= it.e[1]);
   const lista3 = (ids, fuera = []) => ids.flatMap(c => cat(c)).filter(it => !fuera.includes(it.id) && (edadOk(it) || E.sel[it.id]));
   // lo que se agrega o se quita: [clave, nombre]; la clave es "id" o "id:tipo" (inflables y carritos)
   const conTipos = (id, tipos) => tipos.map(t => [id + ':' + t, t]);
   const PASOS = [
-    { id: 'toldo', corto: 'Toldo', tit: '¿Qué <em>toldo</em> quieren?', txt: 'Cubre la pista y las mesas de los papás. Va en los colores de la temática.', tipo: 'toldo', ver: () => true },
-    { id: 'pista', corto: 'Pista', tit: '¿Qué forma tiene la <em>pista</em>?', txt: 'Crece con el número de niños: 0,6 m² por cada uno.', tipo: 'pista', ver: () => plan.pista },
-    { id: 'mesatorta', corto: 'Torta', tit: '¿Cómo es la <em>mesa de la torta</em>?', txt: 'Con el saludo que ustedes quieran.', tipo: 'mesatorta', ver: () => plan.objetos.some(o => o.tipo === 'mesatorta') },
-    { id: 'entrada', corto: 'Entrada', tit: '¿Cómo los reciben en la <em>entrada</em>?', txt: 'Lo primero que ven los invitados.', tipo: 'entrada', ver: () => true },
-    { id: 'mesaBaja', corto: 'Mesas', tit: '¿Dónde se sientan <em>los chicos</em>?', txt: 'Hay asientos para la mitad de los niños: no se sientan todos a la vez.', tipo: 'mesaBaja', ver: () => plan.objetos.some(o => o.tipo === 'mesaBaja') },
-    { id: 'juegos', corto: 'Juegos', tit: '¿Qué <em>juegos</em> quieren?', txt: 'Toca para agregar o quitar.', items: () => [...conTipos('inflable', (window.CN_INFLABLES || []).map(x => x.tipo)).map(([k, t]) => [k, (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase())]), ...lista3(['juegos'], ['inflable']).map(it => [it.id, it.n])] },
-    { id: 'show', corto: 'Show', tit: '¿Qué <em>show</em> y animación?', txt: 'Toca para agregar o quitar.', items: () => lista3(['show', 'disfraces']).map(it => [it.id, it.n]) },
-    { id: 'carritos', corto: 'Carritos', tit: '¿Qué <em>carritos</em> de antojos?', txt: 'Toca para agregar o quitar.', items: () => conTipos('carritos', K.item('carritos').tipos) },
-    { id: 'catering', corto: 'Comida', tit: '¿Qué <em>comida</em> y bebidas?', txt: 'Toca para agregar o quitar. El menú final se define con la familia.', items: () => lista3(['comida', 'dulces'], ['carritos']).map(it => [it.id, it.n]) },
-    { id: 'colores', corto: 'Colores', tit: '¿De qué <em>colores</em>?', txt: 'La temática ya trae los suyos; también puede ir en otro tono.', estilos: true },
-    { id: 'plan', corto: 'Tu plan', tit: 'Tu plan, <em>todo junto</em>', txt: 'Arrastra cualquier pieza para moverla en el plano. Tócala para cambiarla.', final: true },
+    { id: 'toldo', corto: 'Toldo', tit: '¿Qué <em>toldo</em> quieren?', txt: 'Es el techo de la fiesta: da sombra a la pista y a los papás, y se viste con los colores de la temática.', tipo: 'toldo', ver: () => true },
+    { id: 'pista', corto: 'Pista', tit: '¿Qué forma tiene la <em>pista</em>?', txt: 'El centro de todo: aquí se baila, se juega y llega el show. Su tamaño crece con el número de niños.', tipo: 'pista', ver: () => plan.pista },
+    { id: 'mesatorta', corto: 'Torta', tit: '¿Cómo es la <em>mesa de la torta</em>?', txt: 'El rincón de las fotos. Escriban el saludo y lo ponemos sobre la mesa.', tipo: 'mesatorta', ver: () => plan.objetos.some(o => o.tipo === 'mesatorta') },
+    { id: 'entrada', corto: 'Entrada', tit: '¿Cómo los reciben en la <em>entrada</em>?', txt: 'La primera foto de la fiesta: así reciben a cada invitado.', tipo: 'entrada', ver: () => true },
+    { id: 'mesaBaja', corto: 'Mesas', tit: '¿Dónde se sientan <em>los chicos</em>?', txt: 'Entre juego y juego nunca se sientan todos a la vez: ponemos asientos para la mitad de los niños.', tipo: 'mesaBaja', ver: () => plan.objetos.some(o => o.tipo === 'mesaBaja') },
+    { id: 'juegos', corto: 'Juegos', tit: '¿Qué <em>juegos</em> quieren?', txt: 'Toquen para sumar o quitar. Ya les sugerimos los que van con la edad.', items: () => [...conTipos('inflable', (window.CN_INFLABLES || []).map(x => x.tipo)).map(([k, t]) => [k, (((window.CN_INFLABLES || []).find(x => x.tipo === t) || {}).n || 'Inflable ' + t.toLowerCase())]), ...lista3(['juegos'], ['inflable']).map(it => [it.id, it.n])] },
+    { id: 'show', corto: 'Show', tit: '¿Qué <em>show</em> y animación?', txt: 'El momento en que todos miran al centro. Elijan uno o varios.', items: () => lista3(['show', 'disfraces']).map(it => [it.id, it.n]) },
+    { id: 'carritos', corto: 'Carritos', tit: '¿Quieren <em>carritos</em> de antojos?', txt: 'Son opcionales: elijan los que se les antojen, o ninguno.', items: () => conTipos('carritos', K.item('carritos').tipos) },
+    { id: 'catering', corto: 'Comida', tit: '¿Qué <em>comida</em> y bebidas?', txt: 'Marquen lo que les provoca; el menú final lo cerramos juntos.', items: () => lista3(['comida', 'dulces'], ['carritos']).map(it => [it.id, it.n]) },
+    { id: 'colores', corto: 'Colores', tit: '¿De qué <em>colores</em>?', txt: 'La temática ya trae su paleta. Si prefieren otro tono, aquí lo cambian.', estilos: true },
+    { id: 'plan', corto: 'Tu plan', tit: 'Tu plan, <em>todo junto</em>', txt: 'Arrastren cualquier pieza para moverla. Tóquenla para cambiarla.', final: true },
   ];
   const tiene = k => { const [id, t] = k.split(':'); return t ? Array.isArray(E.sel[id]) && E.sel[id].includes(t) : !!E.sel[id]; };
   const alternar = k => {
@@ -418,7 +424,10 @@
     $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`, pr && `• Cotización estimada en la web: ${pr}`].filter(Boolean)));
     $('[data-est-cifras]', est).textContent = `${datos(E)} · unos ${plan.area > 300 ? Math.round(plan.area / 50) * 50 : Math.round(plan.area / 10) * 10}\u00a0m²`;
     const pe = $('[data-est-precio]', est); pe.hidden = !pr;
-    if (pr) { $('b', pe).textContent = pr; $('span', pe).textContent = `Cotización estimada para ${E.ninos + E.adultos} invitados, con el catering y el mobiliario por persona. El precio final se confirma en la propuesta.`; }
+    if (pr) { $('b', pe).innerHTML = precioHTML(); pe.title = `Para ${E.ninos + E.adultos} invitados, con la comida y el mobiliario por persona. El precio final va en la propuesta.`; }
+    // v13: la vista previa recuerda al personaje con sus colores y un emblema; se explica una vez, sin prometer el logo
+    const nota = $('[data-est-nota]', est);
+    if (nota) { const quien = P.todo ? (E.otro || '') : P.fam.personajes && P.n !== P.fam.n ? P.n : ''; nota.hidden = !quien; if (quien) nota.textContent = `La vista previa de ${quien} usa sus colores y un emblema que lo recuerda. En la fiesta, la decoración va con el personaje.`; }
     try { localStorage.setItem('cn-fiesta-v1', JSON.stringify({ ...E, tamano: '' })); } catch (e) { /* sin almacenamiento */ }
   }
   const visibles = () => PASOS.filter(p => p.ver ? p.ver() : true);
