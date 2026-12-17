@@ -1166,12 +1166,16 @@ html.estudio-abierto { overflow: hidden; }
 
 /* ---------- v10: el precio estimado en la vista previa del armador ---------- */
 .vista-precio { grid-column: 1 / -1; grid-row: 4; margin-top: 14px; padding: 14px 18px; border-radius: 22px; background: rgba(255, 255, 255, .72); box-shadow: var(--luz); }
-.vista-precio p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.vista-precio { background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(232, 243, 253, .86)); box-shadow: var(--luz), inset 0 0 0 1px rgba(255, 255, 255, .9); }
+.vista-precio p { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; margin: 0; }
 .vista-precio b { font: 620 clamp(22px, 1.9vw, 30px)/1 var(--tit); font-variation-settings: var(--rond-tit); letter-spacing: -.02em; color: var(--noche); font-variant-numeric: tabular-nums; }
-.vista-precio p span { font: 600 13px/1 var(--txt); color: var(--cielo-p); }
-.vista-precio small { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--gris); }
+.vista-precio p span { font: 600 11.5px/1 var(--txt); letter-spacing: .1em; text-transform: uppercase; color: var(--cielo-p); }
+.vista-precio b { display: flex; align-items: baseline; gap: .18em; white-space: nowrap; }
+.vista-precio b small { display: inline; margin: 0; font-size: .55em; font-weight: 600; color: var(--gris); }
+.vista-precio b i { margin: 0 .12em; font-style: normal; font-weight: 400; color: var(--cielo); }
+.vista-precio > small { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--gris); }
 @media (max-width: 560px) { .vista-precio { grid-row: 5; } }
-@media (min-width: 1101px) and (max-height: 840px) { .vista-precio { margin-top: 8px; padding: 10px 14px; } .vista-precio small { display: none; } }
+@media (min-width: 1101px) and (max-height: 840px) { .vista-precio { margin-top: 8px; padding: 10px 14px; } .vista-precio > small { display: none; } }
 /* edades: de 1 a 12 y "13 a más" */
 .armar [data-edades] { grid-template-columns: repeat(12, minmax(0, 1fr)) minmax(0, 2.2fr); }
 @media (max-width: 600px) { .armar [data-edades] { grid-template-columns: repeat(6, minmax(0, 1fr)); } .armar [data-edades] .op:last-child { grid-column: span 2; } }

@@ -433,21 +433,39 @@ function iniciar(caja) {
   /* ---------- objetos (origen en el centro de su lugar, sobre el piso) ---------- */
   const OBJ = {
     inflable(g, o, p, w, d, tipo) {
+      // v13 (17/12): como los inflables premium de los proveedores (blancos, con vinilo personalizado y arco de globos)
+      const BL = '#FBFBFD', LIN = '#E6E9F0';
+      const costillas = (x, y0, alto, ancho, z0, prof, n) => { for (let k = 1; k < n; k++) [-1, 1].forEach(sz => { const c = cil(g, .05, .05, ancho * .96, LIN, 0, 0, 0, 8); c.rotation.z = Math.PI / 2; c.position.set(x, y0 + k * alto / n, z0 + sz * (prof / 2 + .02)); }); };
+      const globos = (cx, cy, cz, R, n, eje = 'z') => { for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, c = [p[0], B, p[1], p[2], SOLC][i % 5]; const dx = Math.cos(a) * R, dy = Math.sin(a) * R; esf(g, i % 2 ? .2 : .26, c, eje === 'z' ? cx : cx + dx, cy + dy, eje === 'z' ? cz + dx : cz, 12); } };
       if (tipo === 'Tobogán') {
-        const tw = w * .34;
-        caja3(g, tw, 2.9, d * .78, p[1], -w / 2 + tw / 2, 0, 0, .45);
-        caja3(g, tw * .7, .5, d * .5, p[2], -w / 2 + tw / 2, 2.9, 0, .2);
-        const L = Math.hypot(w - tw, 2.7), ang = Math.atan2(2.7, w - tw);
-        const rampa = grupo(g, -w / 2 + tw + (w - tw) / 2, 1.55, 0); rampa.rotation.z = -ang;
-        caja3(rampa, L, .28, d * .58, p[0], 0, -.14, 0, .25);
-        [-1, 1].forEach(s => caja3(rampa, L, .55, .26, p[2], 0, -.05, s * d * .3, .12));
-        aro(g, d * .26, .16, p[2], -w / 2 + tw / 2, 3.2, 0, Math.PI).rotation.y = Math.PI / 2;
+        const tw = w * .3, H = 3.3, run = w * .2, dd = d * .82, x0 = -w / 2 + tw / 2;
+        caja3(g, tw, H, dd, BL, x0, 0, 0, .35);
+        costillas(x0, 0, H, tw, 0, dd, 4);
+        [-1, 1].forEach(sz => { cil(g, .3, .34, 1.1, BL, x0 - tw * .3, H, sz * (dd / 2 - .3), 20); cono(g, .34, .6, p[0], x0 - tw * .3, H + 1.1, sz * (dd / 2 - .3), 16); });
+        aro(g, dd * .36, .2, BL, x0 + tw * .15, H, 0, Math.PI).rotation.y = Math.PI / 2;
+        globos(x0 + tw * .15, H, 0, dd * .36 + .18, 16);
+        // la rampa: dos carriles con su divisor y paredes con borde enrollado
+        const x1 = x0 + tw / 2, y1 = H - .35, x2 = w / 2 - run, y2 = .45, L = Math.hypot(x2 - x1, y1 - y2), ang = Math.atan2(y1 - y2, x2 - x1);
+        const rampa = grupo(g, (x1 + x2) / 2, (y1 + y2) / 2, 0); rampa.rotation.z = -ang;
+        [-1, 1].forEach(sz => {
+          caja3(rampa, L, .24, dd * .36, '#F3F5F9', 0, -.12, sz * dd * .19, .1);
+          caja3(rampa, L, .95, .26, BL, 0, -.15, sz * (dd / 2 - .13), .12);
+          const r = cil(rampa, .17, .17, L, BL, 0, 0, 0, 14); r.rotation.z = Math.PI / 2; r.position.set(0, .8, sz * (dd / 2 - .13));
+        });
+        const div = cil(rampa, .12, .12, L, BL, 0, 0, 0, 12); div.rotation.z = Math.PI / 2; div.position.set(0, .12, 0);
+        // la llegada y el vinilo con el emblema de la temática
+        caja3(g, run + .4, .45, dd, BL, w / 2 - run / 2 - .2, 0, 0, .2);
+        [-1, 1].forEach(sz => caja3(g, run + .4, .95, .26, BL, w / 2 - run / 2 - .2, 0, sz * (dd / 2 - .13), .12));
+        caja3(g, w * .44, .62, .05, p[0] === B ? p[1] : p[0], w * .1, .2, dd / 2 + .03, .04, false);
+        emblema(g, EMB_ACT, p, .26, w * .1, .52, dd / 2 + .1, false);
         return;
       }
       if (tipo === 'Con obstáculos') {
-        caja3(g, w * .96, .5, d * .84, p[1], 0, 0, 0, .5);
+        caja3(g, w * .96, .5, d * .84, BL, 0, 0, 0, .5);
+        [-1, 1].forEach(sz => caja3(g, w * .96, 1.1, .24, BL, 0, .5, sz * (d * .42 - .12), .1));
         for (let i = 0; i < 4; i++) { const x = -w * .36 + i * w * .24; aro(g, d * .34, .2, p[i % 2 ? 0 : 2], x, .5, 0, Math.PI).rotation.y = Math.PI / 2; cil(g, .28, .3, 1.5, p[(i + 1) % 3], x + w * .12, .5, (i % 2 ? 1 : -1) * d * .2); }
-        caja3(g, 1.2, 2.2, d * .84, p[0], w / 2 - .7, 0, 0, .4);
+        caja3(g, 1.2, 2.2, d * .84, BL, w / 2 - .7, 0, 0, .4);
+        globos(w / 2 - .7, 2.2, 0, d * .3, 10);
         return;
       }
       if (tipo === 'Burbuja') {
@@ -460,16 +478,22 @@ function iniciar(caja) {
         return;
       }
       const s = tipo === 'Gigante' ? 1.25 : tipo === 'Para bebés' ? .62 : 1, bw = w * .84, bd = d * .84;
-      caja3(g, bw, .55 * s, bd, p[0], 0, 0, 0, .55 * s);
-      caja3(g, bw, 1.5 * s, .34, p[1], 0, .55 * s, -bd / 2 + .17, .15);
-      [-1, 1].forEach(sx => caja3(g, .34, 1.5 * s, bd, p[1], sx * (bw / 2 - .17), .55 * s, 0, .15));
+      caja3(g, bw, .55 * s, bd, BL, 0, 0, 0, .55 * s);
+      caja3(g, bw * .9, .06, bd * .9, '#F1F3F8', 0, .55 * s, 0, .3, false);
+      caja3(g, bw, 1.5 * s, .34, BL, 0, .55 * s, -bd / 2 + .17, .15);
+      [-1, 1].forEach(sx => caja3(g, .34, 1.5 * s, bd, BL, sx * (bw / 2 - .17), .55 * s, 0, .15));
+      costillas(0, .55 * s, 1.5 * s, bw, -bd / 2 + .17, .34, 3);
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {
         const tx = sx * (bw / 2 - .1), tz = sz * (bd / 2 - .1);
-        cil(g, .5 * s, .56 * s, 2.5 * s, i % 2 ? p[2] : p[3], tx, 0, tz, 20, true);
-        esf(g, .6 * s, i % 2 ? p[0] : p[2], tx, 2.5 * s + .3 * s, tz);
-        cono(g, .2 * s, .5 * s, p[1], tx, 2.5 * s + .78 * s, tz, 10);
+        cil(g, .46 * s, .52 * s, 2.5 * s, BL, tx, 0, tz, 20, true);
+        cono(g, .5 * s, .8 * s, i % 2 ? p[0] : p[1], tx, 2.5 * s, tz, 18);
+        esf(g, .1 * s, SOLC, tx, 3.36 * s, tz, 10);
       });
-      aro(g, bw * .26, .22 * s, p[2], 0, .55 * s, bd / 2 - .05, Math.PI);
+      // arco de globos sobre la pared del fondo y vinilo con el emblema al frente
+      globos(0, .55 * s + 1.5 * s, -bd / 2 + .17, bw * .3, 14, 'x');
+      caja3(g, bw * .5, .5 * s, .05, p[0] === B ? p[1] : p[0], 0, .03, bd / 2 + .02, .04, false);
+      emblema(g, EMB_ACT, p, .2 * s, 0, .28 * s, bd / 2 + .08, false);
+      aro(g, bw * .26, .2 * s, BL, 0, .55 * s, bd / 2 - .05, Math.PI);
       if (tipo === 'Gigante') { const dm = esf(g, bw * .26, p[3], 0, 2.05 * s, -bd * .15, 20); dm.scale.y = .7; }
     },
     cama(g, o, p, w, d) {
@@ -634,12 +658,26 @@ function iniciar(caja) {
       for (let i = 0; i < 3; i++) { const b = esf(g, .42, p[i % 3], -w * .25 + i * w * .25, .25, d * .15, 14); b.scale.y = .55; persona(g, -w * .25 + i * w * .25, d * .18, p[(i + 1) % 3], .6, .3); }
     },
     camion(g, o, p, w, d) {
-      caja3(g, w * .74, 2.3, d * .78, '#1B1F2A', -w * .1, .45, 0, .25);
-      caja3(g, w * .18, 1.6, d * .74, p[0], w * .36, .45, 0, .3);
-      caja3(g, w * .7, .35, .04, brillo(p[1]), -w * .1, 1.9, d * .39, 0, false);
-      caja3(g, w * .7, .2, .04, brillo(p[2]), -w * .1, 1.2, d * .39, 0, false);
-      [-.4, -.15, .2, .38].forEach(x => [-1, 1].forEach(s => { const r = cil(g, .42, .42, .3, OSCURO, x * w, .42, s * d * .38, 16); r.rotation.x = Math.PI / 2; r.position.y = .42; }));
-      [0, 1, 2].forEach(i => caja3(g, .5, .15 * (i + 1), .6, METAL, -w * .44 - i * .02, 0, d * .2, .04));
+      // v13 (17/12): como los camiones gamer de los proveedores: remolque con gráfica de la temática, ventanas con
+      // pantallas encendidas, luces LED abajo, escalera y una cabina adelante
+      const NEG = '#151A26', rw = w * .72, rx = -w * .12, rh = 2.4, rd = d * .8;
+      caja3(g, rw, rh, rd, NEG, rx, .55, 0, .22);
+      // gráfica: franjas diagonales de colores sobre los dos costados
+      [-1, 1].forEach(sz => {
+        [p[0], p[1], p[2]].forEach((c, i) => { const f = caja3(g, rw * .34, .22, .04, brillo(c), rx - rw * .22 + i * rw * .12, 1.1 + i * .28, sz * (rd / 2 + .02), 0, false); f.rotation.z = .35; });
+        for (let k = 0; k < 4; k++) { const x = rx + rw * (.02 + k * .12); caja3(g, .9, .55, .05, '#0B0F18', x, 1.6, sz * (rd / 2 + .02), .05, false); caja3(g, .78, .44, .02, brillo([p[0], p[1], p[2], '#4A9BEA'][k % 4]), x, 1.65, sz * (rd / 2 + .05), 0, false); }
+        caja3(g, rw * .96, .05, .03, brillo(p[1]), rx, .6, sz * (rd / 2 + .03), 0, false);
+      });
+      emblema(g, EMB_ACT, p, .4, rx - rw * .36, 2.2, rd / 2 + .08, true);
+      // cabina
+      caja3(g, w * .2, 1.7, rd * .94, p[0] === B ? p[1] : p[0], w * .36, .55, 0, .3);
+      caja3(g, w * .06, .7, rd * .8, mat('#9CC9F2', { roughness: .1, metalness: .2 }), w * .45, 1.35, 0, .05, false);
+      caja3(g, w * .2, .25, rd * .96, METAL, w * .36, .4, 0, .08);
+      // ruedas con aro y luces abajo
+      [-.42, -.22, .08, .38].forEach(x => [-1, 1].forEach(sz => { const r = cil(g, .42, .42, .3, OSCURO, 0, 0, 0, 18); r.rotation.x = Math.PI / 2; r.position.set(x * w, .42, sz * rd * .47); const ar = cil(g, .2, .2, .32, METAL, 0, 0, 0, 12); ar.rotation.x = Math.PI / 2; ar.position.set(x * w, .42, sz * rd * .47); }));
+      // escalera a la puerta de atrás
+      [0, 1, 2].forEach(i => caja3(g, .5, .16 * (i + 1), .9, METAL, -w * .52 + i * .14, 0, rd * .1, .03));
+      caja3(g, .06, 1.9, .9, '#0B0F18', rx - rw / 2 - .02, .6, rd * .1, 0, false);
     },
     vr(g, o, p, w, d) {
       cil(g, Math.min(w, d) * .4, Math.min(w, d) * .4, .1, p[3], 0, 0, 0, 28);
