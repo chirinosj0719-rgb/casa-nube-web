@@ -183,12 +183,14 @@ addEventListener('DOMContentLoaded', function () {
   const precioEl = $('.vista-precio', datos), PR = window.CN_PRECIOS;
   let estimado = null;
   const pintarPrecio = () => {
-    estimado = PR ? PR.estimar(E.sel, K) : null;
+    estimado = PR ? PR.estimar(E.sel, K, E) : null;
     precioEl.hidden = !estimado || !estimado.n;
     if (precioEl.hidden) return;
     $('b', precioEl).textContent = estimado.lo === estimado.hi ? PR.soles(estimado.lo) : `${PR.soles(estimado.lo)} – ${PR.soles(estimado.hi)}`;
     const aparte = estimado.cotizar.length ? ` ${estimado.cotizar.length === 1 ? 'Se cotiza aparte' : 'Se cotizan aparte'}: ${estimado.cotizar.slice(0, 4).map(x => x.toLowerCase()).join(', ')}${estimado.cotizar.length > 4 ? ' y más' : ''}.` : '';
-    $('small', precioEl).textContent = `De lo que tiene precio publicado. El precio final se confirma en la propuesta, con la coordinación y el mobiliario.${aparte}`;
+    // v12: el catering, los carritos y el mobiliario se calculan por invitado (precios.js)
+    const inv = (+E.ninos || 0) + (+E.adultos || 0);
+    $('small', precioEl).textContent = `Para ${inv} invitados: el catering, los carritos y el mobiliario van por persona. El precio final se confirma en la propuesta.${aparte}`;
   };
   const posM2 = a => Math.max(.02, Math.min(1, Math.log(Math.max(a, 30) / 30) / Math.log(3500 / 30)));
   let m2Antes = 0, m2Raf = 0;

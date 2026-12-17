@@ -90,8 +90,9 @@
   {
     const manchas = [...fondo.children].slice(0, 5), luz = fondo.lastChild;
     // centro (fracción de ancho y alto), recorrido (fracción), velocidad (vueltas por minuto), cuánto lo mueve el cursor (px)
-    // v10: más recorrido y un poco más rápido, para que se note que el fondo está vivo
-    const RUTA = [[.14, .16, .15, .12, 1.2, 90], [.88, .34, .12, .17, .95, -110], [.18, .84, .16, .1, .75, 70], [.62, .62, .14, .14, 1.05, -80], [.9, .9, .1, .13, .85, 100]];
+    // v12 (17/12, el dueño: "que el fondo que se mueve se note"): casi el doble de recorrido, dos veces y media más rápido,
+    // y cada mancha además crece y se achica despacio
+    const RUTA = [[.16, .18, .26, .2, 3, 140], [.86, .34, .22, .28, 2.4, -170], [.2, .82, .28, .18, 2, 120], [.6, .6, .24, .24, 2.7, -130], [.88, .88, .2, .22, 2.2, 150]];
     let cx = 0, cy = 0, ox = .5, oy = .5, lx = .5, ly = .5, ult = 0;
     const pinta = t => {
       const w = innerWidth, h = innerHeight, s = t / 60000;
@@ -99,7 +100,7 @@
       manchas.forEach((m, i) => {
         const [x, y, ax, ay, v, k] = RUTA[i], a = s * v * 6.283 + i * 1.7;
         const X = (x + ax * Math.sin(a)) * w + cx * k, Y = (y + ay * Math.cos(a * 1.3)) * h + cy * k - (sc - .5) * h * (.12 + i * .05);
-        m.style.transform = `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, 0)`;
+        m.style.transform = `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, 0) scale(${(1 + .16 * Math.sin(a * .7 + i)).toFixed(3)})`;
       });
       luz.style.transform = `translate3d(${(lx * w).toFixed(1)}px, ${(ly * h).toFixed(1)}px, 0)`;
     };
@@ -258,7 +259,7 @@
   $$('[data-ideas]').forEach(el => {
     if (!window.CATALOGO) return;
     const ev = el.dataset.evento ? `&evento=${el.dataset.evento}` : '';
-    el.innerHTML = CATALOGO.ideas[el.dataset.ideas].map(([n, c]) => `<a class="idea" href="cotiza.html?tema=${encodeURIComponent(n)}${ev}"><i>${c.slice(0, 2).map(x => `<b style="background:${x}"></b>`).join('')}</i>${n}</a>`).join('');
+    el.innerHTML = CATALOGO.ideas[el.dataset.ideas].map(([n, c]) => `<a class="idea" href="cotiza.html?tema=${encodeURIComponent(n)}${ev}" target="_blank" rel="noopener"><i>${c.slice(0, 2).map(x => `<b style="background:${x}"></b>`).join('')}</i>${n}</a>`).join('');
   });
 
   /* cinta de temáticas: se duplica para que el giro no tenga corte */
@@ -276,7 +277,7 @@
   });
 
   /* temáticas en grilla con filtro de edad */
-  const tarjTema = (k, t) => `<a class="tarj-tema" href="cotiza.html?tema=${k}" id="${k}"><span class="tt-arte">${t.svg({ w: 300 })}</span><b>${t.nombre}</b><span class="tt-ed">${t.edades}</span></a>`;
+  const tarjTema = (k, t) => `<a class="tarj-tema" href="cotiza.html?tema=${k}" target="_blank" rel="noopener" id="${k}"><span class="tt-arte">${t.svg({ w: 300 })}</span><b>${t.nombre}</b><span class="tt-ed">${t.edades}</span></a>`;
   $$('[data-temas]').forEach(el => {
     if (!window.TEMAS) return;
     el.innerHTML = Object.entries(TEMAS).map(([k, t]) => tarjTema(k, t)).join('');

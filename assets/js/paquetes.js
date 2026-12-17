@@ -218,8 +218,8 @@
     const ya = new Set(PAQ.flatMap(p => [p.fam.n, p.n]).map(s => s.toLowerCase()));
     const ev = { baby: '&evento=baby', bautizo: '&evento=bautizo' };
     const l = Object.entries(CATALOGO.ideas).flatMap(([g, xs]) => xs.filter(([n]) => !ya.has(n.toLowerCase())).map(([n]) => [n, g]));
-    el.innerHTML = l.map(([n, g], i) => `<a href="cotiza.html?tema=${encodeURIComponent(n)}${ev[g] || ''}">${esc(i ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</a>`).join(', ')
-      + ` o <a href="cotiza.html">la que ustedes imaginen</a>.`;
+    el.innerHTML = l.map(([n, g], i) => `<a href="cotiza.html?tema=${encodeURIComponent(n)}${ev[g] || ''}" target="_blank" rel="noopener">${esc(i ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</a>`).join(', ')
+      + ` o <a href="cotiza.html" target="_blank" rel="noopener">la que ustedes imaginen</a>.`;
   });
 
   if (!window.PLAN_ZONAS || !window.PLAN_FIESTA || !window.CATALOGO) return;
@@ -415,7 +415,8 @@
     const pr = precioTxt(), movidas = Object.keys(E.custom.mover).length;
     $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`, pr && `• Cotización estimada en la web: ${pr}`].filter(Boolean)));
     $('[data-est-cifras]', est).textContent = `${datos(E)} · unos ${plan.area > 300 ? Math.round(plan.area / 50) * 50 : Math.round(plan.area / 10) * 10}\u00a0m²`;
-    const pe = $('[data-est-precio]', est); pe.hidden = !pr; if (pr) $('b', pe).textContent = pr;
+    const pe = $('[data-est-precio]', est); pe.hidden = !pr;
+    if (pr) { $('b', pe).textContent = pr; $('span', pe).textContent = `Cotización estimada para ${E.ninos + E.adultos} invitados, con el catering y el mobiliario por persona. El precio final se confirma en la propuesta.`; }
     try { localStorage.setItem('cn-fiesta-v1', JSON.stringify({ ...E, tamano: '' })); } catch (e) { /* sin almacenamiento */ }
   }
   const visibles = () => PASOS.filter(p => p.ver ? p.ver() : true);

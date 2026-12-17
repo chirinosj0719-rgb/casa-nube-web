@@ -1,4 +1,4 @@
-Bricolage Grotesque 96pt ExtraBold
+Bricolage Grotesque Bold (instancia 700, tamaño óptico 24, ancho 100; v12: la de 96 pt se veía como Arial Black)
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 Licencia: This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL
 
