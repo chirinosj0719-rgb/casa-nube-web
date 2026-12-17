@@ -216,6 +216,17 @@
     const fotos = [];
     if (t('photocall') || t('gigantografia')) fotos.push(obj('photocall', { neon: t('neon') }));
     ['cabina360', 'fotocabina', 'lounge', 'barra'].forEach(k => t(k) && fotos.push(obj(k)));
+    // v15 (17/12, el dueño: "en algunas partes no está bien dejado en ese espacio"): si la comida ocupa mucho más que las
+    // fotos, los antojos (carritos, dulces, fuente, estaciones) pasan al otro lado de la entrada; así el frente queda parejo
+    const areaDe = l => l.reduce((s, o) => s + (o.m[0] + GAP) * (o.m[1] + GAP), 0);
+    const MOVIBLES = ['carrito', 'mesadulces', 'fuente', 'estacion', 'parrilla', 'bocaditos'];
+    for (let k = 0; k < 14; k++) {
+      let j = -1; for (let i = comida.length - 1; i >= 0; i--) if (MOVIBLES.includes(comida[i].tipo)) { j = i; break; }
+      if (j < 0) break;
+      const a = (comida[j].m[0] + GAP) * (comida[j].m[1] + GAP);
+      if (areaDe(comida) - areaDe(fotos) <= a) break;
+      fotos.push(comida.splice(j, 1)[0]);
+    }
     const anchoIzq = Math.max(centroW / 2 + (L.w ? LADO + L.w : 0) - ENTRADA / 2, 4), anchoDer = Math.max(centroW / 2 + (R.w ? LADO + R.w : 0) - ENTRADA / 2, 4);
     // con mucho catering la zona se abre hacia el costado en vez de hacer una columna larguísima
     const anchoZona = (l, base) => Math.max(base, Math.sqrt(l.reduce((s, o) => s + (o.m[0] + GAP) * (o.m[1] + GAP), 0) * 1.6), ...l.map(o => o.m[0]));

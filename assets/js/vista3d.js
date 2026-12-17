@@ -147,13 +147,66 @@ function iniciar(caja) {
   const grupo = (padre, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; };
   const animar = (o, f) => { (o.userData.ticks ||= []).push(f); return o; };
 
-  // persona: cuerpo en cápsula y cabeza redonda (s = escala; los niños son más chicos)
-  let nPiel = 0;
-  function persona(g, x, z, cuerpo, s = 1, y = 0) {
-    const p = grupo(g, x, y, z);
-    capsula(p, .2 * s, .44 * s, cuerpo);
-    esf(p, .19 * s, PIELES[nPiel++ % PIELES.length], 0, 1.02 * s, 0, 14);
+  // persona (v15, 17/12, el dueño: "personajes más realistas"): figura de juguete articulada, como las de hotlunch.co:
+  // piernas con zapatos, polera con hombros redondos, brazos que se balancean, cuello, cabeza con pelo y ojos.
+  // Mide lo mismo que la de antes (la cabeza sigue en y = 1.02·s, radio .19·s), así los accesorios de cada show calzan.
+  // s = escala (los niños son más chicos y tienen la cabeza un poco más grande); op.pelo: false para gorros que la tapan.
+  let nPiel = 0, nPelo = 0;
+  const PELOS = ['#3B2A20', '#6B4A2F', '#1F1A17', '#A8743F', '#2A1D14', '#5A3A22'];
+  function persona(g, x, z, cuerpo, s = 1, y = 0, op = {}) {
+    const p = grupo(g, x, y, z), nino = s < .8, piel = PIELES[nPiel++ % PIELES.length], pelo = op.pelo || PELOS[nPelo++ % PELOS.length];
+    const pant = op.pant || (cuerpo === T || cuerpo === OSCURO ? '#22304A' : nino ? '#3E5C8A' : '#33415C');
+    // piernas y zapatos; sentado (op.sentado), los muslos van hacia adelante y las canillas bajan al piso (el grupo va
+    // a la altura del asiento menos .36·s)
+    [-1, 1].forEach(l => {
+      if (op.sentado) {
+        const mu = capsula(p, .07 * s, .2 * s, pant, l * .085 * s, .4 * s, 0); mu.rotation.x = Math.PI / 2; mu.position.set(l * .085 * s, .4 * s, .17 * s);
+        capsula(p, .06 * s, op.sentado - .1 * s, pant, l * .085 * s, .4 * s - op.sentado, .32 * s);
+        const zp = esf(p, .075 * s, '#2B2F3A', l * .085 * s, .4 * s - op.sentado + .04 * s, .36 * s, 12); zp.scale.set(1, .6, 1.4);
+        return;
+      }
+      capsula(p, .07 * s, .22 * s, pant, l * .085 * s, .05 * s, 0);
+      const zp = esf(p, .078 * s, '#2B2F3A', l * .085 * s, .05 * s, .035 * s, 12); zp.scale.set(1, .6, 1.4);
+    });
+    // polera: tronco y hombros redondos
+    cil(p, .165 * s, .2 * s, .38 * s, cuerpo, 0, .36 * s, 0, 24);
+    const hom = esf(p, .175 * s, cuerpo, 0, .72 * s, 0, 18); hom.scale.y = .5;
+    // brazos (con la mano) colgados del hombro; se balancean un poco
+    const f = Math.random() * 6;
+    [-1, 1].forEach(l => {
+      const br = grupo(p, l * .2 * s, .74 * s, 0);
+      capsula(br, .056 * s, .2 * s, cuerpo, 0, -.31 * s, 0);
+      esf(br, .062 * s, piel, 0, -.33 * s, 0, 10);
+      br.rotation.z = l * .14;
+      if (!quieto && !op.quieto) animar(br, t => { br.rotation.x = Math.sin(t * 1.7 + f + l) * .14; });
+    });
+    // cuello y cabeza
+    cil(p, .062 * s, .07 * s, .1 * s, piel, 0, .78 * s, 0, 12);
+    const R = .19 * s * (nino ? 1.1 : 1), yc = 1.02 * s;
+    esf(p, R, piel, 0, yc, 0, 22);
+    if (op.pelo !== false) {
+      const pl = malla(p, geo(`pelo${r2(R)}`, () => new THREE.SphereGeometry(R * 1.07, 22, 12, 0, Math.PI * 2, 0, Math.PI * .56)), mat(pelo, { roughness: .85 }), 0, yc + R * .04, -R * .06);
+      pl.rotation.x = -.38;
+    }
+    [-1, 1].forEach(l => esf(p, .022 * s * (nino ? 1.15 : 1), '#1B2233', l * .068 * s, yc + .01 * s, R * .93, 8));
     return p;
+  }
+  // princesa del show (v15): vestido de campana con vuelo, corpiño, brazos, pelo largo y tiara
+  function princesa(g, x, y, z, c, i = 0, s = 1) {
+    const pr = grupo(g, x, y, z), piel = PIELES[i % PIELES.length], pelo = ['#E8C26A', '#7A4A2A', '#2A1D14', '#C77B3B'][i % 4];
+    malla(pr, geo(`falda${r2(s)}`, () => { const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12; pts.push(new THREE.Vector2(.12 + Math.pow(1 - u, 1.6) * .3 + (u < .08 ? (u - .08) * -.6 : 0), u * .7)); } pts.unshift(new THREE.Vector2(0, 0)); pts.push(new THREE.Vector2(0, .7)); return new THREE.LatheGeometry(pts.map(v => v.multiplyScalar(s)), 36); }), mat(c, { roughness: .85 }), 0, 0, 0);
+    aro(pr, .42 * s, .03 * s, mat(new THREE.Color(c).lerp(new THREE.Color('#FFFFFF'), .5).getStyle()), 0, .04 * s, 0).rotation.x = Math.PI / 2;
+    cil(pr, .1 * s, .12 * s, .2 * s, c, 0, .66 * s, 0, 18);
+    const hom = esf(pr, .12 * s, c, 0, .86 * s, 0, 14); hom.scale.y = .45;
+    [-1, 1].forEach(l => { const br = grupo(pr, l * .13 * s, .86 * s, 0); capsula(br, .042 * s, .18 * s, piel, 0, -.27 * s, 0); br.rotation.z = l * .28; });
+    cil(pr, .045 * s, .05 * s, .08 * s, piel, 0, .9 * s, 0, 10);
+    esf(pr, .15 * s, piel, 0, 1.1 * s, 0, 20);
+    const pl = malla(pr, geo(`pelop${r2(s)}`, () => new THREE.SphereGeometry(.16 * s, 20, 12, 0, Math.PI * 2, 0, Math.PI * .6)), mat(pelo, { roughness: .8 }), 0, 1.11 * s, -.02 * s); pl.rotation.x = -.45;
+    capsula(pr, .1 * s, .22 * s, pelo, 0, .78 * s, -.09 * s).scale.z = .6;
+    [-1, 1].forEach(l => esf(pr, .018 * s, '#1B2233', l * .055 * s, 1.11 * s, .14 * s, 8));
+    const ti = aro(pr, .075 * s, .018 * s, mat(SOLC, { metalness: .5, roughness: .3 }), 0, 1.25 * s, -.01 * s); ti.rotation.x = Math.PI / 2 - .3;
+    [-1, 0, 1].forEach(l => cono(pr, .018 * s, (l ? .05 : .08) * s, mat(SOLC, { metalness: .5, roughness: .3 }), l * .05 * s, 1.25 * s, .03 * s, 6));
+    return pr;
   }
   // franjas como el toldo de Casa Nube
   function techoRayado(g, w, d, y, c1, c2 = B, festones = true) {
@@ -894,6 +947,8 @@ function iniciar(caja) {
       cil(g, .78, .78, .05, B, 0, .74, 0, 28, true); cil(g, .07, .12, .74, METAL, 0, 0, 0, 8);
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, s = grupo(g, Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12); s.rotation.y = -a - Math.PI / 2; caja3(s, .42, .06, .42, B, 0, .44, 0, .06, false); caja3(s, .42, .5, .06, B, 0, .48, .19, .04, false); [-1, 1].forEach(sx => cil(s, .025, .025, .44, METAL, sx * .17, 0, 0, 4)); }
       if (o.centros) { cil(g, .08, .1, .26, p[1], 0, .79, 0, 10); esf(g, .14, p[2], 0, 1.15, 0, 10); }
+      // v15: papás sentados en tres de las sillas (el asiento está a .5 del piso)
+      [1, 4, 6].forEach((i, k) => { const a = i * Math.PI / 4, q = grupo(g, Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12); q.rotation.y = -a - Math.PI / 2 + Math.PI; persona(q, 0, .02, ['#E9EEF5', '#6C7A93', '#D98C6A', '#3F5A7A', '#F2D7A0'][((o.i || 0) * 3 + k) % 5], .95, .5 - .36 * .95, { sentado: .5, quieto: true }); });
     },
     toldo(g, o, p, w, d) { toldoDe(g, o, p, w, d); },
     // mesa baja de los chicos (v9): pegada al suelo sobre una manta, con cojines o puffs alrededor (referencia del dueño 10)
@@ -1034,9 +1089,38 @@ function iniciar(caja) {
       const ciclo = t => { for (let i = 0; i < n; i++) { const [x, f, z, r] = sem[i], u = (t * .18 + f) % 1; o3.position.set(x + Math.sin(t + r) * .2, 3.2 - u * 3.1, z); o3.rotation.set(t * 2 + r, t + r, 0); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); } im.instanceMatrix.needsUpdate = true; };
       ciclo(1.3); g.add(im); if (!quieto) animar(im, ciclo);
     },
-    munecos(g, o, p) { const m = grupo(g); esf(m, .52, p[0], 0, .72, 0, 18); esf(m, .44, p[0], 0, 1.6, 0, 18); [-1, 1].forEach(s => { esf(m, .17, p[1], s * .32, 1.98, 0, 12); esf(m, .06, OSCURO, s * .14, 1.68, .4, 8); cil(m, .13, .15, .3, p[1], s * .22, 0, .05, 10); }); esf(m, .08, ROJO, 0, 1.55, .44, 8); if (!quieto) animar(m, t => { m.rotation.y = Math.sin(t * .9) * .5; m.position.y = Math.abs(Math.sin(t * 1.8)) * .06; }); },
-    princesas(g, o, p) { cono(g, .42, 1, p[2], 0, 0, 0, 20); capsula(g, .14, .2, p[2], 0, .85, 0); esf(g, .17, PIELES[1], 0, 1.4, 0, 14); aro(g, .1, .03, SOLC, 0, 1.6, 0).rotation.x = Math.PI / 2; esf(g, .16, '#7A4A2A', 0, 1.46, -.06, 12); },
-    heroesvivo(g, o, p) { const h = persona(g, 0, 0, p[0], 1.05); const ca = caja3(h, .5, .85, .04, p[1], 0, .25, -.22, .02, false); ca.rotation.x = .2; caja3(h, .4, .07, .4, OSCURO, 0, 1.06, 0, .03, false); },
+    // v15: muñeco de la temática como las botargas de verdad (cabeza grande de peluche, hocico, ojos con brillo, panza,
+    // brazos que saludan y pies grandes)
+    munecos(g, o, p) {
+      const m = grupo(g), pel = c => mat(c, { roughness: .95 }), c0 = p[0] === B ? '#C9A27A' : p[0], c1 = p[1] === B ? '#F4E4D2' : p[1];
+      [-1, 1].forEach(l => { capsula(m, .14, .18, pel(c0), l * .2, .08, 0); const pie = esf(m, .19, pel(c1), l * .21, .1, .08, 14); pie.scale.set(1, .55, 1.35); });
+      const cu = esf(m, .5, pel(c0), 0, .9, 0, 22); cu.scale.set(1, 1.08, .92);
+      const pz = esf(m, .3, pel('#FFF6EA'), 0, .88, .37, 18); pz.scale.set(1, 1.15, .4);
+      [-1, 1].forEach(l => {
+        const br = grupo(m, l * .44, 1.18, 0); capsula(br, .13, .3, pel(c0), 0, -.52, 0); esf(br, .15, pel('#FFF6EA'), 0, -.55, 0, 12); br.rotation.z = l * .35;
+        if (!quieto && l > 0) animar(br, t => { br.rotation.z = .35 + 1.6 * Math.max(0, Math.sin(t * 1.4)) ** 2; });
+      });
+      const ca = grupo(m, 0, 1.78, 0); esf(ca, .46, pel(c0), 0, 0, 0, 24);
+      const ho = esf(ca, .21, pel('#FFF6EA'), 0, -.1, .36, 16); ho.scale.set(1.2, .85, .7);
+      esf(ca, .07, '#2B1E1A', 0, -.02, .5, 10);
+      [-1, 1].forEach(l => {
+        const oj = esf(ca, .085, B, l * .17, .1, .38, 12); oj.scale.z = .6; esf(ca, .05, '#151A24', l * .17, .1, .43, 10); esf(ca, .016, B, l * .155, .125, .47, 6);
+        esf(ca, .07, mat('#FF9DB8', { roughness: .9 }), l * .3, -.08, .3, 10).scale.z = .4;
+        esf(ca, .17, pel(c1), l * .33, .38, -.02, 14).scale.z = .6; esf(ca, .1, pel('#FFC9D6'), l * .33, .38, .06, 10).scale.z = .4;
+      });
+      if (!quieto) animar(m, t => { m.rotation.y = Math.sin(t * .9) * .4; m.position.y = Math.abs(Math.sin(t * 1.8)) * .05; ca.rotation.z = Math.sin(t * 1.8) * .06; });
+    },
+    princesas(g, o, p) { princesa(g, 0, 0, 0, p[2], 1, 1.25); },
+    // v15: superhéroe en vivo con traje entero, capa que cae de los hombros y se mueve, antifaz, cinturón y botas
+    heroesvivo(g, o, p) {
+      const h = persona(g, 0, 0, p[0], 1.05, 0, { pant: p[0] }), s = 1.05, c2 = p[1] === B ? OSCURO : p[1];
+      const capa = malla(h, geo('capa', () => { const ge = new THREE.CylinderGeometry(.24, .42, .82, 18, 4, true, Math.PI * .62, Math.PI * .76); ge.translate(0, -.41, 0); return ge; }), mat(c2, { side: THREE.DoubleSide, roughness: .9 }), 0, .8 * s, -.02);
+      if (!quieto) animar(capa, t => { capa.rotation.x = .08 + Math.sin(t * 2.1) * .06; });
+      aro(h, .19 * s, .035, OSCURO, 0, 1.04 * s, 0).rotation.x = Math.PI / 2;
+      cil(h, .205 * s, .205 * s, .06, SOLC, 0, .36 * s, 0, 24);
+      malla(h, estrellaGeo(.09, .04, .03), mat(SOLC), 0, .62 * s, .19 * s);
+      [-1, 1].forEach(l => cil(h, .08 * s, .085 * s, .14 * s, c2, l * .085 * s, .02, 0, 12));
+    },
     figuras(g, o, p) { cil(g, .3, .35, .12, B, 0, 0, 0, 14); cil(g, .03, .03, .5, METAL, 0, .12, 0, 6); const e = malla(g, estrellaGeo(.75, .32, .14), mat(p[1]), 0, 1.35, 0, true); if (!quieto) animar(e, t => { e.rotation.y = Math.sin(t * .7) * .5; }); },
     fotografo(g, o, p) { const f = persona(g, 0, 0, T, 1); caja3(f, .22, .16, .14, OSCURO, 0, .85, .2, .03, false); cil(f, .05, .05, .12, '#4A5263', 0, .93, .32, 10).rotation.x = Math.PI / 2; },
     drone(g, o, p) { const dr = grupo(g, 0, 3.4, 0); caja3(dr, .3, .1, .3, OSCURO, 0, 0, 0, .05, false); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { cil(dr, .12, .12, .02, '#9AA4B2', sx * .22, .1, sz * .22, 12); }); if (!quieto) animar(dr, t => { dr.position.set(Math.sin(t * .4) * 1.5, 3.4 + Math.sin(t * 2) * .1, Math.cos(t * .4) * 1.5); dr.rotation.y = t * .4; }); },
@@ -1059,11 +1143,32 @@ function iniciar(caja) {
     concursos: (g, x, y, p) => { const m = persona(g, x, 0, p[0], 1, y + .32); cil(m, .015, .015, .3, OSCURO, .22, .8, .1, 4); const tr = grupo(g, x + .45, y + .32, .1); cil(tr, .08, .12, .1, SOLC, 0, 0, 0, 10); cil(tr, .03, .03, .15, SOLC, 0, .1, 0, 6); cil(tr, .14, .08, .2, SOLC, 0, .25, 0, 12); },
     freestyle: (g, x, y, p) => { persona(g, x, 0, p[1], 1, y + .32); const b = esf(g, .14, B, x + .2, y + 1.6, .1, 12); if (!quieto) animar(b, t => { b.position.y = y + 1.45 + Math.abs(Math.sin(t * 3)) * .5; }); },
     comediante: (g, x, y, p) => { const m = persona(g, x, 0, T, 1, y + .32); cil(m, .02, .02, .2, OSCURO, .2, .75, .1, 4); },
-    showprincesas: (g, x, y, p) => { [-.28, .28].forEach((dx, i) => { const pr = grupo(g, x + dx, y + .32, 0), c = i ? p[2] : p[1]; cono(pr, .32, .78, c, 0, 0, 0, 18); capsula(pr, .11, .14, c, 0, .62, 0); esf(pr, .14, PIELES[i], 0, 1.12, 0, 12); esf(pr, .13, i ? '#7A4A2A' : '#E8C26A', 0, 1.16, -.05, 12); aro(pr, .07, .022, SOLC, 0, 1.28, 0).rotation.x = Math.PI / 2; if (!quieto) animar(pr, t => { pr.rotation.y = Math.sin(t * 1.2 + i * 2) * .5; }); }); },
+    showprincesas: (g, x, y, p) => { [-.3, .3].forEach((dx, i) => { const pr = princesa(g, x + dx, y + .32, 0, i ? p[2] : p[1], i); if (!quieto) animar(pr, t => { pr.rotation.y = Math.sin(t * 1.2 + i * 2) * .5; }); }); },
   };
   FIG.cuentos = FIG.cuentos; OBJ.ventrilocuo = null;
 
   /* ---------- piso, paredes y decoración general ---------- */
+  // v15: texturas del piso, dibujadas en canvas (franjas de pasto con un poco de grano, baldosas, piso pulido); cada
+  // textura mide 4 m y se repite
+  const TEX = {};
+  function texPiso(tipo) {
+    if (TEX[tipo] !== undefined) return TEX[tipo];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
+    if (tipo === 'pasto') {
+      for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#B3DD98' : '#C3E8AB'; c.fillRect(0, i * 128, 512, 128); }
+      for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? '80,140,70' : '230,250,210'},${.05 + Math.random() * .08})`; c.fillRect(Math.random() * 512, Math.random() * 512, 2, 5); }
+    } else if (tipo === 'casa') {
+      c.fillStyle = '#EFDCC2'; c.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = `rgba(150,110,70,${.03 + Math.random() * .06})`; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
+      c.fillStyle = 'rgba(160,125,90,.35)'; for (let i = 0; i <= 8; i++) { c.fillRect(i * 64 - 1, 0, 2, 512); c.fillRect(0, i * 64 - 1, 512, 2); }
+    } else if (tipo === 'local') {
+      c.fillStyle = '#DFE7F1'; c.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = `rgba(120,140,170,${.03 + Math.random() * .05})`; c.fillRect(i * 128 + 1, j * 128 + 1, 126, 126); }
+      c.fillStyle = 'rgba(120,138,168,.45)'; for (let i = 0; i <= 4; i++) { c.fillRect(i * 128 - 1, 0, 2, 512); c.fillRect(0, i * 128 - 1, 512, 2); }
+    } else return (TEX[tipo] = null);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.25, .25); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return (TEX[tipo] = t);
+  }
   const PISOS = { pasto: ['#BFE6A8', '#A9D38B'], casa: ['#F1DFC6', '#DCC4A2'], local: ['#E8EEF6', '#D3DAE4'], neutro: ['#E9F1FA', '#DCE1E8'] };
   let piso = null, decoGlobal = null;
   function armarPiso(plan, E, pal) {
@@ -1073,6 +1178,14 @@ function iniciar(caja) {
     // el piso se adapta siempre a lo elegido, con un poco de aire alrededor
     const fw = plan.W + .8, fd = plan.H + .8;
     const losa = new THREE.Mesh(geoCaja(fw, .4, fd, .9), mat(c1)); losa.position.y = -.2; losa.receiveShadow = true; losa.castShadow = true; piso.add(losa);
+    // v15 (17/12, "más realista"): la superficie tiene textura: pasto cortado en franjas, baldosas en la casa, piso pulido en el local
+    {
+      const tx = texPiso(tipo); if (tx) {
+        const sh = new THREE.Shape(), x = -fw / 2 + .2, z = -fd / 2 + .2, w2 = fw - .4, d2 = fd - .4, r = .7;
+        sh.moveTo(x + r, z); sh.lineTo(x + w2 - r, z); sh.quadraticCurveTo(x + w2, z, x + w2, z + r); sh.lineTo(x + w2, z + d2 - r); sh.quadraticCurveTo(x + w2, z + d2, x + w2 - r, z + d2); sh.lineTo(x + r, z + d2); sh.quadraticCurveTo(x, z + d2, x, z + d2 - r); sh.lineTo(x, z + r); sh.quadraticCurveTo(x, z, x + r, z);
+        const sup = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ map: tx, roughness: .95 })); sup.rotation.x = -Math.PI / 2; sup.position.y = .006; sup.receiveShadow = true; piso.add(sup);
+      }
+    }
     // v10: sin cuadrícula; debajo, un suelo invisible que solo recibe la sombra difusa de la maqueta
     const suelo = new THREE.Mesh(geo('suelo', () => new THREE.PlaneGeometry(400, 400)), new THREE.ShadowMaterial({ opacity: .16 }));
     suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.42; suelo.receiveShadow = true; piso.add(suelo);
@@ -1083,6 +1196,9 @@ function iniciar(caja) {
     } else if (tipo === 'pasto') {
       const arbol = (x, z, s) => { const a = grupo(piso, x, 0, z); cil(a, .12 * s, .16 * s, 1 * s, MADERA, 0, 0, 0, 8); esf(a, .75 * s, '#6DBB7A', 0, 1.5 * s, 0, 14); esf(a, .5 * s, '#5AA866', .35 * s, 1.15 * s, .2 * s, 12); };
       arbol(-fw / 2 - .4, -fd / 2 - .2, 1.3); arbol(fw / 2 + .3, -fd / 2 - .5, 1); arbol(-fw / 2 - .6, fd / 2 * .2, .9);
+      // v15: un cerco vivo bajo al fondo y a un costado, con flores, como el borde de un jardín de verdad
+      const seto = (x, z, w, d) => { caja3(piso, w, .62, d, mat('#5FA86B', { roughness: .95 }), x, 0, z, .14); const n = Math.round(Math.max(w, d) / .9); for (let i = 0; i < n; i++) { const u = (i + .5) / n - .5; esf(piso, .07, ['#FF7DB0', '#FFFFFF', '#FFC83D'][i % 3], x + (w > d ? u * w : (d > w ? .18 : 0)), .64, z + (d > w ? u * d : .18), 8); } };
+      seto(0, -fd / 2 + .32, fw - 1.4, .42); seto(-fw / 2 + .32, 0, .42, fd - 1.4);
     }
     // decoración general
     if (decoGlobal) mundo.remove(decoGlobal);
