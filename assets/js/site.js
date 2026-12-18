@@ -355,5 +355,15 @@
   };
   bucles();
 
+  /* v20 (18/12, referencia del dueño: paulkalkbrenner.net): las fotos aparecen por cuadritos al llegar a ellas */
+  if (!quieto && 'IntersectionObserver' in window) {
+    const ioPix = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('pix-ok'); ioPix.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    $$('.ph-foto, .mosaico figure, .cel-foto').forEach(el => {
+      const p = document.createElement('span'); p.className = 'pix'; p.setAttribute('aria-hidden', 'true');
+      p.innerHTML = Array.from({ length: 40 }, () => `<i style="--r:${Math.random().toFixed(2)}"></i>`).join('');
+      el.appendChild(p); ioPix.observe(el);
+    });
+  }
+
   window.CN = { $, $$, io, quieto, flecha, CFG, bucles };
 })();

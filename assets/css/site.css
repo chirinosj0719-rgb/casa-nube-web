@@ -1384,14 +1384,33 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 body { font-weight: 500; }
 .lead, .bajada, .portada-desc { font-weight: 600; letter-spacing: -.005em; }
 .eti, .paq-eti, .paq-elige-tit { font-weight: 700; }
-/* v19 (17/12, el dueño: "Toda la fiesta en un paquete, más notorio y más chévere"): título gigante a todo el ancho,
-   el remate en una píldora de color que flota, y las dos cifras como fichas grandes */
-.paq-home .ph-cab { display: block; margin-bottom: clamp(22px, 2.6vw, 38px); }
-.paq-home .ph-cab h2.ph-gigante { font-size: clamp(60px, 10.4vw, 188px); line-height: .9; letter-spacing: -.045em; max-width: none; }
-.ph-gigante em { display: inline-block; margin-top: .06em; padding: .02em .28em .1em; border-radius: .5em; background: var(--sol); color: var(--noche); rotate: -2.5deg; box-shadow: 0 .18em .4em -.22em rgba(19, 40, 74, .45); animation: flota 6s ease-in-out infinite alternate; }
-.ph-cifras { gap: 14px; margin-bottom: clamp(40px, 4.6vw, 70px); }
-.ph-cifras li { align-items: center; gap: 12px; padding: 14px 24px 14px 18px; border-radius: 99px; background: rgba(255, 255, 255, .78); box-shadow: 0 14px 30px -20px rgba(19, 40, 74, .5); }
-.ph-cifras b { font-size: clamp(34px, 3vw, 52px); color: var(--cielo-p); }
-.ph-cifras span { font-size: 18px; font-weight: 700; color: var(--noche); }
-@media (max-width: 640px) { .paq-home .ph-cab h2.ph-gigante { font-size: clamp(46px, 13vw, 64px); } .ph-cifras li { padding: 10px 18px 10px 14px; } .ph-cifras span { font-size: 15px; } }
-@media (prefers-reduced-motion: reduce) { .ph-gigante em { animation: none; } }
+
+/* v20 (18/12, el dueño: "que se vea como una página web bien, no como un Canva"; referencia paulkalkbrenner.net):
+   etiquetas de sección chicas con un cuadrado, el día de fiesta como una lista de líneas finas y las fotos que
+   aparecen por cuadritos al llegar a ellas */
+.idx { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; font: 800 13px/1 var(--txt); letter-spacing: .07em; text-transform: uppercase; color: var(--noche); }
+.idx::before { content: ""; flex: none; width: 10px; height: 10px; background: currentColor; }
+.oscuro .idx { color: #fff; }
+.dia-linea { display: block; padding: 0; border-top: 2px solid var(--noche); }
+.dia-linea::before, .dia-linea li::before { display: none; }
+.dia-linea li { display: grid; grid-template-columns: 8.5em minmax(0, 15em) 1fr; align-items: baseline; gap: 0 28px; padding: 17px 0; border-bottom: 1px solid rgba(19, 40, 74, .16); transition: background .35s var(--sal), padding .35s var(--sal); }
+.dia-linea li:not(.dia-tit):hover { padding-left: 14px; background: rgba(255, 255, 255, .55); }
+.dia-linea time, .dia-linea .dia-antes time { font: 700 clamp(22px, 1.9vw, 30px)/1 var(--tit); letter-spacing: -.03em; }
+.dia-linea .dia-antes time { color: var(--gris); }
+.dia-linea b { font: 700 clamp(18px, 1.35vw, 22px)/1.2 var(--tit); letter-spacing: -.01em; }
+.dia-linea span { font-size: 16px; color: var(--gris); }
+.dia-linea .dia-tit { padding: 12px 0; }
+.dia-linea .dia-tit time, .dia-linea .dia-tit b, .dia-linea .dia-tit span { font: 800 12px/1 var(--txt); letter-spacing: .07em; text-transform: uppercase; color: var(--gris); }
+@media (max-width: 1100px) {
+  .dia-linea { padding: 0; }
+  .dia-linea li { grid-template-columns: 5.6em 1fr; column-gap: 14px; row-gap: 4px; padding: 14px 0; }
+  .dia-linea time { white-space: nowrap; }
+  .dia-linea .dia-antes time { font-size: 17px; }
+  .dia-linea li span { grid-column: 2; }
+  .dia-linea time, .dia-linea .dia-antes time { grid-row: auto; min-width: 0; font-size: 20px; }
+  .dia-linea .dia-tit span { display: none; }
+}
+.pix { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); pointer-events: none; }
+.pix i { background: var(--hueso); transition: opacity .2s steps(2) calc(var(--r) * 650ms); }
+.pix-ok .pix i { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pix { display: none; } }
