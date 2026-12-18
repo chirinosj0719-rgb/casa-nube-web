@@ -2,11 +2,7 @@ Bricolage Grotesque Bold (instancia 700, tamaño óptico 24, ancho 100; v12: la 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 Licencia: This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL https://scripts.sil.org/OFL
 
-Fredoka (palabras de remate de los títulos, desde el 17/12; descargada de Google Fonts)
-Copyright The Fredoka Project Authors
-Licencia: SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL)
-
-Instrument Serif Italic (solo el remate del título de la portada, desde el 18/12)
+Instrument Serif Italic (palabras de remate de los títulos)
 Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 Licencia: SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL)
 
