@@ -1,0 +1,3 @@
+Nunito (texto de la web, desde el 17/12; descargada de Google Fonts)
+Copyright The Nunito Project Authors
+Licencia: SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL)

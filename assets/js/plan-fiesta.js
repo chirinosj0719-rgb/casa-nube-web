@@ -206,7 +206,7 @@
       const x = (o.x + plan.W / 2 - o.w / 2) * S, y = (o.z + plan.H / 2 - o.d / 2) * S, c = o.tipo === 'toldo' ? 'none' : pal[i % pal.length];
       const redondo = /mesa[NA]|pista/.test(o.tipo) ? (o.tipo === 'pista' ? 4 : o.w * S / 2.6) : 3;
       s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(o.w * S).toFixed(1)}" height="${(o.d * S).toFixed(1)}" rx="${redondo.toFixed(1)}" fill="${c}" fill-opacity="${o.tipo === 'pista' ? .35 : .9}" stroke="#0B1220" stroke-opacity=".35"${o.tipo === 'toldo' ? ' stroke-dasharray="6 5"' : ''}/>`;
-      if (o.w * S > 70 && !/mesa[NA]/.test(o.tipo)) s += `<text x="${(x + o.w * S / 2).toFixed(1)}" y="${(y + o.d * S / 2 + 4).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0B1220">${esc(o.nombre)}</text>`;
+      if (o.w * S > 70 && !/mesa[NA]/.test(o.tipo)) s += `<text x="${(x + o.w * S / 2).toFixed(1)}" y="${(y + o.d * S / 2 + 4).toFixed(1)}" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="600" fill="#0B1220">${esc(o.nombre)}</text>`;
     });
     return s + '</svg>';
   }
