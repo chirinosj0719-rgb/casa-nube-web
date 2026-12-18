@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=6f32cd16">
+<link rel="stylesheet" href="assets/css/site.css?v=593c0642">
 </head>
 <body>
 
@@ -54,7 +54,8 @@
   <img class="fondo" src="assets/img/fotos/arco-globos.jpg" srcset="assets/img/fotos/arco-globos-c.jpg 1000w, assets/img/fotos/arco-globos.jpg 2000w" width="2000" height="1333" decoding="async" sizes="100vw" fetchpriority="high" alt="Arco de globos de colores en una fiesta al aire libre">
   <div class="toldo" data-toldo="rosa" aria-hidden="true"></div>
   <div class="c">
-   <h1 class="palabras">Tu temática, <em>ya armada.</em></h1>
+   <h1 class="palabras">Elige tu temática. <em>Lo demás ya viene.</em></h1>
+   <p class="bajada sube" style="--d:1">Show, decoración, juegos y comida en un solo paquete.</p>
   </div>
  </section>
 
@@ -63,11 +64,14 @@
  <section class="sec paq-sec">
   <div class="c" data-paquetes>
    <div class="paq-para" data-paq-para role="group" aria-label="Para quién es la fiesta"></div>
+   <!-- v18 (17/12, el dueño): primero se elige la temática en tarjetas; al tocar una se abre el paquete completo, con su
+        ilustración grande y un botón para volver a las demás -->
+   <p class="paq-elige-tit">Elige una temática</p>
    <div class="paq-fams" data-paq-fams role="group" aria-label="Temáticas"></div>
+   <div class="paq-abierto" data-paq-abierto>
+   <button type="button" class="paq-volver" data-paq-volver><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Ver todas las temáticas</button>
    <div class="ej-panel">
-    <div class="ej-vista">
-     <div class="vista3d" data-vista3d data-evento="cn:paquete" data-global="CN_PAQUETE" data-estado="carga"><p class="vista-carga">Armando la vista previa…</p></div>
-    </div>
+    <div class="paq-ilus ti-foto"><img data-paq-ilus src="assets/img/temas3d/heroes-c.jpg" alt="" width="1000" height="667"></div>
     <div class="ej-info" data-paq-info aria-live="polite">
      <p class="paq-eti"><span data-paq-fam-n></span><span class="paq-pal" data-paq-pal></span></p>
      <h2 class="ej-tit" data-paq-tit></h2>
@@ -82,9 +86,16 @@
      </div>
     </div>
    </div>
+   <div class="paq-plano">
+    <h3 class="paq-incluye-tit">Así se vería la fiesta</h3>
+    <div class="ej-vista">
+     <div class="vista3d" data-vista3d data-evento="cn:paquete" data-global="CN_PAQUETE" data-estado="carga"><p class="vista-carga">Armando la vista previa…</p></div>
+    </div>
+   </div>
    <div class="paq-incluye-sec">
     <h3 class="paq-incluye-tit">Lo que trae el paquete</h3>
     <ul class="paq-incluye" data-paq-incluye></ul>
+   </div>
    </div>
   </div>
  </section>
@@ -109,19 +120,19 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module" async src="assets/js/vista3d.js?v=6f32cd16"></script>
-<script src="assets/js/config.js?v=6f32cd16"></script>
-<script src="assets/js/confeti.js?v=6f32cd16"></script>
-<script src="assets/js/temas.js?v=6f32cd16"></script>
-<script src="assets/js/inflables.js?v=6f32cd16"></script>
-<script src="assets/js/catalogo.js?v=6f32cd16"></script>
-<script src="assets/js/plan-fiesta.js?v=6f32cd16"></script>
-<script src="assets/js/plan-zonas.js?v=6f32cd16"></script>
-<script src="assets/js/paquetes-material.js?v=6f32cd16"></script>
-<script src="assets/js/paquetes.js?v=6f32cd16"></script>
-<script src="assets/js/site.js?v=6f32cd16"></script>
-<script src="assets/js/burbujas.js?v=6f32cd16"></script>
-<script src="assets/js/toldo.js?v=6f32cd16"></script>
+<script type="module" async src="assets/js/vista3d.js?v=593c0642"></script>
+<script src="assets/js/config.js?v=593c0642"></script>
+<script src="assets/js/confeti.js?v=593c0642"></script>
+<script src="assets/js/temas.js?v=593c0642"></script>
+<script src="assets/js/inflables.js?v=593c0642"></script>
+<script src="assets/js/catalogo.js?v=593c0642"></script>
+<script src="assets/js/plan-fiesta.js?v=593c0642"></script>
+<script src="assets/js/plan-zonas.js?v=593c0642"></script>
+<script src="assets/js/paquetes-material.js?v=593c0642"></script>
+<script src="assets/js/paquetes.js?v=593c0642"></script>
+<script src="assets/js/site.js?v=593c0642"></script>
+<script src="assets/js/burbujas.js?v=593c0642"></script>
+<script src="assets/js/toldo.js?v=593c0642"></script>
 </body>
 </html>
 

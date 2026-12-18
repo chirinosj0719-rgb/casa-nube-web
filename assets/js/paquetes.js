@@ -340,13 +340,32 @@
     let G = 'todos', P = primero(G), T = TRES_DE(P.talla), PJ = '';
     const famsEl = $('[data-paq-fams]', raiz), paraEl = $('[data-paq-para]', raiz), tallasEl = $('[data-paq-tallas]', raiz), sec = raiz.closest('.paq-sec') || raiz;
     const pjEl = $('[data-paq-pj]', raiz), pjIn = $('[data-paq-pj-in]', raiz), pjLista = $('[data-paq-pj-lista]', raiz);
-    if (q.get('p') && buscar(q.get('p'))) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = TRES_DE(q.get('t') || P.talla); }
+    const conP = !!(q.get('p') && buscar(q.get('p')));
+    if (conP) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = TRES_DE(q.get('t') || P.talla); }
     paraEl.innerHTML = GRUPOS_V.map(([g, n]) => `<button type="button" class="paq-g" data-g="${g}" aria-pressed="false"><i class="bur" aria-hidden="true"></i>${n}</button>`).join('');
     tallasEl.innerHTML = TRES.map(([t, nom]) => `<button type="button" class="paq-talla" data-t="${t}" aria-pressed="false"><small>${nom}</small><b>${t}</b><span>personas aprox.</span></button>`).join('');
+    const ilusFam = f => f.id === 'heroes' && G === 'nina' ? 'heroinas' : ILUS_TEMA[f.id] || ILUS_SUB[(PAQ.find(x => x.fam === f && !x.todo) || {}).id] || 'heroes';
+    const ilusDe = (P, pj) => (pj && !P.todo && (ILUS_SUB[P.id] || 'pj-' + P.id)) || ilusFam(P.fam);
+    const ilusEl = $('[data-paq-ilus]', raiz), abiertoEl = $('[data-paq-abierto]', raiz);
+    let ABIERTO = false;
+    const abrir = (si, ir) => {
+      ABIERTO = si; sec.dataset.vista = si ? 'paquete' : 'elegir';
+      if (ir) (si ? abiertoEl : paraEl).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    const ponerIlus = k => {
+      const caja = ilusEl.parentElement, src = ILUS(k);
+      if (ilusEl.getAttribute('src') === src) return;
+      const v = caja.querySelector('video'); if (v) v.remove(); caja.classList.remove('vivo');
+      ilusEl.onerror = () => { ilusEl.onerror = null; ilusEl.src = ILUS(ilusFam(P.fam)); };
+      ilusEl.src = src;
+      if (CON_VIDEO.has(k) && window.CN && CN.bucles) CN.bucles(caja);
+    };
     const pintarFams = () => {
       sec.dataset.para = G;
       $$('[data-g]', paraEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.g === G));
-      famsEl.innerHTML = famsDe(G).map(f => { const l = subsDe(f, G); return `<button type="button" class="paq-fam" data-fam="${f.id}" aria-pressed="false">${ILUS_TEMA[f.id] ? `<img class="paq-fam-ilus" src="assets/img/temas3d/${f.id === 'heroes' && G === 'nina' ? 'heroinas' : ILUS_TEMA[f.id]}-p.jpg" alt="" loading="lazy" width="104" height="40">` : `<span class="paq-pal">${l[0].E.colores.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span>`}${esc(nomFam(f, G))}</button>`; }).join('');
+      // v18 (17/12, el dueño): una tarjeta por temática (ilustración y nombre), sin la lista de nombres amontonada
+      famsEl.innerHTML = famsDe(G).map(f => { const k = ilusFam(f); return `<button type="button" class="paq-card" data-fam="${f.id}" aria-pressed="false"><span class="paq-card-img ti-foto"><img src="${ILUS(k)}" alt="" loading="lazy" width="1000" height="667"></span><b>${esc(nomFam(f, G))}</b></button>`; }).join('');
+      if (window.CN && CN.bucles) CN.bucles(famsEl);
     };
     // la línea del personaje: título, ejemplo y sugerencias de la temática
     const pintarPj = () => {
@@ -368,12 +387,13 @@
       $$('[data-fam]', famsEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === P.fam.id));
       $$('[data-t]', tallasEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === T));
     };
-    pintarFams();
+    pintarFams(); abrir(conP);
     const mostrar = () => {
       pintarSel(); pintarPj();
       const E = conTalla(P, T), plan = PLAN_ZONAS.armar(E), pal = PLAN_FIESTA.paleta(E);
       E.pj = PJ; E.famN = nomFam(P.fam, G); if (P.todo) { E.otro = PJ; E.tema = `${E.famN}: ${PJ || 'otro a pedido'}`; }
       window.CN_PAQUETE = { E, plan, pal };
+      ponerIlus(ilusDe(P, PJ));
       document.dispatchEvent(new CustomEvent('cn:paquete', { detail: window.CN_PAQUETE }));
       const info = $('[data-paq-info]', raiz);
       info.classList.add('cambia');
@@ -390,8 +410,9 @@
         info.classList.remove('cambia');
       }, 160);
     };
-    paraEl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return; G = b.dataset.g; P = primero(G); PJ = ''; pintarFams(); mostrar(); });
-    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = primero(G, FAM.find(f => f.id === b.dataset.fam)); PJ = ''; mostrar(); });
+    paraEl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === G) return; G = b.dataset.g; P = primero(G); PJ = ''; pintarFams(); abrir(false); mostrar(); });
+    $('[data-paq-volver]', raiz).addEventListener('click', () => abrir(false, true));
+    famsEl.addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; P = primero(G, FAM.find(f => f.id === b.dataset.fam)); PJ = ''; mostrar(); abrir(true, true); });
     tallasEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; T = b.dataset.t; mostrar(); });
     let espera;
     pjIn.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { PJ = pjIn.value.trim().slice(0, 60); P = (PJ && deEscrito(P.fam, PJ)) || primero(G, P.fam); mostrar(); }, 450); });

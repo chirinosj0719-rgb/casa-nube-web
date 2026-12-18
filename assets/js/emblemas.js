@@ -128,3 +128,13 @@
   };
   window.CN_EMBLEMAS = Object.fromEntries(Object.entries(M).map(([id, k]) => [id, I[k]]));
 })();
+
+/* v18 (17/12, el dueño: "debajo de Superhéroes salen Spider-Man, Batman… mejora eso"): en las tarjetas de paquetes del
+   inicio, los nombres se cambian por los íconos de sus personajes (hasta 6); si una temática no tiene íconos, queda el texto */
+document.querySelectorAll('[data-ph-emb]').forEach(el => {
+  const fam = el.dataset.phEmb, E = window.CN_EMBLEMAS || {};
+  const ids = Object.keys(E).filter(id => id.startsWith(fam + '-')).slice(0, 6);
+  if (ids.length < 2) return;
+  el.classList.add('ph-emb'); el.setAttribute('aria-label', el.textContent.trim());
+  el.innerHTML = ids.map(id => `<i aria-hidden="true">${E[id]}</i>`).join('');
+});
