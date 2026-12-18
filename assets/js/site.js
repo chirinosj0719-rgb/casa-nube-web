@@ -340,8 +340,9 @@
     const v = e.target.querySelector('video'); if (!v) return;
     if (e.isIntersecting) { if (!v.getAttribute('src')) v.src = `assets/img/temas3d/${v.dataset.k}.mp4`; v.play().catch(() => {}); } else v.pause();
   }), { rootMargin: '150px 0px' }) : null;
+  // 18/12: las ilustraciones nuevas van fijas; sin bucles (se quitaron los videos de las viejas)
   const bucles = (raizB = document) => {
-    if (!ioBucle) return;
+    return;
     raizB.querySelectorAll('.ti-foto, .ph-foto, .cel-foto').forEach(a => {
       const im = a.querySelector('img'), m = im && /temas3d\/([a-z]+)-c\.jpg/.exec(im.getAttribute('src') || '');
       if (!m || a.querySelector('video')) return;

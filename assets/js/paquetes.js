@@ -174,7 +174,8 @@
   const ILUS_SUB = { 'heroes-batman': 'batman', 'heroes-superman': 'superman', 'heroes-spider-man': 'spiderman', 'heroes-iron-man': 'ironman', 'heroes-hulk': 'hulk', 'heroes-avengers': 'martillo', 'heroes-capitan-america': 'escudo', 'heroes-mujer-maravilla': 'heroinas', 'heroes-capitana-marvel': 'heroinas', 'heroes-superheroinas': 'heroinas', 'princesas-elsa-y-anna-frozen': 'elsa', 'princesas-ariel-la-sirenita': 'sirenita', 'princesas-rapunzel': 'rapunzel', 'reino-rapunzel': 'rapunzel', 'mar-la-sirenita': 'sirenita', 'peliculas-la-sirenita': 'sirenita', 'peliculas-cars': 'autos', 'peliculas-frozen': 'elsa', 'gamer-minecraft': 'bloques', 'gamer-mario-bros': 'plomero', 'personajes-paw-patrol': 'perritos', 'construccion-paw-patrol-marshall-y-rubble': 'perritos' };
   const ILUS = k => `assets/img/temas3d/${k}-c.jpg`, VID = k => `assets/img/temas3d/${k}.mp4`;
   window.CN_ILUS_TEMA = ILUS_TEMA; window.CN_ILUS_SUB = ILUS_SUB;
-  const CON_VIDEO = new Set([...Object.values(ILUS_TEMA), ...Object.values(ILUS_SUB), 'heroinas']);
+  // 18/12: las ilustraciones nuevas (ChatGPT, MATERIAL/10 ChatGPT/3 Resultados) van fijas; los bucles de las viejas se quitaron
+  const CON_VIDEO = new Set();
   const pal3 = c => (c || []).slice(0, 3).join(',');
   const fila = (f, g, i) => {
     const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g || x.todo));
