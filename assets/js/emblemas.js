@@ -50,7 +50,8 @@
     hongo: chip('#5FB46A', `<path d="M3.5 17Q4 4 16 4T28.5 17Z" fill="#E0383E"/><g fill="#FFFFFF"><circle cx="16" cy="9.5" r="3.2"/><circle cx="8" cy="14" r="2.4"/><circle cx="24" cy="14" r="2.4"/></g><rect x="10" y="17" width="12" height="10" rx="4" fill="#F7E2C1"/><g fill="#13284A"><ellipse cx="14" cy="21" rx=".9" ry="1.6"/><ellipse cx="18" cy="21" rx=".9" ry="1.6"/></g>`),
     anillo: chip('#2E5BD0', `<circle cx="16" cy="16" r="10" fill="none" stroke="#F4C23A" stroke-width="4.5"/><circle cx="16" cy="16" r="10" fill="none" stroke="#FFE38A" stroke-width="1.4" stroke-dasharray="10 53"/>`),
     tripulante: chip('#2B2D35', `<rect x="3.5" y="11" width="5" height="11" rx="2" fill="#B5222B"/><path d="M8 10Q8 3 15.5 3T23 10V27H18.5V23H12.5V27H8Z" fill="#D8262E"/><rect x="12.5" y="7" width="13" height="7" rx="3.5" fill="#9ED8F0"/><rect x="15" y="8.3" width="6" height="2" rx="1" fill="#E6F7FF"/>`),
-    roblox: chip('#E7ECF3', `<rect x="7" y="7" width="18" height="18" rx="1.5" fill="#2B2D35" transform="rotate(15 16 16)"/><rect x="13.5" y="13.5" width="5" height="5" fill="#E7ECF3" transform="rotate(15 16 16)"/>`, 'rgba(19,40,74,.12)'),
+    // v18: cabeza cuadrada de juguete (diseño propio); antes era casi el logo
+    roblox: chip('#7FC8F8', `<rect x="8" y="7" width="16" height="16" rx="2.2" fill="#FFD43B"/><rect x="8" y="7" width="16" height="4" rx="2" fill="#F2B705"/><circle cx="12.8" cy="14" r="1.5" fill="#13284A"/><circle cx="19.2" cy="14" r="1.5" fill="#13284A"/><path d="M12 18.2Q16 21.4 20 18.2" fill="none" stroke="#13284A" stroke-width="1.5" stroke-linecap="round"/><rect x="10" y="23" width="12" height="3" rx="1" fill="#2E6BA8"/>`, 'rgba(19,40,74,.12)'),
     cola: chip('#B79CF2', `<path d="M14 2Q20 10 18 18Q17 22 20 26L27 29Q20 31.5 16 28Q12 31.5 5 29L12 26Q14 22 13 18Q11 10 14 2Z" fill="#3FB8AF"/><path d="M13.5 9q2.5 1 5 0M13 14q3 1 6 0" stroke="#2E9A92" stroke-width="1.2" fill="none"/>`),
     pez: chip('#4A9BEA', `<path d="M3 16L9 10.5V21.5Z" fill="#FF8A3D"/><ellipse cx="17" cy="16" rx="11" ry="7.5" fill="#FF8A3D"/><path d="M12 9v14M19 8.6v14.8" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="24" cy="14.5" r="1.7" fill="#13284A"/>`),
     caballero: chip('#7B4FD6', `<path d="M16 3L26 7V15Q26 24 16 29Q6 24 6 15V7Z" fill="#C9CED8"/><path d="M16 3L26 7V15Q26 24 16 29Z" fill="#AAB2C0"/>${estrella(16, 15, 5.5, 2.3, '#F4C23A')}`),
@@ -61,7 +62,7 @@
     sombrero: chip('#4A9BEA', `<ellipse cx="16" cy="20" rx="14" ry="5" fill="#F2D27A"/><path d="M8.5 19.5Q8.5 8 16 8T23.5 19.5Z" fill="#F6DE95"/><path d="M8.7 16.5Q16 19 23.3 16.5V19Q16 21.5 8.7 19Z" fill="#E0383E"/>`),
     cuerno: chip('#EEDDFB', `<path d="M16 2L22 28H10Z" fill="#F4C23A"/><path d="M11.5 22l9-4M12.5 16l7-3.5M13.6 10.5l4.8-2.4" stroke="#FFE7A0" stroke-width="1.6"/>`, 'rgba(19,40,74,.12)'),
     cohete: chip('#3D3B8E', `<path d="M16 2.5Q23 9 22 21H10Q9 9 16 2.5Z" fill="#F2F4F8"/><circle cx="16" cy="12" r="3" fill="#4A9BEA"/><path d="M10 15L5 22L10 21ZM22 15L27 22L22 21Z" fill="#E5303A"/><path d="M12.5 21h7L16 29.5Z" fill="#FFC83D"/>`),
-    peru: camiseta('#E8EEF6', '#FFFFFF', '<path d="M6 4L12 4L28 26L22 30Z" fill="#D8262E"/>', '#D8262E'),
+    peru: camiseta('#E8EEF6', '#FFFFFF', '<path d="M9.6 6.4L13.4 5.4L21.6 27H17.6Z" fill="#D8262E"/>', '#D8262E'),
     alianza: camiseta('#E8EEF6', '#FFFFFF', rayas('#1F3E8C', 3, 6, 6), '#1F3E8C'),
     u: camiseta('#E8EEF6', '#F3E6C4', '<rect x="0" y="24" width="32" height="4" fill="#9C1B2E"/>', '#9C1B2E'),
     cristal: camiseta('#E8EEF6', '#5DB7E8', '<rect x="0" y="16" width="32" height="2.2" fill="#FFFFFF"/>', '#FFFFFF'),
