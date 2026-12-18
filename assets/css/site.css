@@ -1414,3 +1414,10 @@ body { font-weight: 500; }
 .pix i { background: var(--hueso); transition: opacity .2s steps(2) calc(var(--r) * 650ms); }
 .pix-ok .pix i { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pix { display: none; } }
+
+/* v21 (18/12, el dueño: "Fiestas que se recuerdan", más grande y con la otra letra, la más elegante): el remate del
+   título de la portada vuelve a la cursiva Instrument Serif; el resto de los títulos sigue con Fredoka */
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+.portada .portada-tit { font-size: clamp(48px, 13.4vw, 206px); }
+.portada .portada-tit em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.1em; letter-spacing: -.015em; }
+@media (max-width: 860px) { .portada .portada-tit { font-size: clamp(42px, 13.6vw, 104px); } }
