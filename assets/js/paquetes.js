@@ -344,7 +344,6 @@
     if (conP) { P = buscar(q.get('p')); G = esExtra(P.fam) ? 'extra' : P.todo ? P.fam.para || 'todos' : P.para; T = TRES_DE(q.get('t') || P.talla); }
     paraEl.innerHTML = GRUPOS_V.map(([g, n]) => `<button type="button" class="paq-g" data-g="${g}" aria-pressed="false"><i class="bur" aria-hidden="true"></i>${n}</button>`).join('');
     tallasEl.innerHTML = TRES.map(([t, nom]) => `<button type="button" class="paq-talla" data-t="${t}" aria-pressed="false"><small>${nom}</small><b>${t}</b><span>personas aprox.</span></button>`).join('');
-    tallasEl.querySelectorAll('.paq-talla').forEach(b => { b.classList.add('vidrio'); b.dataset.vidrio = '18'; if (window.CN_VIDRIO) CN_VIDRIO(b); });
     const ilusFam = f => f.id === 'heroes' && G === 'nina' ? 'heroinas' : ILUS_TEMA[f.id] || ILUS_SUB[(PAQ.find(x => x.fam === f && !x.todo) || {}).id] || 'heroes';
     const ilusDe = (P, pj) => (pj && !P.todo && (ILUS_SUB[P.id] || 'pj-' + P.id)) || ilusFam(P.fam);
     const ilusEl = $('[data-paq-ilus]', raiz), abiertoEl = $('[data-paq-abierto]', raiz);

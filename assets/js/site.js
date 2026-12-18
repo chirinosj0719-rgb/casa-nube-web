@@ -355,23 +355,5 @@
   };
   bucles();
 
-  /* v20 (18/12, referencia del dueño: paulkalkbrenner.net): las fotos aparecen por cuadritos al llegar a ellas */
-  if (!quieto && 'IntersectionObserver' in window) {
-    const ioPix = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('pix-ok'); ioPix.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-    $$('.ph-foto, .mosaico figure, .cel-foto').forEach(el => {
-      const p = document.createElement('span'); p.className = 'pix'; p.setAttribute('aria-hidden', 'true');
-      p.innerHTML = Array.from({ length: 40 }, () => `<i style="--r:${Math.random().toFixed(2)}"></i>`).join('');
-      el.appendChild(p); ioPix.observe(el);
-    });
-  }
-
-  /* v23 (18/12): en las tarjetas de paquetes del inicio, el nombre y los íconos van en una franja de vidrio recta sobre la ilustración */
-  $$('.ph-tarjetas a').forEach(a => {
-    const foto = a.querySelector('.ph-foto'); if (!foto) return;
-    const v = document.createElement('span'); v.className = 'ph-vid vidrio'; v.dataset.vidrio = '22';
-    a.querySelectorAll(':scope > b, :scope > .ph-pj').forEach(x => v.appendChild(x));
-    foto.appendChild(v); if (window.CN_VIDRIO) CN_VIDRIO(v);
-  });
-
   window.CN = { $, $$, io, quieto, flecha, CFG, bucles };
 })();
