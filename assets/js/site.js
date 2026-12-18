@@ -365,5 +365,13 @@
     });
   }
 
+  /* v23 (18/12): en las tarjetas de paquetes del inicio, el nombre y los íconos van en una franja de vidrio recta sobre la ilustración */
+  $$('.ph-tarjetas a').forEach(a => {
+    const foto = a.querySelector('.ph-foto'); if (!foto) return;
+    const v = document.createElement('span'); v.className = 'ph-vid vidrio'; v.dataset.vidrio = '22';
+    a.querySelectorAll(':scope > b, :scope > .ph-pj').forEach(x => v.appendChild(x));
+    foto.appendChild(v); if (window.CN_VIDRIO) CN_VIDRIO(v);
+  });
+
   window.CN = { $, $$, io, quieto, flecha, CFG, bucles };
 })();

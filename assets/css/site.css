@@ -1427,3 +1427,15 @@ body { font-weight: 500; }
 .v3-foto, .v3-foto:hover { transform: none; }
 .paq-card:hover .paq-card-img, .paq-card:focus-visible .paq-card-img { transform: translateY(-4px); }
 .paq-incluye li img, .paq-incluye li:nth-child(n) img { rotate: 0deg; }
+
+/* v23 (18/12, el dueño: "liquid glass, pero no tanto borde Apple, más recto"): la barra principal sigue redondeada;
+   lo nuevo de vidrio va con esquinas rectas (8 px): el nombre de cada paquete sobre su ilustración, las cifras y los
+   tamaños del paquete */
+.ph-vid { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: grid; gap: 7px; padding: 12px 14px 13px; border-radius: 8px; background: rgba(255, 255, 255, .46); }
+.ph-vid b { font-size: clamp(20px, 1.6vw, 26px); }
+.ph-tarjetas a:hover .ph-vid { background: rgba(255, 255, 255, .62); }
+.ph-cifras li.vidrio { align-items: center; padding: 14px 22px; border-radius: 8px; background: rgba(255, 255, 255, .42); }
+.paq-talla.vidrio { border-radius: 8px; background: rgba(255, 255, 255, .5); }
+.paq-talla.vidrio[aria-pressed="true"] { background: var(--noche); color: #fff; }
+.dia-linea li:not(.dia-tit):hover { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); border-radius: 6px; }
+@media (max-width: 640px) { .ph-vid { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; } }
