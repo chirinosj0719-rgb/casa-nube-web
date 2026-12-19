@@ -10,7 +10,7 @@
       { id: 'baby', n: 'Baby shower' },
       { id: 'revelacion', n: 'Revelación de género' },
       { id: 'bautizo', n: 'Bautizo' },
-      { id: 'promo', n: 'Fin de año o promoción' },
+      { id: 'comunion', n: 'Primera comunión' },
       { id: 'otra', n: 'Otra celebración' },
     ],
     lugares: [
@@ -198,7 +198,7 @@
   };
   // En baby shower, revelación y bautizo, primero lo que más se pide en esas celebraciones
   CATALOGO.orden = ev => {
-    const prim = { baby: ['momentos', 'deco', 'comida', 'dulces', 'foto'], revelacion: ['momentos', 'deco', 'comida', 'dulces', 'foto'], bautizo: ['deco', 'comida', 'dulces', 'foto', 'momentos'] }[ev];
+    const prim = { baby: ['momentos', 'deco', 'comida', 'dulces', 'foto'], revelacion: ['momentos', 'deco', 'comida', 'dulces', 'foto'], bautizo: ['deco', 'comida', 'dulces', 'foto', 'momentos'], comunion: ['deco', 'comida', 'dulces', 'foto', 'momentos'] }[ev];
     if (!prim) return CATALOGO.categorias.filter(c => c.id !== 'momentos').concat(CATALOGO.categorias.filter(c => c.id === 'momentos'));
     return prim.map(id => CATALOGO.categorias.find(c => c.id === id)).concat(CATALOGO.categorias.filter(c => !prim.includes(c.id)));
   };
@@ -223,7 +223,7 @@
     baby: ['juegosbaby', 'mesadulces', 'galletas', 'bocaditos', 'comidaadultos', 'bebidas', 'mesaregalos', 'photocall'],
     revelacion: ['globorevelacion', 'humo', 'confeti', 'mesadulces', 'galletas', 'bocaditos', 'comidaadultos', 'bebidas'],
     bautizo: ['comidaadultos', 'bocaditos', 'mesadulces', 'galletas', 'bebidas', 'centros', 'fotografo'],
-    promo: ['dj', 'minidisco', 'hamburguesas', 'pizzas', 'carritos:Canchita', 'cabina360'],
+    comunion: ['comidaadultos', 'bocaditos', 'mesadulces', 'galletas', 'bebidas', 'centros', 'fotografo'],
   };
   CATALOGO.sugerencias = e => {
     const txt = `${e.tema || ''} ${e.temaKey || ''}`.toLowerCase();

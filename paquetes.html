@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=1348a8ff">
+<link rel="stylesheet" href="assets/css/site.css?v=909d010a">
 </head>
 <body>
 
@@ -64,8 +64,8 @@
  <section class="sec paq-sec">
   <div class="c" data-paquetes>
    <div class="paq-para" data-paq-para role="group" aria-label="Para quién es la fiesta"></div>
-   <!-- v18 (17/12, el dueño): primero se elige la temática en tarjetas; al tocar una se abre el paquete completo, con su
-        ilustración grande y un botón para volver a las demás -->
+   <!-- v18 (17/12, el dueño): primero se elige la temática en tarjetas; al tocar una se abre el paquete completo.
+        18/12 (el dueño): la ilustración queda de tamaño normal y la tarjeta pasa a su lugar con una transición; debajo, el 3D -->
    <p class="paq-elige-tit">Elige una temática</p>
    <div class="paq-fams" data-paq-fams role="group" aria-label="Temáticas"></div>
    <div class="paq-abierto" data-paq-abierto>
@@ -77,7 +77,7 @@
      <h2 class="ej-tit" data-paq-tit></h2>
      <p class="ej-datos" data-paq-datos></p>
      <p class="paq-personajes" data-paq-personajes hidden></p>
-     <label class="paq-pj-linea" data-paq-pj hidden><span data-paq-pj-tit>Elige tu personaje</span><input type="text" maxlength="60" list="paq-pj-lista" autocomplete="off" data-paq-pj-in><datalist id="paq-pj-lista" data-paq-pj-lista></datalist></label>
+     <div class="paq-pj-linea" data-paq-pj hidden><span data-paq-pj-tit id="paq-pj-tit">Elige tu personaje</span><div class="paq-pj-sel"><button type="button" class="paq-pj-btn" data-paq-pj-btn aria-haspopup="listbox" aria-expanded="false" aria-labelledby="paq-pj-tit"></button><ul class="paq-pj-menu" role="listbox" data-paq-pj-lista aria-labelledby="paq-pj-tit" hidden></ul></div></div>
      <p class="paq-eti">¿Cuántas personas, más o menos?</p>
      <div class="paq-tallas" data-paq-tallas role="group" aria-label="Número de personas"></div>
      <div class="paq-acc">
@@ -120,19 +120,20 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module" async src="assets/js/vista3d.js?v=1348a8ff"></script>
-<script src="assets/js/config.js?v=1348a8ff"></script>
-<script src="assets/js/confeti.js?v=1348a8ff"></script>
-<script src="assets/js/temas.js?v=1348a8ff"></script>
-<script src="assets/js/inflables.js?v=1348a8ff"></script>
-<script src="assets/js/catalogo.js?v=1348a8ff"></script>
-<script src="assets/js/plan-fiesta.js?v=1348a8ff"></script>
-<script src="assets/js/plan-zonas.js?v=1348a8ff"></script>
-<script src="assets/js/paquetes-material.js?v=1348a8ff"></script>
-<script src="assets/js/paquetes.js?v=1348a8ff"></script>
-<script src="assets/js/site.js?v=1348a8ff"></script>
-<script src="assets/js/burbujas.js?v=1348a8ff"></script>
-<script src="assets/js/toldo.js?v=1348a8ff"></script>
+<script type="module" async src="assets/js/vista3d.js?v=909d010a"></script>
+<script src="assets/js/config.js?v=909d010a"></script>
+<script src="assets/js/confeti.js?v=909d010a"></script>
+<script src="assets/js/temas.js?v=909d010a"></script>
+<script src="assets/js/inflables.js?v=909d010a"></script>
+<script src="assets/js/catalogo.js?v=909d010a"></script>
+<script src="assets/js/plan-fiesta.js?v=909d010a"></script>
+<script src="assets/js/plan-zonas.js?v=909d010a"></script>
+<script src="assets/js/paquetes-material.js?v=909d010a"></script>
+<script src="assets/js/emblemas.js?v=909d010a"></script>
+<script src="assets/js/paquetes.js?v=909d010a"></script>
+<script src="assets/js/site.js?v=909d010a"></script>
+<script src="assets/js/burbujas.js?v=909d010a"></script>
+<script src="assets/js/toldo.js?v=909d010a"></script>
 </body>
 </html>
 

@@ -83,7 +83,7 @@
     // mesas de los niños: desde los 4 años. Los más chiquitos (y en baby shower, revelación y bautizo) comen con sus papás.
     // En las fiestas de fútbol van bancas de picnic, para comer la parrilla o el catering.
     const edad = +e.edad || 0;
-    const chiquitos = ['baby', 'revelacion', 'bautizo'].includes(e.evento) || (e.evento === 'cumple' && edad > 0 && edad < EDAD_MESAS);
+    const chiquitos = ['baby', 'revelacion', 'bautizo', 'comunion'].includes(e.evento) || (e.evento === 'cumple' && edad > 0 && edad < EDAD_MESAS);
     const futbol = t('futbol') || e.temaKey === 'futbol' || /f[uú]tbol/i.test(e.tema || '');
     const tipoN = chiquitos ? '' : futbol ? 'picnic' : 'mesaN';
     // v9 (dueño): no se sientan todos a la vez: asientos para la mitad de los chicos, 8 por mesa baja o banca de picnic

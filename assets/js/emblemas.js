@@ -25,7 +25,8 @@
     rombo: chip('#2563C4', `${poli(ROMBO, 44, '#E2363C', 16, 17.5)}${poli(ROMBO, 30, '#FFC83D', 16, 17)}`),
     reactor: chip('#C8262E', `<circle cx="16" cy="16" r="11" fill="#E8B33A"/><circle cx="16" cy="16" r="8.2" fill="#7FDBFF"/><circle cx="16" cy="16" r="5" fill="#DFF7FF"/><circle cx="16" cy="16" r="2.2" fill="#FFFFFF"/>`),
     puno: chip('#6B3FA0', `<rect x="7" y="9" width="18" height="15" rx="5" fill="#6CC04A"/><path d="M11.5 9.5v7M16 9.5v7M20.5 9.5v7" stroke="#4E9A35" stroke-width="1.4" stroke-linecap="round"/><path d="M7.5 18.5q4.5 -2 9 .5" fill="none" stroke="#4E9A35" stroke-width="1.6" stroke-linecap="round"/><rect x="10" y="23" width="12" height="6" rx="2" fill="#5BA83C"/>`),
-    martillo: chip('#2E3A5C', `<rect x="14.6" y="12" width="2.8" height="17" rx="1.2" fill="#9B6A47" transform="rotate(-20 16 20)"/><rect x="7" y="4.5" width="18" height="10" rx="2.2" fill="#C9CED8" transform="rotate(-20 16 9.5)"/><rect x="7" y="8.6" width="18" height="1.8" fill="#9AA3B2" transform="rotate(-20 16 9.5)"/>${poli(RAYO, 9, '#BFE6FF', 26, 21)}`),
+    // 18/12 (el dueño: "el martillo no está centrado"): martillo derecho y centrado, mango con agarre
+    martillo: chip('#2E3A5C', `<g transform="rotate(-14 16 16)"><rect x="14.5" y="14" width="3" height="15" rx="1.3" fill="#9B6A47"/><path d="M14.5 21.5h3M14.5 24h3M14.5 26.5h3" stroke="#6E4A30" stroke-width="1"/><rect x="6.5" y="4" width="19" height="11" rx="2.4" fill="#C9CED8"/><rect x="6.5" y="4" width="19" height="3.2" rx="1.6" fill="#E3E7EE"/><rect x="6.5" y="13.2" width="19" height="1.8" rx=".9" fill="#9AA3B2"/></g>`),
     escudo: chip('#F2F4F8', `<circle cx="16" cy="16" r="14" fill="#D8262E"/><circle cx="16" cy="16" r="11" fill="#F2F4F8"/><circle cx="16" cy="16" r="8" fill="#D8262E"/><circle cx="16" cy="16" r="5.6" fill="#2457B8"/>${estrella(16, 16.4, 5, 2, '#F2F4F8')}`, 'rgba(19,40,74,.15)'),
     tiara: chip('#2457B8', `<path d="M4 21Q16 9 28 21L26 24Q16 15 6 24Z" fill="#F4C23A"/>${estrella(16, 15, 5.2, 2.2, '#D8262E')}`),
     capitana: chip('#2457B8', `<circle cx="16" cy="16" r="11" fill="#D8262E"/>${estrella(16, 16, 9.5, 3.6, '#F4C23A', 8)}`),
@@ -36,7 +37,9 @@
     rosa: chip('#F4C23A', `<circle cx="16" cy="13" r="8" fill="#D8262E"/><path d="M11 12q5-6 10 0M12.5 15q3.5 3 7 0" fill="none" stroke="#9C1720" stroke-width="1.4" stroke-linecap="round"/><path d="M16 21v9" stroke="#3E8E2F" stroke-width="2"/><ellipse cx="12" cy="25" rx="3.4" ry="1.8" fill="#4DA33A" transform="rotate(-30 12 25)"/>`),
     calabaza: chip('#9CC8F2', `<ellipse cx="16" cy="18" rx="12" ry="9" fill="#FF8A3D"/><path d="M16 9.5v17M10 10.5q-3 7.5 0 15M22 10.5q3 7.5 0 15" fill="none" stroke="#E06A20" stroke-width="1.4"/><path d="M16 9.5q0-4 3.5-5" stroke="#3E8E2F" stroke-width="2" fill="none" stroke-linecap="round"/>`),
     ola: chip('#2E9FA8', `<path d="M2 22q5-12 13-9q-5 1-4 6q3 4 8 1q3-2 5 0l6 2v10H2Z" fill="#FFFFFF"/><path d="M2 26q7-3 14 0t14 0v6H2Z" fill="#BDE8EE"/>`),
-    rayoAuto: chip('#E5303A', `${poli(RAYO, 18, '#FFD23F', 16.5, 16)}<path d="M5 25h22" stroke="#13284A" stroke-width="2.4" stroke-linecap="round"/>`),
+    // 18/12 (el dueño: "Cars se parece igualito al de Flash"): Cars es un autito rojo de carreras; Flash, un rayo con líneas de velocidad
+    rayoAuto: chip('#8FD0F5', `<path d="M3 30h26" stroke="#13284A" stroke-width="1.6" stroke-dasharray="3 2.4"/><path d="M4 22.5Q4 18 8.5 17.5L12 13.5Q13.5 12 16 12H20Q22.5 12 24 14L26.5 17.5Q29 18.2 29 21V23.5Q29 25 27.5 25H5.5Q4 25 4 23.5Z" fill="#E5303A"/><path d="M13 17.2L14.6 14.5Q15.2 13.7 16.2 13.7H19.6Q20.8 13.7 21.6 14.6L23.6 17.2Z" fill="#DFF4FF"/><path d="M8 21.5h6" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round"/><g fill="#13284A"><circle cx="10" cy="25.5" r="3.4"/><circle cx="23.5" cy="25.5" r="3.4"/></g><g fill="#C9CED8"><circle cx="10" cy="25.5" r="1.4"/><circle cx="23.5" cy="25.5" r="1.4"/></g>`),
+    flash: chip('#C8102E', `<path d="M3 11.5h7M2 16h6.5M3 20.5h5.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>${poli(RAYO, 19, '#FFD23F', 18, 16)}${poli(RAYO, 13, '#FFE98A', 18, 16)}`),
     placa: chip('#9B6A47', `${estrella(16, 16.6, 13.5, 6.5, '#F4C23A', 6)}<circle cx="16" cy="16.6" r="4.2" fill="#E0A82E"/>${Array.from({ length: 6 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return `<circle cx="${(16 + Math.cos(a) * 13.5).toFixed(1)}" cy="${(16.6 + Math.sin(a) * 13.5).toFixed(1)}" r="1.6" fill="#F4C23A"/>`; }).join('')}`),
     mariposa: chip('#3FCF9B', `<ellipse cx="10" cy="12" rx="7" ry="6.5" fill="#F6D743" transform="rotate(-25 10 12)"/><ellipse cx="22" cy="12" rx="7" ry="6.5" fill="#F6D743" transform="rotate(25 22 12)"/><ellipse cx="11" cy="21.5" rx="5" ry="4.2" fill="#F2A93B"/><ellipse cx="21" cy="21.5" rx="5" ry="4.2" fill="#F2A93B"/><rect x="15" y="8" width="2" height="18" rx="1" fill="#13284A"/>`),
     guitarra: chip('#7B4FD6', `<g transform="rotate(35 16 16)"><rect x="14.8" y="1" width="2.4" height="15" fill="#5A3D23"/><rect x="13.6" y="0" width="4.8" height="4" rx="1" fill="#3B2A1E"/><path d="M16 13c-5 0-6.5 3.5-5 6.5c-2.5 2-2 9 5 9s7.5-7 5-9c1.5-3 0-6.5-5-6.5z" fill="#F2F4F8"/><circle cx="16" cy="21" r="2" fill="#5A3D23"/></g>`),
@@ -104,10 +107,12 @@
     dino: chip('#F2A93B', `<path d="M4 26Q5 14 13 12Q14 5 21 5Q28 5 28 11Q28 15 23 15L19 16Q20 22 17 26Z" fill="#3FA34D"/><circle cx="22.5" cy="9" r="1.4" fill="#13284A"/><path d="M21 13h5" stroke="#2E7D3A" stroke-width="1.2"/><path d="M8 13l2-3 1 3M12 11l2-3 1 3" fill="#2E7D3A"/>`),
     estrellaVaquera: chip('#B5562E', `${estrella(16, 16.6, 12, 5.5, '#E8B33A', 5)}<circle cx="16" cy="16.6" r="3.4" fill="#C9932A"/>`),
     medusa: chip('#2E5BD0', `<circle cx="16" cy="16" r="11" fill="#FF8A3D"/><path d="M16 5Q21 10 16 16Q11 22 16 27" stroke="#FFFFFF" stroke-width="2.6" fill="none"/><circle cx="16" cy="16" r="11" fill="none" stroke="#FFC83D" stroke-width="1.6"/>`),
+    // 18/12: primera comunión (cáliz con la hostia)
+    caliz: chip('#F6F1E7', `<circle cx="16" cy="7.5" r="4.2" fill="#FFFFFF" stroke="#E2C275" stroke-width="1"/><path d="M8.5 12.5h15Q23.5 20 16 21Q8.5 20 8.5 12.5Z" fill="#E2B44A"/><path d="M8.5 12.5h15" stroke="#C99A2E" stroke-width="1.4"/><rect x="14.8" y="20.5" width="2.4" height="5" fill="#D2A33C"/><path d="M10.5 28.5Q16 24 21.5 28.5Z" fill="#E2B44A"/>`, 'rgba(19,40,74,.12)'),
   };
   // id del paquete → ícono
   const M = {
-    'heroes-spider-man': 'arana', 'heroes-batman': 'murcielago', 'heroes-superman': 'rombo', 'heroes-iron-man': 'reactor', 'heroes-hulk': 'puno', 'heroes-avengers': 'martillo', 'heroes-capitan-america': 'escudo', 'heroes-flash': 'rayoAuto',
+    'heroes-spider-man': 'arana', 'heroes-batman': 'murcielago', 'heroes-superman': 'rombo', 'heroes-iron-man': 'reactor', 'heroes-hulk': 'puno', 'heroes-avengers': 'martillo', 'heroes-capitan-america': 'escudo', 'heroes-flash': 'flash',
     'heroes-mujer-maravilla': 'tiara', 'heroes-capitana-marvel': 'capitana', 'heroes-superheroinas': 'rayo',
     'princesas-elsa-y-anna-frozen': 'copo', 'princesas-rapunzel': 'sol', 'princesas-ariel-la-sirenita': 'concha', 'princesas-bella': 'rosa', 'princesas-cenicienta': 'calabaza', 'princesas-moana': 'ola', 'princesas-blancanieves': 'corazon', 'princesas-tiana': 'flor',
     'peliculas-cars': 'rayoAuto', 'peliculas-toy-story': 'estrellaVaquera', 'peliculas-peter-pan': 'pluma', 'peliculas-shrek': 'ogro', 'peliculas-frozen': 'copo', 'peliculas-mickey-y-minnie': 'lunares', 'peliculas-la-sirenita': 'concha',
@@ -125,7 +130,7 @@
     'unicornios-unicornios': 'cuerno', 'unicornios-my-little-pony': 'corazon', 'construccion-construccion': 'casco', 'construccion-bomberos': 'cascoRojo', 'construccion-paw-patrol-marshall-y-rubble': 'huella',
     'chef-chef-y-pasteleria': 'gorroChef', 'chef-ratatouille': 'raton', 'neon-neon': 'neon',
     'baby-ositos': 'oso', 'baby-nubes-y-estrellas': 'nube', 'baby-floral': 'flor', 'revelacion-clasica': 'globoRev', 'revelacion-ositos': 'oso',
-    'bautizo-blanco-y-dorado': 'paloma', 'bautizo-tonos-suaves': 'nube', 'finano-colores-del-colegio': 'birrete',
+    'bautizo-blanco-y-dorado': 'paloma', 'bautizo-tonos-suaves': 'nube', 'comunion-blanco-y-dorado': 'caliz', 'comunion-tonos-suaves': 'nube',
   };
   window.CN_EMBLEMAS = Object.fromEntries(Object.entries(M).map(([id, k]) => [id, I[k]]));
 })();

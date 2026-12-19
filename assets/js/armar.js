@@ -76,10 +76,10 @@ addEventListener('DOMContentLoaded', function () {
   const temasOp = $('[data-temas-op]');
   if (window.TEMAS) temasOp.innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="tema-b" data-key="${k}" aria-pressed="false">${FOTO_T[k] ? `<img src="assets/img/temas3d/${FOTO_T[k]}-c.jpg" alt="" loading="lazy" decoding="async">` : `<i class="tema-pal" aria-hidden="true">${t.colores.map(c => `<b style="background:${c}"></b>`).join('')}</i>`}<span>${t.nombre}</span></button>`).join('');
   const ideasEl = $('[data-ideas-armar]');
-  const esBebe = () => E.evento === 'baby' || E.evento === 'revelacion' || E.evento === 'bautizo';
+  const esBebe = () => E.evento === 'baby' || E.evento === 'revelacion' || E.evento === 'bautizo' || E.evento === 'comunion';
   const pintarIdeas = () => {
     // v10: grupos de ideas por edad (hasta 5, de 6 a 9, de 10 a más) y el bautizo aparte del baby shower
-    const g = esBebe() ? (E.evento === 'bautizo' ? 'bautizo' : 'baby') : (E.edad && +E.edad <= 5) ? 'bebes' : (E.edad && +E.edad >= 10) ? 'grandes' : 'ninos';
+    const g = esBebe() ? (E.evento === 'bautizo' || E.evento === 'comunion' ? 'bautizo' : 'baby') : (E.edad && +E.edad <= 5) ? 'bebes' : (E.edad && +E.edad >= 10) ? 'grandes' : 'ninos';
     ideasEl.innerHTML = K.ideas[g].map(([n, c]) => `<button type="button" class="idea" data-tema="${esc(n)}"><i>${c.slice(0, 2).map(x => `<b style="background:${x}"></b>`).join('')}</i>${esc(n)}</button>`).join('');
     (temasOp.closest('[data-temas-bloque]') || temasOp).hidden = g === 'baby' || g === 'bautizo';
     marcarTema();
@@ -91,7 +91,7 @@ addEventListener('DOMContentLoaded', function () {
 
   /* ---------- categorías: el orden y el título cambian con la celebración; lo que no es para la edad se oculta ---------- */
   const cats = $('[data-categorias]'), navCats = $('[data-cats-nav]'), paso4 = $('#paso4Tit'), filtro = $('#filtroEdad');
-  const TIT4 = { cumple: '¿Qué quiere tu peque?', baby: '¿Qué no puede faltar en su baby shower?', revelacion: '¿Qué no puede faltar en su revelación?', bautizo: '¿Qué no puede faltar en el bautizo?' };
+  const TIT4 = { cumple: '¿Qué quiere tu peque?', baby: '¿Qué no puede faltar en su baby shower?', revelacion: '¿Qué no puede faltar en su revelación?', bautizo: '¿Qué no puede faltar en el bautizo?', comunion: '¿Qué no puede faltar en la primera comunión?' };
   let verTodo = false, ordenActual = '';
   const colorCat = id => COLORES[K.categorias.findIndex(c => c.id === id) % COLORES.length];
   const pintarCategorias = () => {
@@ -138,7 +138,7 @@ addEventListener('DOMContentLoaded', function () {
     const l = K.sugerencias(E);
     sugBox.hidden = l.length < 3;
     if (sugBox.hidden) return;
-    const ART = { baby: 'el <b>baby shower</b>', revelacion: 'la <b>revelación de género</b>', bautizo: 'el <b>bautizo</b>', promo: 'la <b>promoción</b>' };
+    const ART = { baby: 'el <b>baby shower</b>', revelacion: 'la <b>revelación de género</b>', bautizo: 'el <b>bautizo</b>', comunion: 'la <b>primera comunión</b>' };
     sugTit.innerHTML = `Ideas para ${ART[E.evento] && (E.evento !== 'promo' || !E.tema) ? ART[E.evento] : `una fiesta de <b>${esc(E.tema)}</b>`}`;
     const firma = l.join();
     if (sugIts.dataset.firma !== firma) { sugIts.dataset.firma = firma; sugIts.innerHTML = l.map(s => `<button type="button" class="sug" data-sug="${esc(s)}" aria-pressed="false">${esc(sugNombre(s))}</button>`).join(''); }

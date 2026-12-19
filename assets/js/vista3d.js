@@ -1290,6 +1290,8 @@ function iniciar(caja) {
   caja.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { velo.mouse = true; pedir(); } });
   caja.addEventListener('pointerleave', () => { velo.mouse = false; });
   let firmaPal = '', medidas = { fw: 10, fd: 8, alto: 3 }, objetivo = 12, zoom = 12, rotar = 0, rotObjetivo = 0, ultimaInteraccion = -10;
+  // 18/12 (el dueño: "que se pueda agarrar y hacer zoom para ver más a detalle"): acercamiento hacia el cursor
+  let acerca = 1, acercaObj = 1, ox = 0, oy = 0, oxObj = 0, oyObj = 0;
   function crear(o, pal) {
     const g = new THREE.Group();
     const [base, tipo] = o.tipo.split(':');
@@ -1336,7 +1338,8 @@ function iniciar(caja) {
   }
   function ajustarCamara() {
     const ancho = caja.clientWidth || 600, alto = caja.clientHeight || 450, asp = ancho / alto;
-    cam.left = -zoom * asp; cam.right = zoom * asp; cam.top = zoom + medidas.alto * .25; cam.bottom = -zoom + medidas.alto * .25;
+    const z = zoom / acerca, cy = medidas.alto * .25;
+    cam.left = -z * asp + ox; cam.right = z * asp + ox; cam.top = z + cy + oy; cam.bottom = -z + cy + oy;
     cam.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(() => { const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); encuadrar(true); pedir(); });
@@ -1377,6 +1380,38 @@ function iniciar(caja) {
     if (arr && !arr.mov && e.target === lienzo) SELEC ? elegir(e) : nombrar(e, true);
     arr = null;
   });
+
+  const ACERCA_MAX = 4;
+  function acercar(f, nx = 0, ny = 0) {
+    const asp = (caja.clientWidth || 600) / (caja.clientHeight || 450);
+    const z0 = objetivo / acercaObj, nuevo = Math.max(1, Math.min(ACERCA_MAX, acercaObj * f)), z1 = objetivo / nuevo;
+    // el punto bajo el cursor se queda quieto mientras se acerca
+    oxObj += nx * (z0 - z1) * asp; oyObj += ny * (z0 - z1);
+    acercaObj = nuevo;
+    const lx = objetivo * asp * (1 - 1 / nuevo), ly = objetivo * (1 - 1 / nuevo);
+    oxObj = Math.max(-lx, Math.min(lx, oxObj)); oyObj = Math.max(-ly, Math.min(ly, oyObj));
+    if (nuevo === 1) oxObj = oyObj = 0;
+    caja.classList.toggle('acercada', nuevo > 1.01);
+    ultimaInteraccion = performance.now() / 1000; pedir();
+  }
+  const ndc = e => { const r = lienzo.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
+  lienzo.addEventListener('wheel', e => { e.preventDefault(); acercar(Math.exp(-e.deltaY * .0016), ...ndc(e)); }, { passive: false });
+  lienzo.addEventListener('dblclick', () => acercar(1 / ACERCA_MAX));
+  const dedos = new Map(); let pellizco = 0;
+  lienzo.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') dedos.set(e.pointerId, e); if (dedos.size === 2) { const [a1, b1] = [...dedos.values()]; pellizco = Math.hypot(a1.clientX - b1.clientX, a1.clientY - b1.clientY); arr = null; } });
+  lienzo.addEventListener('pointermove', e => {
+    if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, e);
+    if (dedos.size !== 2 || !pellizco) return;
+    const [a1, b1] = [...dedos.values()], d = Math.hypot(a1.clientX - b1.clientX, a1.clientY - b1.clientY);
+    const [nx, ny] = ndc({ clientX: (a1.clientX + b1.clientX) / 2, clientY: (a1.clientY + b1.clientY) / 2 });
+    acercar(d / pellizco, nx, ny); pellizco = d; arr = null;
+  });
+  const soltarDedo = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = 0; };
+  lienzo.addEventListener('pointerup', soltarDedo); lienzo.addEventListener('pointercancel', soltarDedo);
+  const lupa = document.createElement('div'); lupa.className = 'vista-lupa';
+  lupa.innerHTML = '<button type="button" data-z="1.6" aria-label="Acercar">+</button><button type="button" data-z="0.625" aria-label="Alejar">−</button><button type="button" data-z="0" aria-label="Ver todo" class="vista-lupa-todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
+  lupa.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = +b.dataset.z; acercar(f || 1 / ACERCA_MAX); });
+  caja.append(lupa);
 
   let tipT = 0;
   function nombrar(e, fijo) {
@@ -1458,6 +1493,9 @@ function iniciar(caja) {
     rotar += (rotObjetivo + balanceo - rotar) * (quieto ? 1 : .06);
     mundo.rotation.y = rotar;
     zoom += (objetivo - zoom) * (quieto ? 1 : .1);
+    if (Math.abs(acercaObj - acerca) > .001 || Math.abs(oxObj - ox) > .001 || Math.abs(oyObj - oy) > .001) {
+      const k = quieto ? 1 : .16; acerca += (acercaObj - acerca) * k; ox += (oxObj - ox) * k; oy += (oyObj - oy) * k; mover = true;
+    }
     if (Math.abs(elObj - EL) > .001) { EL += (elObj - EL) * (quieto ? 1 : .12); ponerCam(); encuadrar(); mover = true; }
     if (Math.abs(objetivo - zoom) > .002 || !quieto) mover = true;
     if (mover) { ajustarCamara(); renderer.render(escena, cam); pendiente = false; }

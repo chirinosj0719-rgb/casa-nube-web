@@ -1287,7 +1287,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---------- v15 (17/12, el dueño): el personaje en una sola línea, dentro de la ficha del paquete ---------- */
 .paq-pj-linea { display: grid; gap: 8px; margin: 20px 0 26px; }
-.paq-pj-linea span { font: 600 12px/1 var(--txt); letter-spacing: .1em; text-transform: uppercase; color: var(--cielo-p); }
+.paq-pj-linea > span { font: 600 12px/1 var(--txt); letter-spacing: .1em; text-transform: uppercase; color: var(--cielo-p); }
 .paq-pj-linea input { width: 100%; padding: 13px 0 11px; border: 0; border-bottom: 2px solid rgba(19, 40, 74, .22); border-radius: 0; background: transparent; font: 500 18px/1.2 var(--txt); color: var(--noche); transition: border-color .25s; }
 .paq-pj-linea input::placeholder { color: rgba(19, 40, 74, .42); }
 .paq-pj-linea input:focus { outline: 0; border-bottom-color: var(--cielo); }
@@ -1410,3 +1410,50 @@ body { font-weight: 500; }
 .portada .portada-tit { font-size: clamp(48px, 13.4vw, 206px); }
 .portada .portada-tit em { font-size: 1.1em; letter-spacing: -.015em; }
 @media (max-width: 860px) { .portada .portada-tit { font-size: clamp(42px, 13.6vw, 104px); } }
+
+/* 18/12 (el dueño: "la foto del costado cambia de manera muy intensa"): la del personaje entra con un fundido suave */
+.ti-capa { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.035; transition: opacity .55s var(--sal), scale .9s var(--sal); pointer-events: none; }
+.ti-capa.ver { opacity: 1; scale: 1; }
+.ti-aura.on { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .ti-capa { transition: opacity .2s; scale: 1; } }
+
+/* 18/12 (el dueño: "en la vista 3D, que se pueda hacer zoom"): botones para acercar, alejar y ver todo */
+.vista-lupa { position: absolute; right: 14px; top: 14px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.vista-lupa button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .82); backdrop-filter: blur(12px) saturate(1.5); -webkit-backdrop-filter: blur(12px) saturate(1.5); box-shadow: 0 6px 18px -8px rgba(19, 40, 74, .45); font: 600 22px/1 var(--txt); color: var(--noche); cursor: pointer; transition: background .2s, transform .2s var(--sal); }
+.vista-lupa button:hover { background: #fff; transform: scale(1.06); }
+.vista-lupa svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vista-lupa-todo { opacity: 0; pointer-events: none; }
+.vista3d.acercada .vista-lupa-todo { opacity: 1; pointer-events: auto; }
+.est-mini .vista-lupa { display: none; }
+
+.est-escena .vista-lupa { top: 50%; translate: 0 -50%; }
+
+/* 18/12 (el dueño): en Paquetes la ilustración queda de tamaño normal (como las tarjetas) y el 3D sube después */
+.paq-abierto .ej-panel { grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); align-items: center; }
+.paq-ilus { aspect-ratio: 3 / 2; border-radius: 26px; clip-path: inset(0 round 26px); animation: none; }
+.paq-plano { margin-top: clamp(36px, 4vw, 64px); }
+.paq-plano.entra { animation: paq-3d-in 1s var(--sal) .18s both; }
+@keyframes paq-3d-in { from { opacity: 0; transform: translateY(46px) scale(.965); } }
+::view-transition-group(paq-ilus) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (max-width: 860px) { .paq-abierto .ej-panel { grid-template-columns: 1fr; } .paq-ilus { max-width: 420px; } }
+@media (prefers-reduced-motion: reduce) { .paq-plano.entra { animation: none; } }
+
+/* el personaje se elige de una lista con su ícono (no se escribe) */
+.paq-pj-sel { position: relative; }
+.paq-pj-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px 10px 0; border: 0; border-bottom: 2px solid rgba(19, 40, 74, .22); background: transparent; font: 600 18px/1.2 var(--txt); color: var(--noche); text-align: left; cursor: pointer; transition: border-color .25s; }
+.paq-pj-btn:hover, .paq-pj-btn[aria-expanded="true"] { border-bottom-color: var(--cielo); }
+.paq-pj-btn > span { flex: 1; }
+.paq-pj-btn .paq-pj-ph { color: rgba(19, 40, 74, .5); font-weight: 500; }
+.paq-pj-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .3s var(--sal); }
+.paq-pj-btn[aria-expanded="true"] svg { rotate: 180deg; }
+.paq-pj-ic { flex: none; display: block; width: 30px; height: 30px; }
+.paq-pj-ic svg { display: block; width: 100%; height: 100%; }
+.paq-pj-ic-vacio { border-radius: 50%; background: rgba(74, 155, 234, .18); }
+.paq-pj-menu { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 8px); max-height: 340px; margin: 0; padding: 6px; overflow: auto; list-style: none; border-radius: 18px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 24px 50px -20px rgba(19, 40, 74, .45), inset 0 0 0 1px rgba(255, 255, 255, .7); animation: paq-menu .22s var(--sal); }
+@keyframes paq-menu { from { opacity: 0; transform: translateY(-6px); } }
+.paq-pj-menu li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; font: 600 16px/1.2 var(--txt); color: var(--noche); cursor: pointer; outline: none; }
+.paq-pj-menu li:hover, .paq-pj-menu li:focus { background: rgba(74, 155, 234, .14); }
+.paq-pj-menu li[aria-selected="true"] { background: var(--noche); color: #fff; }
+.paq-pj-menu li:last-child span { font-weight: 500; }
+

@@ -1848,27 +1848,39 @@ window.PAQ_MATERIAL = {
    ]
   },
   {
-   "n": "Fin de año (salón o promoción)",
-   "ed": "Colegios y grupos",
-   "pct": 0.85,
-   "colores": "los del colegio o el grupo",
-   "juego": "Inflable con obstáculos",
-   "show": "Juegos por equipos con animador",
-   "deco": "según el colegio o el grupo",
-   "carritos": "canchita y hot dogs",
+   "n": "Primera comunión",
+   "ed": "Para la familia",
+   "pct": 0.25,
+   "colores": "blanco y dorado",
+   "juego": "Soft play para los niños",
+   "show": "Recepción tranquila con música de fondo",
+   "deco": "mesa principal sobria con flores",
+   "carritos": "algodón de azúcar",
    "extras": [
-    "Entrega de recuerdos"
+    "Mesa de postres",
+    "Recuerdos de la primera comunión"
    ],
    "pj": [
     [
-     "colores-del-colegio",
-     "Colores del colegio",
-     "a elegir",
+     "blanco-y-dorado",
+     "Blanco y dorado",
+     "blanco y dorado",
      [
-      "#4A9BEA",
-      "#FFC83D",
-      "#FF7DB0",
-      "#FFFFFF"
+      "#FFFFFF",
+      "#E2B44A",
+      "#F2F7FC",
+      "#13284A"
+     ]
+    ],
+    [
+     "tonos-suaves",
+     "Tonos suaves",
+     "celeste o rosado",
+     [
+      "#8CC8F2",
+      "#FF9DC0",
+      "#FFFFFF",
+      "#F2F7FC"
      ]
     ]
    ]
