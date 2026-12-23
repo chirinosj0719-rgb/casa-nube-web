@@ -182,43 +182,27 @@
   // 22/12 (el dueño): Temáticas como el "Selected Work" de fraxbit.com: una galería escalonada, cada temática una sola vez
   // (antes se repetía en Niño, Niña y Para todos), con número, nombre y para quién es. Solo los personajes que ya tienen
   // ilustración; al pasar por uno, su ilustración entra con un fundido. Primera comunión espera su ilustración.
+  // 22/12 (el dueño: "menos cosas, mucho menos"): ocho temáticas destacadas, grandes y sin íconos; las demás, detrás de un botón
+  const DESTACADAS = ['heroes', 'princesas', 'dinosaurios', 'futbol', 'peliculas', 'mar', 'unicornios', 'espacio'];
   $$('[data-temas-paq]').forEach(el => {
-    const EM = window.CN_EMBLEMAS || {};
-    const lista = FAM.filter(f => ILUS_TEMA[f.id] && f.id !== 'comunion');
+    const fams = FAM.filter(f => ILUS_TEMA[f.id] && (!f.evento || f.evento === 'promo'));
+    const lista = [...DESTACADAS.map(id => fams.find(f => f.id === id)).filter(Boolean), ...fams.filter(f => !DESTACADAS.includes(f.id))];
     el.innerHTML = lista.map((f, i) => {
       const subs = PAQ.filter(x => x.fam === f && !x.todo), p0 = subs[0] || PAQ.find(x => x.fam === f);
       if (!p0) return '';
       const para = new Set(subs.map(x => x.para));
-      const eti = f.evento && f.evento !== 'promo' ? 'Evento de familia'
-        : para.has('todos') || (para.has('nino') && para.has('nina')) ? 'Para todos' : para.has('nina') ? 'Para niñas' : 'Para niños';
-      const embs = subs.filter(x => EM[x.id] && ILUS_SUB[x.id]);
-      // 22/12 (el dueño): Películas, con la ilustración de Frozen al frente
-      if (f.id === 'peliculas') embs.sort((a, b) => (b.id === 'peliculas-frozen') - (a.id === 'peliculas-frozen'));
+      const eti = para.has('todos') || (para.has('nino') && para.has('nina')) ? 'Para todos' : para.has('nina') ? 'Para niñas' : 'Para niños';
+      // Películas, con la ilustración de Frozen al frente
       const foto = f.id === 'peliculas' ? 'elsa' : ILUS_TEMA[f.id];
-      return `<article class="sw" data-img="${foto}">
+      return `<article class="sw${i >= DESTACADAS.length ? ' sw-mas' : ''}">
         <a class="sw-foto" href="paquetes.html?p=${p0.id}" tabindex="-1" aria-hidden="true"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>
         <div class="sw-pie"><span class="sw-num">${String(i + 1).padStart(2, '0')}</span><a class="sw-nom" href="paquetes.html?p=${p0.id}">${esc(f.n)}</a><span class="sw-eti">${eti}</span></div>
-        ${embs.length ? `<p class="ti-emb sw-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id]}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : ''}
       </article>`;
     }).join('');
-    // al pasar por un personaje, su ilustración entra encima con un fundido y al salir se desvanece
-    const cambiar = (art, k) => {
-      const fo = $('.sw-foto', art);
-      let capa = $('.sw-capa', fo);
-      if (!k) { if (capa) capa.classList.remove('ver'); return; }
-      if (!capa) { capa = document.createElement('img'); capa.className = 'sw-capa'; capa.alt = ''; fo.appendChild(capa); }
-      const src = ILUS(k);
-      if (capa.getAttribute('src') === src && capa.complete) { capa.classList.add('ver'); return; }
-      capa.classList.remove('ver'); capa.onload = () => capa.classList.add('ver'); capa.src = src;
-    };
-    $$('.sw-emb a', el).forEach(a => {
-      const art = a.closest('.sw');
-      const entra = () => { cambiar(art, a.dataset.img); a.classList.add('on'); };
-      const sale = () => { cambiar(art, ''); a.classList.remove('on'); };
-      a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') entra(); });
-      a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') sale(); });
-      a.addEventListener('focus', entra); a.addEventListener('blur', sale);
-    });
+    const mas = document.createElement('div'); mas.className = 'sw-boton';
+    mas.innerHTML = '<button type="button" class="btn btn-tinta btn-l">Ver todas las temáticas</button>';
+    el.after(mas);
+    mas.querySelector('button').addEventListener('click', () => { el.classList.add('abierta'); mas.remove(); });
   });
 
   if (!window.PLAN_ZONAS || !window.PLAN_FIESTA || !window.CATALOGO) return;
