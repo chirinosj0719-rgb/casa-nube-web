@@ -317,7 +317,7 @@ function iniciar(caja) {
     lineas.forEach((l, i) => {
       const grande = i === n - 1 && n > 1;
       let fs = (grande ? .2 : .13) * H * (n > 2 ? .85 : 1);
-      const fuente = () => `${grande ? 700 : 600} ${fs}px "Google Sans Flex", system-ui, sans-serif`;
+      const fuente = () => `${grande ? 700 : 600} ${fs}px "Bricolage Grotesque", system-ui, sans-serif`;
       c.font = fuente(); while (c.measureText(l).width > ancho && fs > 12) { fs *= .93; c.font = fuente(); }
       c.fillText(l, W / 2, H * (n === 1 ? .5 : .5 + (i - (n - 1) / 2) * (grande ? .2 : .17)));
     });

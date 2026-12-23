@@ -192,11 +192,13 @@
       const eti = f.evento && f.evento !== 'promo' ? 'Evento de familia'
         : para.has('todos') || (para.has('nino') && para.has('nina')) ? 'Para todos' : para.has('nina') ? 'Para niñas' : 'Para niños';
       const embs = subs.filter(x => EM[x.id] && ILUS_SUB[x.id]);
-      const foto = ILUS_TEMA[f.id];
+      // 22/12 (el dueño): Películas, con la ilustración de Frozen al frente
+      if (f.id === 'peliculas') embs.sort((a, b) => (b.id === 'peliculas-frozen') - (a.id === 'peliculas-frozen'));
+      const foto = f.id === 'peliculas' ? 'elsa' : ILUS_TEMA[f.id];
       return `<article class="sw" data-img="${foto}">
         <a class="sw-foto" href="paquetes.html?p=${p0.id}" tabindex="-1" aria-hidden="true"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>
         <div class="sw-pie"><span class="sw-num">${String(i + 1).padStart(2, '0')}</span><a class="sw-nom" href="paquetes.html?p=${p0.id}">${esc(f.n)}</a><span class="sw-eti">${eti}</span></div>
-        ${embs.length ? `<p class="ti-emb sw-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id]}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : '<p class="sw-ver"><a href="paquetes.html?p=' + p0.id + '">Ver el paquete</a></p>'}
+        ${embs.length ? `<p class="ti-emb sw-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id]}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : ''}
       </article>`;
     }).join('');
     // al pasar por un personaje, su ilustración entra encima con un fundido y al salir se desvanece

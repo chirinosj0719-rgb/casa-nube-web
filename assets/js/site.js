@@ -358,3 +358,30 @@
 
   window.CN = { $, $$, io, quieto, flecha, CFG, bucles };
 })();
+
+/* 22/12 (el dueño): el cierre como el "Try this brief" de tasteskill.dev: --p (0 a 1) mientras la pantalla queda fija;
+   --q enfoca la segunda línea y desenfoca la primera; --r muestra los botones al final */
+(() => {
+  const tbs = [...document.querySelectorAll('[data-tb]')];
+  if (!tbs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lim = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const suave = x => x * x * (3 - 2 * x);
+  let pedido = false;
+  const pintar = () => {
+    pedido = false;
+    for (const el of tbs) {
+      const r = el.getBoundingClientRect(), largo = r.height - innerHeight;
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const p = lim(-r.top, -innerHeight * .35, largo);
+      el.style.setProperty('--p', p.toFixed(4));
+      el.style.setProperty('--q', suave(lim(p, .3, .78)).toFixed(4));
+      const rr = suave(lim(p, .8, .97));
+      el.style.setProperty('--r', rr.toFixed(4));
+      el.classList.toggle('lleno', rr > .6);
+    }
+  };
+  addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } }, { passive: true });
+  addEventListener('resize', pintar);
+  pintar();
+})();
+
