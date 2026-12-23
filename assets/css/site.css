@@ -1457,3 +1457,86 @@ body { font-weight: 500; }
 .paq-pj-menu li[aria-selected="true"] { background: var(--noche); color: #fff; }
 .paq-pj-menu li:last-child span { font-weight: 500; }
 
+/* 22/12 (el dueño): inicio más sencillo y profesional */
+.paq-home .ph-cab { grid-template-columns: 1fr; }
+.paq-home h2.ph-grande { font-size: clamp(54px, 8.4vw, 136px); line-height: .94; letter-spacing: -.045em; }
+.paq-home h2.ph-grande em { font-size: 1.04em; letter-spacing: -.02em; }
+/* lo que trae cada paquete: más grande, títulos en Bricolage y descripciones en Instrument Serif */
+.ph-incluye { grid-template-columns: minmax(0, .85fr) minmax(0, 2fr); }
+.ph-incluye h3 { font-size: clamp(40px, 4.2vw, 68px); line-height: .98; }
+.ph-incluye ol { gap: clamp(30px, 3vw, 46px) clamp(30px, 4vw, 70px); }
+.ph-incluye li { gap: 8px; padding-left: 58px; }
+.ph-incluye li::before { width: 40px; height: 40px; top: -4px; font-size: 16px; }
+.ph-incluye li b { font: 700 clamp(23px, 1.9vw, 30px)/1.08 var(--tit); letter-spacing: -.025em; }
+.ph-incluye li span { font: italic 400 clamp(19px, 1.45vw, 23px)/1.3 "Instrument Serif", Georgia, serif; color: #4C5B73; }
+/* dos accesos: Ver temáticas y Arma tu fiesta desde cero */
+.ph-ir { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: clamp(48px, 5vw, 80px); }
+.ph-ir-a { position: relative; display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); min-height: 132px; padding: 20px 24px 20px 20px; border-radius: 28px; color: var(--noche); text-decoration: none; overflow: hidden; transition: transform .5s var(--resorte), box-shadow .4s; }
+.ph-ir-tem { background: var(--noche); color: #fff; box-shadow: 0 26px 50px -28px rgba(19, 40, 74, .7); }
+.ph-ir-cero { background: rgba(255, 255, 255, .72); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 26px 50px -30px rgba(19, 40, 74, .45), inset 0 0 0 1px rgba(255, 255, 255, .8); }
+.ph-ir-a:hover { transform: translateY(-5px); }
+.ph-ir-fotos { position: relative; flex: none; display: flex; }
+.ph-ir-fotos img { width: clamp(84px, 7.4vw, 116px); aspect-ratio: 1; object-fit: cover; border-radius: 22px; background: #fff; box-shadow: 0 12px 24px -14px rgba(0, 0, 0, .5); transition: transform .6s var(--resorte), margin .6s var(--resorte); }
+.ph-ir-tem .ph-ir-fotos img + img { margin-left: clamp(-56px, -4.6vw, -40px); }
+.ph-ir-tem .ph-ir-fotos img:nth-child(1) { rotate: -6deg; }
+.ph-ir-tem .ph-ir-fotos img:nth-child(3) { rotate: 6deg; }
+.ph-ir-tem:hover .ph-ir-fotos img + img { margin-left: clamp(-34px, -2.6vw, -22px); }
+.ph-ir-cero .ph-ir-fotos img { width: clamp(130px, 11vw, 170px); aspect-ratio: 16 / 10; }
+.ph-ir-cero:hover .ph-ir-fotos img { transform: scale(1.05); }
+.ph-ir-txt { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.ph-ir-txt small { font: italic 400 clamp(17px, 1.3vw, 20px)/1.2 "Instrument Serif", Georgia, serif; opacity: .8; }
+.ph-ir-txt b { font: 700 clamp(24px, 2.1vw, 34px)/1.02 var(--tit); letter-spacing: -.03em; }
+.ph-ir-flecha { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--sol); color: var(--noche); transition: transform .5s var(--resorte); }
+.ph-ir-cero .ph-ir-flecha { background: var(--noche); color: #fff; }
+.ph-ir-flecha svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ph-ir-a:hover .ph-ir-flecha { transform: translateX(4px) rotate(-8deg); }
+@media (max-width: 860px) {
+  .ph-ir { grid-template-columns: 1fr; }
+  .ph-ir-a { min-height: 108px; padding: 16px 18px 16px 16px; }
+  .ph-ir-flecha { width: 44px; height: 44px; }
+}
+/* celebraciones: cuatro, la ilustración entera y sin recuadros que cambian de forma */
+.cel-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2vw, 34px); }
+.cel-foto { aspect-ratio: 3 / 2; border-radius: 24px; background: #fff; box-shadow: 0 26px 50px -30px rgba(19, 40, 74, .42); transition: transform .6s var(--resorte), box-shadow .5s; }
+.cel-lista li:nth-child(even) .cel-foto, .cel-lista li:nth-child(even) .cel-foto:hover { transform: none; }
+.cel-lista li:nth-child(even) a > b { margin-top: 0; }
+.cel-lista a:hover .cel-foto { border-radius: 24px; transform: translateY(-6px); box-shadow: 0 34px 60px -30px rgba(19, 40, 74, .5); }
+.cel-lista a:hover .cel-foto img { transform: scale(1.03); }
+@media (max-width: 860px) { .cel-lista li { flex: 0 0 min(78%, 320px); } }
+/* vista 3D del inicio */
+.v3-todo { margin: 18px 0 30px; font: italic 400 clamp(20px, 1.6vw, 25px)/1.3 "Instrument Serif", Georgia, serif; color: var(--noche); }
+
+@media (max-width: 860px) {
+  .ph-incluye { grid-template-columns: 1fr; }
+  .ph-incluye h3 { font-size: clamp(36px, 10vw, 48px); }
+  .ph-incluye li { padding-left: 50px; }
+  .ph-ir-a { gap: 14px; }
+  .ph-ir-fotos img { width: 62px; border-radius: 16px; }
+  .ph-ir-tem .ph-ir-fotos img + img, .ph-ir-tem:hover .ph-ir-fotos img + img { margin-left: -40px; }
+  .ph-ir-cero .ph-ir-fotos img { width: 86px; }
+  .ph-ir-txt small { font-size: 15px; }
+  .ph-ir-txt b { font-size: 22px; }
+}
+
+/* 22/12 (el dueño): en Personalizar, cuántos van a ser es lo primero y se ve grande */
+.est-cuantos { display: flex; align-items: center; gap: 14px clamp(14px, 1.6vw, 26px); margin-left: auto; }
+.est-cuantos p { margin: 0 6px 0 0; font: 700 clamp(17px, 1.25vw, 21px)/1.1 var(--tit); letter-spacing: -.02em; color: var(--noche); }
+.est-cuantos p em { font: italic 400 1.15em/1 "Instrument Serif", Georgia, serif; color: var(--cielo); }
+.est-contador { display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(19, 40, 74, .1); }
+.est-contador button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--noche); color: #fff; font: 600 20px/1 var(--txt); cursor: pointer; transition: transform .2s var(--sal); }
+.est-contador button:hover { transform: scale(1.08); }
+.est-contador label { display: flex; align-items: baseline; gap: 6px; padding: 0 8px; }
+.est-contador input { width: 2.2em; padding: 0; border: 0; background: transparent; font: 700 26px/1 var(--tit); letter-spacing: -.03em; color: var(--noche); text-align: center; -moz-appearance: textfield; }
+.est-contador input::-webkit-outer-spin-button, .est-contador input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.est-contador input:focus { outline: 0; }
+.est-contador span { font-size: 14px; color: var(--gris); }
+/* un paso a la vez: barra de avance en vez de los números */
+.est-pasos { display: block; margin: 0 0 18px; padding: 0; list-style: none; }
+.est-barra { height: 5px; border-radius: 999px; background: rgba(19, 40, 74, .1); overflow: hidden; }
+.est-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cielo), var(--rosa)); transition: width .6s var(--sal); }
+/* pie: qué más necesita tu fiesta y la cotización */
+.est-mas-cosas { display: grid; gap: 2px; margin-right: auto; color: var(--noche); text-decoration: none; }
+.est-mas-cosas span { font: italic 400 19px/1.1 "Instrument Serif", Georgia, serif; color: var(--gris); }
+.est-mas-cosas b { font: 700 18px/1.1 var(--tit); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--sol); }
+.est-mas-cosas:hover b { text-decoration-color: var(--cielo); }
+

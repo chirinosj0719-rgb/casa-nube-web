@@ -1394,20 +1394,7 @@ function iniciar(caja) {
     caja.classList.toggle('acercada', nuevo > 1.01);
     ultimaInteraccion = performance.now() / 1000; pedir();
   }
-  const ndc = e => { const r = lienzo.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
-  lienzo.addEventListener('wheel', e => { e.preventDefault(); acercar(Math.exp(-e.deltaY * .0016), ...ndc(e)); }, { passive: false });
-  lienzo.addEventListener('dblclick', () => acercar(1 / ACERCA_MAX));
-  const dedos = new Map(); let pellizco = 0;
-  lienzo.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') dedos.set(e.pointerId, e); if (dedos.size === 2) { const [a1, b1] = [...dedos.values()]; pellizco = Math.hypot(a1.clientX - b1.clientX, a1.clientY - b1.clientY); arr = null; } });
-  lienzo.addEventListener('pointermove', e => {
-    if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, e);
-    if (dedos.size !== 2 || !pellizco) return;
-    const [a1, b1] = [...dedos.values()], d = Math.hypot(a1.clientX - b1.clientX, a1.clientY - b1.clientY);
-    const [nx, ny] = ndc({ clientX: (a1.clientX + b1.clientX) / 2, clientY: (a1.clientY + b1.clientY) / 2 });
-    acercar(d / pellizco, nx, ny); pellizco = d; arr = null;
-  });
-  const soltarDedo = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = 0; };
-  lienzo.addEventListener('pointerup', soltarDedo); lienzo.addEventListener('pointercancel', soltarDedo);
+  // 22/12 (el dueño: "que solo se pueda hacer zoom con el más y el menos"): sin rueda, sin pellizco y sin doble clic
   const lupa = document.createElement('div'); lupa.className = 'vista-lupa';
   lupa.innerHTML = '<button type="button" data-z="1.6" aria-label="Acercar">+</button><button type="button" data-z="0.625" aria-label="Alejar">−</button><button type="button" data-z="0" aria-label="Ver todo" class="vista-lupa-todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
   lupa.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = +b.dataset.z; acercar(f || 1 / ACERCA_MAX); });

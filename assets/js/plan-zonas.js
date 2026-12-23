@@ -94,7 +94,9 @@
 
     /* 1. Fondo: torta | escenario | música (z = 0 es el borde de atrás) */
     const figuras = SHOW.filter(t);
-    const esc = figuras.length ? obj('escenario', { figuras }, figuras.length >= 3 ? MED.escenarioG : MED.escenario) : null;
+    // 22/12: el escenario se elige: con el telón de la temática, tarima sencilla o sin escenario
+    const vEsc = cu.escenario && cu.escenario.var;
+    const esc = figuras.length && vEsc !== 'sin' ? obj('escenario', { figuras }, figuras.length >= 3 ? MED.escenarioG : MED.escenario) : null;
     const lineas = l => (l && l.filter(Boolean).length ? l.filter(Boolean) : null);
     const saludo = lineas((cu.mesatorta && cu.mesatorta.lineas) || (e.evento === 'cumple' ? ['Feliz cumpleaños', e.nombreNino || ''] : null));
     const vt = cu.mesatorta && cu.mesatorta.var && cu.mesatorta.var !== 'clasica' ? cu.mesatorta.var : null;
@@ -111,10 +113,11 @@
     // sin show, la torta va al centro del fondo
     const centro = esc || izq.shift();
     const fondoD = Math.max(centro.m[1], ...izq.map(o => o.m[1]), ...der.map(o => o.m[1]));
-    const zTelon = esc && deco ? MED.telon[1] + .3 : 0;
+    const conTelon = esc && (vEsc ? vEsc === 'telon' : deco);
+    const zTelon = conTelon ? MED.telon[1] + .3 : 0;
     const zF = zTelon + fondoD / 2;
     poner(centro, 0, zTelon + centro.m[1] / 2 + (fondoD - centro.m[1]));
-    if (esc && deco) poner(obj('telon', {}, [esc.m[0] + .8, MED.telon[1]]), 0, MED.telon[1] / 2);
+    if (conTelon) poner(obj('telon', {}, [esc.m[0] + .8, MED.telon[1]]), 0, MED.telon[1] / 2);
     let xi = -centro.m[0] / 2 - GAP; izq.forEach(o => { poner(o, xi - o.m[0] / 2, zF); xi -= o.m[0] + GAP; });
     let xd = centro.m[0] / 2 + GAP; der.forEach(o => { poner(o, xd + o.m[0] / 2, zF); xd += o.m[0] + GAP; });
 
@@ -134,7 +137,7 @@
       else { pw = Math.max(minW, Math.ceil(Math.sqrt(area * 1.3) * 2) / 2); pd = Math.max(3, Math.ceil(area / pw * 2) / 2); }
       pw = +pw.toFixed(2); pd = +pd.toFixed(2);
       poner(obj('pista', { forma, disco: t('minidisco'), robot: t('robotled') }, [pw, pd]), 0, zP + pd / 2);
-      if ((deco || t('lucesdeco')) && !t('toldo')) poner(obj('guirnaldas', { nombre: 'Banderines sobre la pista' }, [pw, pd]), 0, zP + pd / 2);
+      // 22/12 (el dueño: "sin toldo es sin toldo, sin nada"): sin toldo solo queda la pista, sin banderines cruzados
     }
     const extras = ['pinata', 'maquinaburbujas', 'humo', 'confeti'].filter(t);
     const gente = ['munecos', 'princesas', 'heroesvivo', 'figuras', 'fotografo', 'drone'].filter(t);

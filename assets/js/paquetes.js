@@ -318,6 +318,8 @@
     pista: { campo: 'pista', clave: 'forma', n: 'Pista', ops: [['semi', 'Medio círculo'], ['circulo', 'Círculo'], ['trapecio', 'Trapecio'], ['rect', 'Rectángulo']] },
     mesatorta: { campo: 'mesatorta', clave: 'var', n: 'Mesa de la torta', ops: [['clasica', 'Clásica'], ['redonda', 'Panel redondo'], ['organico', 'Nube de globos'], ['flecos', 'Cortina de flecos']], texto: v => v !== 'clasica' },
     entrada: { campo: 'entrada', clave: 'var', n: 'Entrada', ops: [['columnas', 'Columnas de globos'], ['arco', 'Arco de globos'], ['letrero', 'Letrero de bienvenida'], ['marco', 'Marco con globos'], ['sin', 'Sin decoración en la entrada']], texto: v => v === 'letrero' || v === 'marco' },
+    // 22/12 (el dueño: "también elige el escenario")
+    escenario: { campo: 'escenario', clave: 'var', n: 'Escenario', ops: [['telon', 'Con el telón de la temática'], ['tarima', 'Tarima sencilla'], ['sin', 'Sin escenario']] },
     mesaBaja: { campo: 'mesaN', clave: 'var', n: 'Mesas de los chicos', ops: [['cojines', 'Cojines en el piso'], ['puffs', 'Puffs'], ['picnic', 'Bancas de picnic']] },
   };
   const ESTILOS = [['', 'Como la temática'], ['Pastel', 'Pastel'], ['Elegante', 'Elegante'], ['Natural', 'Natural'], ['Minimalista', 'Minimalista']];
@@ -328,6 +330,7 @@
     if (op.campo === 'pista') return plan.forma;
     if (op.campo === 'mesaN') return plan.bancas ? 'picnic' : 'cojines';
     if (op.campo === 'entrada') return E.sel.arco ? 'arco' : 'columnas';
+    if (op.campo === 'escenario') return E.sel.decotematica ? 'telon' : 'tarima';
     return op.ops[0][0];
   }
   const q = new URLSearchParams(location.search);
@@ -489,6 +492,7 @@
   const PASOS = [
     { id: 'toldo', corto: 'Toldo', tit: '¿Qué <em>toldo</em> quieren?', txt: 'Es el techo de la fiesta: da sombra a la pista y a los papás, y se viste con los colores de la temática.', tipo: 'toldo', ver: () => true },
     { id: 'pista', corto: 'Pista', tit: '¿Qué forma tiene la <em>pista</em>?', txt: 'El centro de todo: aquí se baila, se juega y llega el show. Su tamaño crece con el número de niños.', tipo: 'pista', ver: () => plan.pista },
+    { id: 'escenario', corto: 'Escenario', tit: '¿Cómo quieren el <em>escenario</em>?', txt: 'Aquí llega el show: con el telón de la temática detrás, una tarima sencilla o sin escenario.', tipo: 'escenario', ver: () => plan.objetos.some(o => o.tipo === 'escenario') || ((E.custom.escenario || {}).var === 'sin') },
     { id: 'mesatorta', corto: 'Torta', tit: '¿Cómo es la <em>mesa de la torta</em>?', txt: 'El rincón de las fotos. Escriban el saludo y lo ponemos sobre la mesa.', tipo: 'mesatorta', ver: () => plan.objetos.some(o => o.tipo === 'mesatorta') },
     { id: 'entrada', corto: 'Entrada', tit: '¿Cómo los reciben en la <em>entrada</em>?', txt: 'La primera foto de la fiesta: así reciben a cada invitado.', tipo: 'entrada', ver: () => true },
     { id: 'mesaBaja', corto: 'Mesas', tit: '¿Dónde se sientan <em>los chicos</em>?', txt: 'Entre juego y juego nunca se sientan todos a la vez: ponemos asientos para la mitad de los niños.', tipo: 'mesaBaja', ver: () => plan.objetos.some(o => o.tipo === 'mesaBaja') },
@@ -521,7 +525,6 @@
     document.dispatchEvent(new CustomEvent('cn:estudio', { detail: window.CN_ESTUDIO }));
     const movidas = Object.keys(E.custom.mover).length;
     $('[data-est-wa]', est).href = wa(mensaje(P, E, plan, [...cambios(), movidas ? `• Moví ${movidas} ${movidas === 1 ? 'pieza' : 'piezas'} en el plano` : '', `• Incluye: ${incluye(P, E).map(x => x.tit.toLowerCase()).join(', ')}`].filter(Boolean)));
-    $('[data-est-cifras]', est).textContent = `${datos(E)} · unos ${plan.area > 300 ? Math.round(plan.area / 50) * 50 : Math.round(plan.area / 10) * 10}\u00a0m²`;
     // v13: la vista previa recuerda al personaje con sus colores y un emblema; se explica una vez, sin prometer el logo
     const nota = $('[data-est-nota]', est);
     if (nota) { const quien = P.fam.personajes ? E.pj : ''; nota.hidden = !quien; if (quien) nota.textContent = `La vista previa de ${quien} usa sus colores y un emblema que lo recuerda. En la fiesta, la decoración va con el personaje.`; }
@@ -553,7 +556,8 @@
     const pasos = visibles(); paso = Math.max(0, Math.min(paso, pasos.length - 1));
     const p = pasos[paso], ult = paso === pasos.length - 1;
     est.dataset.paso = p.id;
-    $('[data-est-pasos]', est).innerHTML = pasos.map((x, i) => `<li><button type="button" data-ir="${i}" title="${x.corto}" aria-current="${i === paso ? 'step' : 'false'}"${i < paso ? ' class="hecho"' : ''}><b>${i + 1}</b><span>${x.corto}</span></button></li>`).join('');
+    // 22/12 (el dueño): un paso a la vez, empezando por el toldo; en vez de la fila de números, una barra de avance
+    $('[data-est-pasos]', est).innerHTML = `<li class="est-barra" aria-hidden="true"><i style="width:${((paso + 1) / pasos.length * 100).toFixed(1)}%"></i></li>`;
     const fi = $('.est-ficha', est); if (fi.dataset.paso !== p.id) { fi.dataset.paso = p.id; fi.classList.remove('entra'); void fi.offsetWidth; fi.classList.add('entra'); }
     $('[data-ficha-num]', est).textContent = ult ? `Último paso` : `Paso ${paso + 1} de ${pasos.length}`;
     $('[data-ficha-tit]', est).innerHTML = p.tit;
@@ -610,13 +614,11 @@
   $('[data-est-pasos]', est).addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; paso = +b.dataset.ir; elegido = null; ficha(); });
   $('[data-est-sig]', est).addEventListener('click', () => { paso++; elegido = null; ficha(); $('.est-ficha', est).scrollTop = 0; });
   $('[data-est-atras]', est).addEventListener('click', () => { paso--; elegido = null; ficha(); });
-  let tNom = 0;
-  $('[data-est-nombre]', est).addEventListener('input', e => { clearTimeout(tNom); tNom = setTimeout(() => { E.nombreNino = e.target.value.trim().slice(0, 24); emitir(); marcar(); }, 450); });
+  $$('[data-est-mas]', est).forEach(b => b.addEventListener('click', () => { const inp = $(`[data-est-num="${b.dataset.estMas}"]`, est); inp.value = Math.round(((+inp.value || 0) + +b.dataset.d) / 5) * 5; inp.dispatchEvent(new Event('change')); }));
   $$('[data-est-num]', est).forEach(inp => inp.addEventListener('change', () => { const k = inp.dataset.estNum, v = Math.max(k === 'ninos' ? 5 : 0, Math.min(200, Math.round(+inp.value || 0))); inp.value = v; E[k] = v; E.custom.mover = {}; emitir(); ficha(); }));
 
   $('[data-est-fam]', est).textContent = E.famN;
   $('[data-est-tit]', est).textContent = E.pj || E.famN;
-  $('[data-est-nombre]', est).closest('label').hidden = E.evento !== 'cumple';
   $$('[data-est-num]', est).forEach(inp => { inp.value = E[inp.dataset.estNum]; });
   $('[data-est-volver]', est).href = `paquetes.html?p=${P.id}&t=${E.talla}`;
   document.title = `Personalizar ${E.famN}${E.pj ? ' · ' + E.pj : ''} · Casa Nube`;

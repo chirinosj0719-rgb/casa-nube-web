@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=909d010a">
+<link rel="stylesheet" href="assets/css/site.css?v=8b240caf">
 </head>
 <body>
 
@@ -57,9 +57,12 @@
   <header class="est-cab vidrio" data-vidrio="30">
    <a class="est-volver" data-est-volver href="paquetes.html" aria-label="Volver al paquete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a>
    <div class="est-nom"><p data-est-fam></p><h1 id="estTit" data-est-tit>Tu paquete</h1></div>
-   <label class="est-campo"><span>Cumpleañero</span><input data-est-nombre maxlength="24" autocomplete="off" placeholder="Nombre"></label>
-   <label class="est-campo est-num"><span>Niños</span><input type="number" inputmode="numeric" min="5" max="200" data-est-num="ninos"></label>
-   <label class="est-campo est-num"><span>Adultos</span><input type="number" inputmode="numeric" min="0" max="200" data-est-num="adultos"></label>
+   <!-- 22/12 (el dueño): cuántos niños y adultos, grande y lo primero que se ve; sin el campo del cumpleañero -->
+   <div class="est-cuantos">
+    <p>¿Más o menos cuántos <em>van a ser?</em></p>
+    <div class="est-contador"><button type="button" data-est-mas="ninos" data-d="-5" aria-label="Menos niños">−</button><label><input type="number" inputmode="numeric" min="5" max="200" data-est-num="ninos" aria-label="Niños"><span>niños</span></label><button type="button" data-est-mas="ninos" data-d="5" aria-label="Más niños">+</button></div>
+    <div class="est-contador"><button type="button" data-est-mas="adultos" data-d="-5" aria-label="Menos adultos">−</button><label><input type="number" inputmode="numeric" min="0" max="200" data-est-num="adultos" aria-label="Adultos"><span>adultos</span></label><button type="button" data-est-mas="adultos" data-d="5" aria-label="Más adultos">+</button></div>
+   </div>
   </header>
   <!-- v12 (17/12): por pasos, como fichas. Una pregunta por ficha (primero el toldo); en las de juegos, show, carritos y comida
        se agrega o se quita lo que sea; en la última se ven todas las piezas y se mueven en el plano. -->
@@ -84,10 +87,9 @@
    </div>
   </aside>
   <footer class="est-pie">
-   <p class="est-cifras" data-est-cifras></p>
-   <p class="est-precio-wa">El precio te lo damos por WhatsApp, según lo que elijas.</p>
+   <a class="est-mas-cosas" href="cotiza.html" target="_blank" rel="noopener"><span>¿Qué más necesita tu fiesta?</span><b>Agrégalo aquí</b></a>
+   <p class="est-precio-wa">Continuemos con una cotización para tu fiesta.</p>
    <a class="btn btn-tinta" data-est-wa href="https://wa.me/51966980388" target="_blank" rel="noopener">Reservar por WhatsApp</a>
-   <a class="btn btn-claro" href="cotiza.html" target="_blank" rel="noopener">Agregar más cosas</a>
   </footer>
  </section>
 
@@ -111,19 +113,19 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script type="module">if (!matchMedia('(max-width: 860px)').matches) import('./assets/js/vista3d.js?v=909d010a');</script>
-<script src="assets/js/config.js?v=909d010a"></script>
-<script src="assets/js/confeti.js?v=909d010a"></script>
-<script src="assets/js/temas.js?v=909d010a"></script>
-<script src="assets/js/inflables.js?v=909d010a"></script>
-<script src="assets/js/catalogo.js?v=909d010a"></script>
-<script src="assets/js/plan-fiesta.js?v=909d010a"></script>
-<script src="assets/js/plan-zonas.js?v=909d010a"></script>
-<script src="assets/js/paquetes-material.js?v=909d010a"></script>
-<script src="assets/js/paquetes.js?v=909d010a"></script>
-<script src="assets/js/site.js?v=909d010a"></script>
-<script src="assets/js/burbujas.js?v=909d010a"></script>
-<script src="assets/js/toldo.js?v=909d010a"></script>
+<script type="module">if (!matchMedia('(max-width: 860px)').matches) import('./assets/js/vista3d.js?v=8b240caf');</script>
+<script src="assets/js/config.js?v=8b240caf"></script>
+<script src="assets/js/confeti.js?v=8b240caf"></script>
+<script src="assets/js/temas.js?v=8b240caf"></script>
+<script src="assets/js/inflables.js?v=8b240caf"></script>
+<script src="assets/js/catalogo.js?v=8b240caf"></script>
+<script src="assets/js/plan-fiesta.js?v=8b240caf"></script>
+<script src="assets/js/plan-zonas.js?v=8b240caf"></script>
+<script src="assets/js/paquetes-material.js?v=8b240caf"></script>
+<script src="assets/js/paquetes.js?v=8b240caf"></script>
+<script src="assets/js/site.js?v=8b240caf"></script>
+<script src="assets/js/burbujas.js?v=8b240caf"></script>
+<script src="assets/js/toldo.js?v=8b240caf"></script>
 </body>
 </html>
 
