@@ -1547,3 +1547,6 @@ body { font-weight: 500; }
 /* con el desenfoque, las palabras del título principal no se recortan: suben menos y aparecen */
 .js :is(.portada-tit, .cab-foto h1, .cab-cielo h1, .cab-plana h1).palabras .w { overflow: visible; }
 .js :is(.portada-tit, .cab-foto h1, .cab-cielo h1, .cab-plana h1).palabras .w > span { transform: translateY(35%); }
+/* el título principal más grande ya no tapa los botones de la portada */
+.portada .portada-tit { font-size: clamp(52px, 13.8vw, 214px); padding-bottom: .08em; }
+.portada-fila { row-gap: clamp(30px, 4vh, 56px); }
