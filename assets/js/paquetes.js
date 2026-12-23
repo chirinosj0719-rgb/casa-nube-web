@@ -179,75 +179,44 @@
   // 18/12: las ilustraciones nuevas (ChatGPT, MATERIAL/10 ChatGPT/3 Resultados) van fijas; los bucles de las viejas se quitaron
   const CON_VIDEO = new Set();
   const pal3 = c => (c || []).slice(0, 3).join(',');
-  const fila = (f, g, i) => {
-    const subs = PAQ.filter(x => x.fam === f && (g === 'celebra' || x.para === g || x.todo));
-    if (!subs.some(x => !x.todo)) return '';
-    // v17 (17/12, el dueño: "pon todo"): en Niño y Niña también salen los personajes que son para todos
-    const todosLos = g === 'celebra' || g === 'todos' ? subs : PAQ.filter(x => x.fam === f && (x.para === g || x.para === 'todos') && !x.todo);
-    const foto = (f.id === 'heroes' && g === 'nina' ? 'heroinas' : ILUS_TEMA[f.id]) || '';
-    // v16 (17/12, el dueño): en vez de la lista de nombres, unos pocos íconos propios (emblemas.js); al pasar por uno
-    // la foto cambia a la escena de ese personaje (si tiene) y el fondo toma sus colores
-    const EM = window.CN_EMBLEMAS || {}, embs = todosLos.filter(x => !x.todo && EM[x.id]);
-    const iconos = embs.length ? `<p class="ti-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id] || ''}" data-c="${pal3(x.E.colores)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : '';
-    return `<article class="tarj-tema ti" id="${f.id}-${g}" data-img="${foto}" data-c="${pal3(subs[0].E.colores)}">
-      ${foto ? `<a class="ti-foto" href="paquetes.html?p=${subs[0].id}" tabindex="-1" aria-hidden="true" style="--giro:${i % 2 ? 2.2 : -2.4}deg"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>` : '<span class="ti-foto"></span>'}
-      <a class="ti-nom" href="paquetes.html?p=${subs[0].id}">${esc(nomFam(f, g))}</a>
-      <div class="ti-meta">${iconos || `<span class="tt-ed"><span class="tt-pal" aria-hidden="true">${(subs[0].E.colores || []).slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('')}</span></span>`}
-        <p class="tt-ir"><a href="paquetes.html?p=${subs[0].id}">Ver el paquete</a><a href="personalizar.html?p=${subs[0].id}">Verla en 3D</a></p></div></article>`;
-  };
+  // 22/12 (el dueño): Temáticas como el "Selected Work" de fraxbit.com: una galería escalonada, cada temática una sola vez
+  // (antes se repetía en Niño, Niña y Para todos), con número, nombre y para quién es. Solo los personajes que ya tienen
+  // ilustración; al pasar por uno, su ilustración entra con un fundido. Primera comunión espera su ilustración.
   $$('[data-temas-paq]').forEach(el => {
-    const cumple = FAM.filter(f => !f.evento || f.evento === 'promo'), otras = FAM.filter(f => f.evento && f.evento !== 'promo');
-    const grupo = (g, tit, lista) => `<div class="tem-grupo" data-para="${g}" id="para-${g}">
-      <h3 class="tem-para">${tit}</h3>
-      <div class="ti-lista"><div class="ti-aura" aria-hidden="true"></div>${lista.map((f, i) => fila(f, g, i)).join('')}</div></div>`;
-    el.innerHTML = GRUPOS.map(([g, , tit]) => grupo(g, tit, cumple)).join('') + grupo('celebra', 'Eventos <em>de la familia</em>', otras);
-    const quieto = /[?&]estatico/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    $$('.ti-lista', el).forEach(lista => {
-      const aura = $('.ti-aura', lista);
-      const teñir = (c, t) => { const [a1, a2, a3] = (c || '').split(','); if (!a1) return; if (t) aura.style.setProperty('--y', (t.offsetTop + t.offsetHeight / 2) + 'px'); aura.style.setProperty('--a1', a1); aura.style.setProperty('--a2', a2 || a1); aura.style.setProperty('--a3', a3 || a2 || a1); aura.classList.add('on'); };
-      // 18/12 (el dueño: "la foto cambia de manera muy intensa"): la ilustración del personaje entra encima con un fundido
-      // suave y al salir se desvanece; solo se usan las ilustraciones nuevas (los personajes sin la suya solo tiñen el fondo)
-      const miniatura = (t, k) => {
-        const fo = $('.ti-foto', t); if (!fo || !$('img', fo)) return;
-        let capas = $$('.ti-capa', fo);
-        if (!capas.length) capas = [0, 1].map(() => { const c = document.createElement('img'); c.className = 'ti-capa'; c.alt = ''; c.decoding = 'async'; fo.appendChild(c); return c; });
-        const ver = capas.find(c => c.classList.contains('ver'));
-        if (!k || k === t.dataset.img) { capas.forEach(c => c.classList.toggle('ver', false)); fo.dataset.k = ''; return; }
-        if (fo.dataset.k === k) return; fo.dataset.k = k;
-        const nueva = capas.find(c => c !== ver) || capas[0], src = ILUS(k);
-        const poner = () => { if (fo.dataset.k !== k) return; fo.appendChild(nueva); requestAnimationFrame(() => nueva.classList.add('ver')); if (ver) setTimeout(() => { if (fo.dataset.k === k) ver.classList.toggle('ver', false); }, 420); };
-        if (nueva.getAttribute('src') === src && nueva.complete) poner(); else { nueva.onload = poner; nueva.src = src; }
-      };
-      $$('.ti-emb a', lista).forEach(a => {
-        const entra = () => { const t = a.closest('.ti'); teñir(a.dataset.c, t); miniatura(t, a.dataset.img || t.dataset.img); a.classList.add('on'); };
-        const sale = () => { const t = a.closest('.ti'); teñir(t.dataset.c); miniatura(t, ''); a.classList.remove('on'); };
-        a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && puntero) entra(); });
-        a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && puntero) sale(); });
-        a.addEventListener('focus', entra); a.addEventListener('blur', sale);
-      });
-      $$('.ti', lista).forEach(t => t.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'mouse' || !puntero) return;
-        teñir(t.dataset.c, t);
-        // la primera vez que el cursor llega a una temática suelta un poco de confeti
-        if (quieto || t.dataset.reventada || !window.CNConfeti) return;
-        t.dataset.reventada = '1';
-        const f = $('.ti-foto', t) || $('.ti-nom', t), r = f.getBoundingClientRect();
-        CNConfeti.lanzar(r.left + r.width * .7, r.top + r.height * .3, { n: 12, fuerza: .28, abre: Math.PI * 2 });
-      }));
-      lista.addEventListener('pointerleave', () => aura.classList.remove('on'));
+    const EM = window.CN_EMBLEMAS || {};
+    const lista = FAM.filter(f => ILUS_TEMA[f.id] && f.id !== 'comunion');
+    el.innerHTML = lista.map((f, i) => {
+      const subs = PAQ.filter(x => x.fam === f && !x.todo), p0 = subs[0] || PAQ.find(x => x.fam === f);
+      if (!p0) return '';
+      const para = new Set(subs.map(x => x.para));
+      const eti = f.evento && f.evento !== 'promo' ? 'Evento de familia'
+        : para.has('todos') || (para.has('nino') && para.has('nina')) ? 'Para todos' : para.has('nina') ? 'Para niñas' : 'Para niños';
+      const embs = subs.filter(x => EM[x.id] && ILUS_SUB[x.id]);
+      const foto = ILUS_TEMA[f.id];
+      return `<article class="sw" data-img="${foto}">
+        <a class="sw-foto" href="paquetes.html?p=${p0.id}" tabindex="-1" aria-hidden="true"><img src="${ILUS(foto)}" alt="" loading="lazy" decoding="async" width="1000" height="667"></a>
+        <div class="sw-pie"><span class="sw-num">${String(i + 1).padStart(2, '0')}</span><a class="sw-nom" href="paquetes.html?p=${p0.id}">${esc(f.n)}</a><span class="sw-eti">${eti}</span></div>
+        ${embs.length ? `<p class="ti-emb sw-emb">${embs.map(x => `<a href="paquetes.html?p=${x.id}" data-img="${ILUS_SUB[x.id]}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}">${EM[x.id]}</a>`).join('')}</p>` : '<p class="sw-ver"><a href="paquetes.html?p=' + p0.id + '">Ver el paquete</a></p>'}
+      </article>`;
+    }).join('');
+    // al pasar por un personaje, su ilustración entra encima con un fundido y al salir se desvanece
+    const cambiar = (art, k) => {
+      const fo = $('.sw-foto', art);
+      let capa = $('.sw-capa', fo);
+      if (!k) { if (capa) capa.classList.remove('ver'); return; }
+      if (!capa) { capa = document.createElement('img'); capa.className = 'sw-capa'; capa.alt = ''; fo.appendChild(capa); }
+      const src = ILUS(k);
+      if (capa.getAttribute('src') === src && capa.complete) { capa.classList.add('ver'); return; }
+      capa.classList.remove('ver'); capa.onload = () => capa.classList.add('ver'); capa.src = src;
+    };
+    $$('.sw-emb a', el).forEach(a => {
+      const art = a.closest('.sw');
+      const entra = () => { cambiar(art, a.dataset.img); a.classList.add('on'); };
+      const sale = () => { cambiar(art, ''); a.classList.remove('on'); };
+      a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') entra(); });
+      a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') sale(); });
+      a.addEventListener('focus', entra); a.addEventListener('blur', sale);
     });
-    // v16: cada foto trae su bucle animado de 3 s (site.js, CN.bucles); al pasar por un ícono, miniatura() le cambia el video
-    if (window.CN && CN.bucles) CN.bucles(el);
-  });
-  // "Y muchas más": las ideas de catalogo.js que todavía no son una temática con paquete, en una sola frase
-  $$('[data-mas-ideas]').forEach(el => {
-    if (!window.CATALOGO) return;
-    const ya = new Set(PAQ.flatMap(p => [p.fam.n, p.n]).map(s => s.toLowerCase()));
-    const ev = { baby: '&evento=baby', bautizo: '&evento=bautizo', comunion: '&evento=comunion' };
-    const l = Object.entries(CATALOGO.ideas).flatMap(([g, xs]) => xs.filter(([n]) => !ya.has(n.toLowerCase())).map(([n]) => [n, g]));
-    el.innerHTML = l.map(([n, g], i) => `<a href="cotiza.html?tema=${encodeURIComponent(n)}${ev[g] || ''}" target="_blank" rel="noopener">${esc(i ? n.charAt(0).toLowerCase() + n.slice(1) : n)}</a>`).join(', ')
-      + ` o <a href="cotiza.html" target="_blank" rel="noopener">la que ustedes imaginen</a>.`;
   });
 
   if (!window.PLAN_ZONAS || !window.PLAN_FIESTA || !window.CATALOGO) return;
@@ -394,7 +363,16 @@
       // v18 (17/12, el dueño): una tarjeta por temática (ilustración y nombre), sin la lista de nombres amontonada
       famsEl.innerHTML = famsDe(G).map(f => { const k = ilusFam(f); return `<button type="button" class="paq-card" data-fam="${f.id}" aria-pressed="false"><span class="paq-card-img ti-foto"><img src="${ILUS(k)}" alt="" loading="lazy" width="1000" height="667"></span><b>${esc(nomFam(f, G))}</b></button>`; }).join('');
       if (window.CN && CN.bucles) CN.bucles(famsEl);
+      columnas();
     };
+    // 22/12 (el dueño: "que no hayan huecos"): se eligen las columnas que dejan la última fila llena o casi llena
+    const columnas = () => {
+      const n = famsEl.children.length, w = innerWidth;
+      const ops = w > 1180 ? [5, 4, 6] : w > 860 ? [4, 3] : [2];
+      const c = ops.find(k => n % k === 0) || ops.reduce((m, k) => (n % k) / k > (n % m) / m ? k : m, ops[0]);
+      famsEl.style.setProperty('--cols', c);
+    };
+    addEventListener('resize', columnas);
     // 18/12 (el dueño: "que no puedas escribir, sino que ahí ya te salga Toy Story, Peter Pan, Shrek"): el personaje se
     // elige de una lista con su ícono; el paquete es el mismo, solo cambian los colores y la decoración
     const EMB = id => (window.CN_EMBLEMAS || {})[id] || '';
