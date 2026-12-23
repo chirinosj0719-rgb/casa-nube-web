@@ -26,7 +26,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/BricolageGrotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* transición en burbuja: la página nueva crece desde donde se tocó (site.js guarda el punto) */try{var v=sessionStorage.getItem('cn-vt');if(v){sessionStorage.removeItem('cn-vt');v=JSON.parse(v);document.documentElement.style.setProperty('--vt-x',v[0]+'px');document.documentElement.style.setProperty('--vt-y',v[1]+'px')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=8b240caf">
+<link rel="stylesheet" href="assets/css/site.css?v=8615a6d0">
 </head>
 <body>
 
@@ -115,16 +115,15 @@
  </section>
 
  <!-- Celebraciones (v13): salieron de la portada; cada una con su ilustración 3D y su paquete -->
+ <!-- Celebraciones (22/12, el dueño): distinta de los paquetes; fotos reales (no ilustraciones), pegadas y a todo lo ancho -->
  <section class="sec cel-home">
-  <div class="c">
-   <div class="sec-cab"><h2 class="reveal">Una fiesta para cada <em>celebración.</em></h2></div>
-   <ul class="cel-lista">
-    <li class="reveal"><a href="paquetes.html"><span class="cel-foto"><img src="assets/img/temas3d/heroes-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><b>Cumpleaños</b><span>Del primer añito a los 13: show, juegos y la temática que elijan.</span></a></li>
-    <li class="reveal" style="--d:1"><a href="paquetes.html?p=baby"><span class="cel-foto"><img src="assets/img/temas3d/baby-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><b>Baby shower</b><span>Mesa de dulces, buffet para los invitados y sala lounge.</span></a></li>
-    <li class="reveal" style="--d:2"><a href="paquetes.html?p=revelacion"><span class="cel-foto"><img src="assets/img/temas3d/revelacion-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><b>Revelación de género</b><span>La sorpresa preparada para que toda la familia la viva junta.</span></a></li>
-    <li class="reveal" style="--d:3"><a href="paquetes.html?p=bautizo"><span class="cel-foto"><img src="assets/img/temas3d/bautizo-c.jpg" alt="" loading="lazy" width="1000" height="667"></span><b>Bautizo</b><span>Una celebración serena, con buffet, mesa de dulces y decoración suave.</span></a></li>
-   </ul>
-  </div>
+  <div class="c"><h2 class="reveal">Una fiesta para cada <em>celebración.</em></h2></div>
+  <ul class="cel-tira">
+   <li class="reveal"><a href="paquetes.html"><img src="assets/img/fotos/cumple-jardin.jpg" srcset="assets/img/fotos/cumple-jardin-c.jpg 1000w, assets/img/fotos/cumple-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 80vw, 25vw" alt="Niño feliz con su escarapela de cumpleaños en una fiesta en el jardín" loading="lazy" style="object-position: 52% 30%"><span class="cel-txt"><b>Cumpleaños</b><span>Del primer añito a los 13: show, juegos y la temática que elijan.</span></span></a></li>
+   <li class="reveal" style="--d:1"><a href="paquetes.html?p=baby"><img src="assets/img/fotos/baby.jpg" srcset="assets/img/fotos/baby-c.jpg 1000w, assets/img/fotos/baby.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 80vw, 25vw" alt="Letras luminosas BABY entre arcos de globos celestes, rosados y dorados" loading="lazy"><span class="cel-txt"><b>Baby shower</b><span>Mesa de dulces, buffet para los invitados y sala lounge.</span></span></a></li>
+   <li class="reveal" style="--d:2"><a href="paquetes.html?p=revelacion"><img src="assets/img/fotos/revelacion.jpg" srcset="assets/img/fotos/revelacion-c.jpg 800w, assets/img/fotos/revelacion.jpg 1600w" width="1600" height="2000" decoding="async" sizes="(max-width: 860px) 80vw, 25vw" alt="Pareja en su revelación de género, con globos celestes y rosados y humo de colores" loading="lazy" style="object-position: 50% 30%"><span class="cel-txt"><b>Revelación de género</b><span>La sorpresa preparada para que toda la familia la viva junta.</span></span></a></li>
+   <li class="reveal" style="--d:3"><a href="paquetes.html?p=bautizo"><img src="assets/img/fotos/bebe-burbujas.jpg" srcset="assets/img/fotos/bebe-burbujas-c.jpg 800w, assets/img/fotos/bebe-burbujas.jpg 1300w" width="1300" height="1712" decoding="async" sizes="(max-width: 860px) 80vw, 25vw" alt="Bebé sentado en el pasto entre burbujas de jabón" loading="lazy"><span class="cel-txt"><b>Bautizo</b><span>Una celebración serena, con buffet, mesa de dulces y decoración suave.</span></span></a></li>
+  </ul>
  </section>
 
  <!-- Vista 3D (v13): la página enseña la herramienta de Personalizar con una captura real de la escena -->
@@ -132,11 +131,12 @@
   <div class="c v3-in">
    <div class="v3-txt">
     <h2 class="reveal">Una primera vista <em>a tu evento.</em></h2>
-    <p class="lead reveal" style="--d:1">Aquí armamos tu fiesta pieza por pieza: el toldo, los inflables, el escenario, las mesas y el espacio, a tu gusto. Tu temática, tu fiesta.</p>
-    <p class="v3-todo reveal" style="--d:2">Todo es personalizable: cada pieza, cada color y cada detalle.</p>
+    <p class="v3-lead reveal" style="--d:1"><b>Aquí armamos tu fiesta pieza por pieza.</b> El toldo, los inflables, el escenario, las mesas y el espacio, a tu gusto: tu temática, tu fiesta.</p>
+    <p class="v3-todo reveal" style="--d:2">+ Todo es personalizable</p>
     <div class="acciones reveal" style="--d:3"><a class="btn btn-tinta btn-l" href="personalizar.html">Probar la vista 3D <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
    </div>
-   <figure class="v3-foto reveal" style="--d:1"><img src="assets/img/vista3d-inicio.jpg" alt="Vista 3D de una fiesta armada en Personalizar: toldo, inflables, escenario, mesas y carritos" loading="lazy" width="1600" height="1000"></figure>
+   <!-- 22/12 (el dueño): la vista previa del paquete de Spider-Man ya armado; se puede girar, pero no se personaliza nada -->
+   <div class="v3-vista reveal" style="--d:1"><div class="vista3d" data-vista3d data-evento="cn:inicio" data-global="CN_INICIO" data-controles="no" aria-label="Vista previa 3D del paquete de Spider-Man"><p class="vista-carga">Armando la vista previa…</p></div></div>
   </div>
  </section>
 
@@ -164,25 +164,6 @@
     <figure class="mo-media"><img src="assets/img/fotos/primer-anito.jpg" srcset="assets/img/fotos/primer-anito-c.jpg 1000w, assets/img/fotos/primer-anito.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 24vw" alt="Bebé probando su torta de primer añito" loading="lazy"></figure>
     <figure class="mo-alta3"><img src="assets/img/fotos/cumple-jardin.jpg" srcset="assets/img/fotos/cumple-jardin-c.jpg 1000w, assets/img/fotos/cumple-jardin.jpg 2000w" width="2000" height="1333" decoding="async" sizes="(max-width: 860px) 50vw, 16vw" alt="Niño con una escarapela de cumpleaños jugando en el jardín" loading="lazy" style="object-position: 72% 50%"></figure>
    </div>
-  </div>
- </section>
-
- <!-- Un día de fiesta (v13): el horario de ejemplo de 04_operaciones/como_armar_una_fiesta.md, sección 4, sin lo interno -->
- <section class="sec dia-home">
-  <div class="c">
-   <div class="sec-cab"><h2 class="reveal">Un día de fiesta, <em>hora por hora.</em></h2><p class="lead reveal" style="--d:1">Un ejemplo de cuatro horas para niños de 3 a 5 años. La familia elige la hora de inicio y el coordinador arma el cronograma.</p></div>
-   <ol class="dia-linea">
-    <li class="dia-tit" aria-hidden="true"><time>Hora</time><b>Momento</b><span>Qué pasa</span></li>
-    <li class="dia-antes"><time>9:30 a. m.</time><b>Montaje</b><span>El coordinador llega primero. El equipo arma el toldo, los juegos, la decoración y el sonido.</span></li>
-    <li><time>1:00</time><b>Llegan los invitados</b><span>Juegos libres y carritos abiertos.</span></li>
-    <li><time>1:45</time><b>Juegos y concursos</b><span>Con las animadoras.</span></li>
-    <li><time>2:30</time><b>El show</b><span>Mago, títeres o burbujas.</span></li>
-    <li><time>3:00</time><b>Comida</b><span>Para los niños y los papás.</span></li>
-    <li><time>3:30</time><b>Hora loca</b><span>Todos a la pista.</span></li>
-    <li><time>4:00</time><b>Torta y piñata</b><span>El cumpleaños feliz.</span></li>
-    <li><time>4:30</time><b>Sorpresas</b><span>Juegos libres y despedida.</span></li>
-    <li class="dia-fin"><time>5:00</time><b>Fin de la fiesta</b><span>Desmontamos y limpiamos. Ustedes solo se despiden.</span></li>
-   </ol>
   </div>
  </section>
 
@@ -243,10 +224,10 @@
       Andrea Salazar NO son clientes reales: se cambian por nombres y textos reales (con permiso) antes del lanzamiento. -->
  <section class="sec citas-sec">
   <div class="c">
-   <h2 class="reveal" style="margin-bottom:clamp(44px,5vw,84px)">Lo que dicen las familias.</h2>
+   <h2 class="reveal" style="margin-bottom:clamp(44px,5vw,84px)">Referencias de nuestros <em>clientes.</em></h2>
    <div class="citas">
     <figure class="reveal"><span class="estrellas" role="img" aria-label="5 de 5"><i></i><i></i><i></i><i></i><i></i></span><blockquote>"Muy linda la fiesta. Alessia se divirtió muchísimo con su fiesta de princesas. Unos cracks: la producción, impecable."</blockquote><figcaption><b>Anelis Bustamante</b>Fiesta de princesas</figcaption></figure>
-    <figure class="reveal" style="--d:1"><span class="estrellas" role="img" aria-label="5 de 5"><i></i><i></i><i></i><i></i><i></i></span><blockquote>"La fiesta de fútbol de Mateo fue un golazo. Cancha, árbitro y medallas para todos. Los chicos no se querían ir."</blockquote><figcaption><b>Gisela Ramírez</b>Fiesta de fútbol</figcaption></figure>
+    <figure class="reveal" style="--d:1"><span class="estrellas" role="img" aria-label="5 de 5"><i></i><i></i><i></i><i></i><i></i></span><blockquote>"La fiesta de fútbol de Mateo salió increíble: cancha, profesores de fútbol con experiencia y medallas para todos los chicos. Ninguno quería dejar de jugar."</blockquote><figcaption><b>Gisela Ramírez</b>Fiesta de fútbol</figcaption></figure>
     <figure class="reveal" style="--d:2"><span class="estrellas" role="img" aria-label="5 de 5"><i></i><i></i><i></i><i></i><i></i></span><blockquote>"Nuestro baby shower quedó precioso. Nos olvidamos de todo y solo disfrutamos con la familia. Súper recomendados."</blockquote><figcaption><b>Andrea Salazar</b>Baby shower</figcaption></figure>
    </div>
   </div>
@@ -257,11 +238,11 @@
   <div class="c faq-in">
    <div class="faq-cab"><h2 class="reveal">Lo que más nos <em>preguntan.</em></h2><a class="enlace-flecha" href="preguntas.html">Ver todas las preguntas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
    <div class="faq">
-    <details><summary>¿Dónde se realiza la fiesta?<i></i></summary><p>En casa, jardín, terraza o local privado. Si aún no tienes un espacio, Casa Nube puede ayudarte a conseguir el lugar ideal para tu celebración, incluyendo casas, jardines para eventos, clubes y casas de campo.</p></details>
-    <details><summary>¿Cuántos invitados pueden asistir?<i></i></summary><p>De 20 a 150 personas, solo niños o con los padres. En <a href="paquetes.html">Paquetes</a> se ve cómo queda cada tamaño.</p></details>
-    <details><summary>¿Quién se encarga de la comida?<i></i></summary><p>Casa Nube. Lo que se les antoje: sanguchitos, hot dogs, carritos de canchita o churros, la torta, alfajores, galletas, gomitas, chocolates y más. Nosotros lo conseguimos.</p></details>
-    <details><summary>¿Cómo se reserva?<i></i></summary><p>Todo por WhatsApp. La fecha se separa con el 50 % del costo total.</p></details>
-    <details><summary>¿Cuándo se paga el resto?<i></i></summary><p>El día de la fiesta, cuando llegamos y ya está todo instalado, antes de que empiece. No al final.</p></details>
+    <details><summary>¿Dónde trabajan?<i></i></summary><p>En todo Lima. Armamos la fiesta donde la familia prefiera: en casa, en un jardín o una terraza, en un local o en un club social. También vamos a las playas del sur, como Asia, y del norte, como Ancón. Si aún no tienen un espacio, los ayudamos a conseguirlo.</p></details>
+    <details><summary>¿Quién se encarga del catering?<i></i></summary><p>Casa Nube. Contamos con un equipo de catering propio y trabajamos con distintos chefs: bocaditos salados y dulces, bocaditos personalizados, galletas decoradas, carritos de antojos y la torta, todo con la temática que elijan.</p></details>
+    <details><summary>¿Cómo se cotiza?<i></i></summary><p>Escríbannos por <a href="https://wa.me/51966980388" target="_blank" rel="noopener">WhatsApp</a>. Uno de nuestros asesores conversa con ustedes sobre la fecha, el lugar, el número de invitados y lo que quieren para la fiesta, y con eso les envía la cotización.</p></details>
+    <details><summary>¿Dónde puedo reservar mi fiesta?<i></i></summary><p>Por <a href="https://wa.me/51966980388" target="_blank" rel="noopener">WhatsApp</a>. Una vez aprobada la cotización, la fecha se separa con el 50 % del costo total.</p></details>
+    <details><summary>¿Cuándo se paga el resto?<i></i></summary><p>El 50 % restante se paga el mismo día de la celebración, cuando el montaje está terminado y la familia ha comprobado que todo está instalado tal como se acordó, antes de que empiece la fiesta.</p></details>
    </div>
   </div>
  </section>
@@ -286,12 +267,19 @@
  <div class="c pie-legal"><span>© 2026 Casa Nube · [Razón social] · RUC [por definir]</span><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Privacidad</a> · <a href="libro-de-reclamaciones.html">Libro de Reclamaciones</a></span></div>
 </footer>
 
-<script src="assets/js/config.js?v=8b240caf"></script>
-<script src="assets/js/confeti.js?v=8b240caf"></script>
-<script src="assets/js/emblemas.js?v=8b240caf"></script>
-<script src="assets/js/site.js?v=8b240caf"></script>
-<script src="assets/js/burbujas.js?v=8b240caf"></script>
-<script src="assets/js/toldo.js?v=8b240caf"></script>
+<script src="assets/js/config.js?v=8615a6d0"></script>
+<script src="assets/js/confeti.js?v=8615a6d0"></script>
+<script src="assets/js/temas.js?v=8615a6d0"></script>
+<script src="assets/js/inflables.js?v=8615a6d0"></script>
+<script src="assets/js/catalogo.js?v=8615a6d0"></script>
+<script src="assets/js/plan-fiesta.js?v=8615a6d0"></script>
+<script src="assets/js/plan-zonas.js?v=8615a6d0"></script>
+<script src="assets/js/paquetes-material.js?v=8615a6d0"></script>
+<script src="assets/js/emblemas.js?v=8615a6d0"></script>
+<script src="assets/js/paquetes.js?v=8615a6d0"></script>
+<script src="assets/js/site.js?v=8615a6d0"></script>
+<script src="assets/js/burbujas.js?v=8615a6d0"></script>
+<script src="assets/js/toldo.js?v=8615a6d0"></script>
 </body>
 </html>
 

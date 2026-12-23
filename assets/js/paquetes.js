@@ -338,6 +338,19 @@
 
   /* ---------- la vitrina (paquetes.html): para quién, la temática, el personaje, la talla y la vista previa ---------- */
   const raiz = $('[data-paquetes]');
+  // 22/12 (el dueño): en el inicio, la vista previa del paquete de Spider-Man ya armado, solo para mirar
+  if (document.querySelector('[data-global="CN_INICIO"]')) {
+    const P0 = PAQ.find(x => x.id === 'heroes-spider-man');
+    if (P0) {
+      const E = conTalla(P0, '80'); E.pj = 'Spider-Man'; E.famN = 'Superhéroes';
+      window.CN_INICIO = { E, plan: PLAN_ZONAS.armar(E), pal: PLAN_FIESTA.paleta(E) };
+      document.dispatchEvent(new CustomEvent('cn:inicio', { detail: window.CN_INICIO }));
+      // el 3D (three.js) carga solo cuando la sección se acerca a la pantalla
+      const caja = document.querySelector('.v3-vista');
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); import('./vista3d.js'); } }, { rootMargin: '600px' });
+      io.observe(caja);
+    }
+  }
   if (raiz) {
     // v13 (17/12, el dueño): Niño, Niña, Para todos y Eventos extra. Baby shower, revelación y fin de año solo van en
     // Eventos extra. 18/12 (el dueño: "la primera comunión, el bautizo… ya no es una fiesta, es un evento"): el bautizo y la

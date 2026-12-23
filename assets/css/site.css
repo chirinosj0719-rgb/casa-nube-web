@@ -11,6 +11,7 @@
    Instrument Serif cursiva (18/12: vuelve, el dueño la quiere más elegante y seria; Fredoka salió) y el texto en Nunito (17/12: reemplaza a Inter, pedido del dueño). Licencias en fonts/ (SIL OFL 1.1). */
 @font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-700.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("../fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/Manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("../fonts/Nunito-latin.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
 
 :root {
@@ -20,6 +21,7 @@
   /* colores de fiesta: solo en el confeti, la vista 3D y las burbujas */
   --sol: #FFC83D; --rosa: #FF7DB0; --menta: #3FCF9B; --mandarina: #FF8A3D; --lila: #A98BF0;
   --tit: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sub: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --txt: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --rond-tit: normal; --rond-ui: normal;
   --sal: cubic-bezier(.16, 1, .3, 1); --io: cubic-bezier(.76, 0, .24, 1); --resorte: cubic-bezier(.34, 1.4, .64, 1);
@@ -1221,51 +1223,16 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 /* ---------- v13 (17/12): inicio con más contenido ---------- */
 .portada-desc { max-width: 30ch; margin: clamp(22px, 3.4vh, 40px) 0 0; font: 400 clamp(19px, 1.65vw, 27px)/1.38 var(--txt); letter-spacing: -.012em; color: rgba(255, 255, 255, .92); text-wrap: pretty; }
 .portada-desc em { font: italic 400 1.22em/1 "Instrument Serif", Georgia, serif; letter-spacing: 0; color: #fff; }
-.cel-lista { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 1.8vw, 30px); margin: 0; padding: 0; list-style: none; }
-.cel-lista a { display: grid; align-content: start; gap: 8px; color: inherit; text-decoration: none; }
-.cel-foto { display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 8px; border-radius: 28px; background: var(--hueso); box-shadow: 0 24px 50px -26px rgba(19, 40, 74, .38); transition: transform .8s var(--resorte), border-radius .8s var(--sal); }
-.cel-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--sal); }
-.cel-lista li:nth-child(even) .cel-foto { transform: translateY(clamp(18px, 2.4vw, 40px)); }
-.cel-lista li:nth-child(even) a > b { margin-top: clamp(18px, 2.4vw, 40px); }
-.cel-lista a:hover .cel-foto { border-radius: 120px 120px 28px 28px; }
-.cel-lista a:hover .cel-foto img { transform: scale(1.06); }
-.cel-lista b { font: 700 clamp(22px, 1.7vw, 28px)/1.05 var(--tit); letter-spacing: -.025em; color: var(--noche); }
-.cel-lista a > span:last-child { font-size: 15px; line-height: 1.45; color: var(--gris); }
 .v3-in { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.4fr); align-items: center; gap: clamp(36px, 5vw, 100px); }
 .v3-txt h2 { margin: 12px 0 22px; }
-.v3-puntos { display: grid; gap: 12px; margin: 28px 0 34px; padding: 0; list-style: none; }
-.v3-puntos li { position: relative; padding-left: 34px; font-size: 16.5px; color: var(--texto); }
-.v3-puntos li::before { content: ""; position: absolute; left: 0; top: .2em; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(from 210deg, #ff78b3, #ffc93a, #4fd6a0, #55aaff, #9b8cff, #ff78b3); box-shadow: inset 0 0 0 5px #fff; }
-.v3-foto { margin: 0; overflow: hidden; border-radius: 34px; box-shadow: 0 40px 80px -40px rgba(19, 40, 74, .5); transform: rotate(1.2deg); transition: transform .9s var(--resorte); }
-.v3-foto:hover { transform: rotate(0) scale(1.01); }
-.v3-foto img { width: 100%; height: auto; }
-.dia-linea { position: relative; display: grid; grid-template-columns: 1.25fr repeat(7, minmax(0, 1fr)) 1.25fr; gap: 0 clamp(10px, 1.2vw, 22px); margin: 0; padding: 44px 0 0; list-style: none; }
-.dia-linea::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--apagado) 0 11%, #ff78b3 11%, #ffc93a 35%, #4fd6a0 58%, #55aaff 80%, #9b8cff 100%); opacity: .85; }
-.dia-linea li { position: relative; display: grid; align-content: start; gap: 6px; }
-.dia-linea li::before { content: ""; position: absolute; left: 0; top: -40px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 6px 16px -6px rgba(19, 40, 74, .4), inset 0 0 0 6px var(--cielo); }
-.dia-linea .dia-antes::before { box-shadow: 0 6px 16px -6px rgba(19, 40, 74, .3), inset 0 0 0 6px var(--apagado); }
-.dia-linea .dia-fin::before { background: var(--noche); box-shadow: 0 6px 16px -6px rgba(19, 40, 74, .4); }
-.dia-linea time { font: 700 clamp(24px, 2vw, 34px)/1 var(--tit); letter-spacing: -.03em; color: var(--noche); }
-.dia-linea .dia-antes time { color: var(--gris); font-size: clamp(20px, 1.6vw, 26px); }
-.dia-linea b { font: 600 16px/1.25 var(--txt); color: var(--noche); }
-.dia-linea span { font-size: 14.5px; line-height: 1.45; color: var(--gris); }
 .faq-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 30px clamp(40px, 6vw, 120px); align-items: start; }
 .faq-cab { display: grid; gap: 26px; position: sticky; top: calc(var(--nav) + 30px); }
 .faq-cab h2 { font-size: clamp(38px, 4vw, 70px); }
 .faq-cab .enlace-flecha { justify-self: start; }
 @media (max-width: 1100px) {
-  .cel-lista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--m)); padding: 8px var(--m) 50px; scrollbar-width: none; }
-  .cel-lista li { flex: 0 0 min(62%, 300px); scroll-snap-align: center; }
-  .dia-linea { grid-template-columns: 1fr; gap: 26px; padding: 0 0 0 46px; }
-  .dia-linea::before { left: 10px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; background: linear-gradient(180deg, var(--apagado) 0 9%, #ff78b3 9%, #ffc93a 35%, #4fd6a0 58%, #55aaff 80%, #9b8cff 100%); }
-  .dia-linea li { grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; }
-  .dia-linea li::before { left: -46px; top: 2px; }
-  .dia-linea time { grid-row: span 2; min-width: 3.2em; font-size: 24px; }
-  .dia-linea .dia-antes time { font-size: 18px; }
 }
 @media (max-width: 860px) {
   .v3-in, .faq-in { grid-template-columns: 1fr; }
-  .v3-foto { order: -1; transform: none; border-radius: 24px; }
   .faq-cab { position: static; }
   .portada-desc { max-width: 24ch; font-size: 18px; }
 }
@@ -1386,24 +1353,7 @@ body { font-weight: 500; }
 .eti, .paq-eti, .paq-elige-tit { font-weight: 700; }
 
 /* v20 (18/12, referencia paulkalkbrenner.net): el día de fiesta como una lista de líneas finas */
-.dia-linea { display: block; padding: 0; border-top: 2px solid var(--noche); }
-.dia-linea::before, .dia-linea li::before { display: none; }
-.dia-linea li { display: grid; grid-template-columns: 8.5em minmax(0, 15em) 1fr; align-items: baseline; gap: 0 28px; padding: 17px 0; border-bottom: 1px solid rgba(19, 40, 74, .16); transition: background .35s var(--sal), padding .35s var(--sal); }
-.dia-linea li:not(.dia-tit):hover { padding-left: 14px; background: rgba(255, 255, 255, .55); }
-.dia-linea time, .dia-linea .dia-antes time { font: 700 clamp(22px, 1.9vw, 30px)/1 var(--tit); letter-spacing: -.03em; }
-.dia-linea .dia-antes time { color: var(--gris); }
-.dia-linea b { font: 700 clamp(18px, 1.35vw, 22px)/1.2 var(--tit); letter-spacing: -.01em; }
-.dia-linea span { font-size: 16px; color: var(--gris); }
-.dia-linea .dia-tit { padding: 12px 0; }
-.dia-linea .dia-tit time, .dia-linea .dia-tit b, .dia-linea .dia-tit span { font: 800 12px/1 var(--txt); letter-spacing: .07em; text-transform: uppercase; color: var(--gris); }
 @media (max-width: 1100px) {
-  .dia-linea { padding: 0; }
-  .dia-linea li { grid-template-columns: 5.6em 1fr; column-gap: 14px; row-gap: 4px; padding: 14px 0; }
-  .dia-linea time { white-space: nowrap; }
-  .dia-linea .dia-antes time { font-size: 17px; }
-  .dia-linea li span { grid-column: 2; }
-  .dia-linea time, .dia-linea .dia-antes time { grid-row: auto; min-width: 0; font-size: 20px; }
-  .dia-linea .dia-tit span { display: none; }
 }
 
 /* v21 (18/12, el dueño: "Fiestas que se recuerdan", más grande y con la letra más elegante) */
@@ -1496,12 +1446,6 @@ body { font-weight: 500; }
   .ph-ir-flecha { width: 44px; height: 44px; }
 }
 /* celebraciones: cuatro, la ilustración entera y sin recuadros que cambian de forma */
-.cel-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2vw, 34px); }
-.cel-foto { aspect-ratio: 3 / 2; border-radius: 24px; background: #fff; box-shadow: 0 26px 50px -30px rgba(19, 40, 74, .42); transition: transform .6s var(--resorte), box-shadow .5s; }
-.cel-lista li:nth-child(even) .cel-foto, .cel-lista li:nth-child(even) .cel-foto:hover { transform: none; }
-.cel-lista li:nth-child(even) a > b { margin-top: 0; }
-.cel-lista a:hover .cel-foto { border-radius: 24px; transform: translateY(-6px); box-shadow: 0 34px 60px -30px rgba(19, 40, 74, .5); }
-.cel-lista a:hover .cel-foto img { transform: scale(1.03); }
 @media (max-width: 860px) { .cel-lista li { flex: 0 0 min(78%, 320px); } }
 /* vista 3D del inicio */
 .v3-todo { margin: 18px 0 30px; font: italic 400 clamp(20px, 1.6vw, 25px)/1.3 "Instrument Serif", Georgia, serif; color: var(--noche); }
@@ -1539,4 +1483,48 @@ body { font-weight: 500; }
 .est-mas-cosas span { font: italic 400 19px/1.1 "Instrument Serif", Georgia, serif; color: var(--gris); }
 .est-mas-cosas b { font: 700 18px/1.1 var(--tit); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--sol); }
 .est-mas-cosas:hover b { text-decoration-color: var(--cielo); }
+
+/* 22/12 (el dueño): subtítulos y bajadas en una letra limpia y delgada, como la de moceanla.com (Manrope, libre) */
+.lead, .bajada, .portada-desc, .sec-cab p { font-family: var(--sub); font-weight: 300; letter-spacing: -.015em; }
+.bajada, .portada-desc, .cab-foto .lead, .portada .lead, .banda .lead { font-weight: 400; }
+.lead { font-size: clamp(18px, 1.35vw, 22px); line-height: 1.5; }
+/* "Una primera vista a tu evento": el texto en dos tonos y la vista 3D del paquete de Spider-Man */
+.v3-lead { max-width: 30ch; margin: 0; font: 300 clamp(21px, 1.75vw, 29px)/1.35 var(--sub); letter-spacing: -.025em; color: #6B7A90; }
+.v3-lead b { font-weight: 500; color: var(--noche); }
+.v3-todo { margin: 22px 0 34px; font: 400 clamp(16px, 1.2vw, 19px)/1.3 var(--sub); letter-spacing: -.01em; font-style: normal; color: var(--cielo); }
+.v3-vista { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 34px; background: linear-gradient(160deg, #EAF3FD, #F7FAFE); box-shadow: 0 40px 80px -46px rgba(19, 40, 74, .45); }
+.v3-vista .vista3d { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; cursor: grab; }
+.v3-vista .vista-lupa, .v3-vista .vista-ctrl { display: none; }
+/* Celebraciones: una tira de fotos reales a todo lo ancho, pegadas, con el nombre sobre la foto */
+.cel-home .c h2 { margin-bottom: clamp(30px, 3.4vw, 54px); }
+.cel-tira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0 6px; list-style: none; }
+.cel-tira a { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; color: #fff; text-decoration: none; background: var(--hueso); }
+.cel-tira li:first-child a { border-radius: 18px 0 0 18px; }
+.cel-tira li:last-child a { border-radius: 0 18px 18px 0; }
+.cel-tira img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--sal); }
+.cel-tira a::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgba(11, 18, 32, .72)); }
+.cel-txt { position: absolute; left: clamp(18px, 1.8vw, 30px); right: clamp(18px, 1.8vw, 30px); bottom: clamp(18px, 1.8vw, 30px); z-index: 1; display: grid; grid-template-rows: auto 2.8em; gap: 6px; }
+.cel-txt b { font: 700 clamp(24px, 2vw, 34px)/1.02 var(--tit); letter-spacing: -.03em; }
+.cel-txt span { max-width: 26ch; font: 400 15px/1.4 var(--sub); color: rgba(255, 255, 255, .82); opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s var(--sal); }
+.cel-tira a:hover img { transform: scale(1.05); }
+.cel-tira a:hover .cel-txt span, .cel-tira a:focus-visible .cel-txt span { opacity: 1; transform: none; }
+@media (hover: none) { .cel-txt span { opacity: 1; transform: none; } }
+/* referencias y preguntas: más aire entre las dos */
+.faq-home { padding-top: clamp(90px, 9vw, 150px); }
+/* Cómo trabajamos: un día de evento por etapas */
+.etapas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--noche); }
+.etapas li { display: grid; align-content: start; gap: 10px; padding: 22px clamp(14px, 1.4vw, 24px) 0 0; }
+.etapas li + li { padding-left: clamp(14px, 1.4vw, 24px); border-left: 1px solid rgba(19, 40, 74, .14); }
+.etapas span { font: 500 13px/1 var(--sub); letter-spacing: .06em; text-transform: uppercase; color: var(--cielo); }
+.etapas b { font: 700 clamp(20px, 1.6vw, 26px)/1.1 var(--tit); letter-spacing: -.025em; color: var(--noche); }
+.etapas p { margin: 0; font: 300 16px/1.5 var(--sub); color: var(--texto); }
+@media (max-width: 860px) {
+  .cel-tira { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 6px; padding: 0 var(--m); scrollbar-width: none; }
+  .cel-tira li { flex: 0 0 min(78%, 320px); scroll-snap-align: center; }
+  .cel-tira li a { border-radius: 18px !important; }
+  .cel-txt span { opacity: 1; transform: none; }
+  .v3-vista { order: -1; border-radius: 24px; aspect-ratio: 4 / 3; }
+  .etapas { grid-template-columns: 1fr; border-top: 0; }
+  .etapas li, .etapas li + li { padding: 18px 0; border-left: 0; border-top: 1px solid rgba(19, 40, 74, .14); }
+}
 
